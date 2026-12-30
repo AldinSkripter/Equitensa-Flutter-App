@@ -163,7 +163,7 @@ class AccountScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           EqCard(
-            onTap: () => _passwordSheet(context, ref),
+            onTap: () => api.mobile!=null?context.push('/account/security'):_passwordSheet(context, ref),
             child: Row(
               children: [
                 const Icon(LucideIcons.keyRound, color: Eq.violet, size: 20),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,7 +7,7 @@ import '../data/api_client.dart';
 import '../data/repository.dart';
 import '../domain/models.dart';
 
-final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
+final apiClientProvider = Provider<ApiClient>((ref) => ApiClient(native: !kIsWeb));
 
 final repositoryProvider = Provider<EquitensaRepository>(
   (ref) => EquitensaRepository(ref.watch(apiClientProvider)),
@@ -27,13 +28,14 @@ Future<void> refreshWorkspace(WidgetRef ref) async {
   ref.invalidate(workspaceBrandProvider);
 }
 
-/// Authenticated user + company, or `null` when signed out. Restored from the cookie on start.
+/// Authenticated user + company, or `null` when signed out. Restored from secure storage on start.
 class SessionNotifier extends AsyncNotifier<Me?> {
   @override
   Future<Me?> build() async {
     final api = ref.read(apiClientProvider);
     api.onSessionLost = expire;
     await api.restore();
+    if(api.mobile!=null&&!api.hasSession)return null;
     try {
       return await ref.read(repositoryProvider).me();
     } on ApiException {
@@ -42,6 +44,12 @@ class SessionNotifier extends AsyncNotifier<Me?> {
   }
 
   EquitensaRepository get _repo => ref.read(repositoryProvider);
+
+  Future<void> completeMobileLogin(Uri uri) async {
+    await ref.read(apiClientProvider).mobile!.finish(uri);
+    state = AsyncData(await _repo.me());
+    _resetData();
+  }
 
   Future<void> login(String email, String password, {String? code}) async {
     await _repo.login(email, password, code: code);
@@ -81,10 +89,11 @@ class SessionNotifier extends AsyncNotifier<Me?> {
   Future<void> logout() async {
     try {
       await _repo.logout();
-    } on ApiException {
-      // The local session is dropped either way.
+    } catch (_) {
+      // Local logout still takes effect if revocation is offline.
+    } finally {
+      expire();
     }
-    expire();
   }
 
   void expire() {

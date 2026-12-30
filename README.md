@@ -21,7 +21,7 @@ For a physical device, also configure your signing team and Developer Mode.
 
 If Finder cannot execute the launcher, run `bash "Prepare iOS.command"` from the project root.
 To point to a backend running on another computer, run
-`API_BASE=http://YOUR_HOST:3000 bash "Prepare iOS.command"` instead. The launcher does not start
+`API_BASE=https://YOUR_STAGING_HOST bash "Prepare iOS.command"` instead. The launcher does not start
 the backend. A simulator's localhost is the Mac; a real iPhone's localhost is the phone.
 
 An Xcode shell error 127 needs the preceding error line to diagnose. One possible cause
@@ -30,22 +30,25 @@ SDK paths. The launcher rewrites those generated files; do not copy the Windows 
 its generated configuration to the Mac. This preparation still requires a macOS build
 to validate iOS compilation and device behavior.
 
-## Local backend
+## Mobile authentication and test setup
 
-Start the web backend on http://localhost:3000.
-The iOS simulator uses localhost; the Android emulator uses 10.0.2.2:3000.
-For a physical device, supply the host address with --dart-define=API_BASE=http://YOUR_HOST:3000.
-Web previews require a same-origin /api proxy to that backend.
+Use Flutter 3.50.0. Default origin is https://equitensa.de. Set API_BASE to an HTTPS origin without a trailing slash for staging.
+The backend requires migration 017 and EQUITENSA_MOBILE=1. Use synthetic data for testing.
 
-## Authentication
+1. In the web checkout run node scripts/mobile-lab.mjs. Use the temporary account printed there.
+2. On Android connect a debug device via USB and run adb reverse tcp:3107 tcp:3107.
+3. In this checkout run flutter run --dart-define=API_BASE=http://127.0.0.1:3107.
+4. Sign in through the browser. Approve only the requested company, then verify the app opens.
+5. Check background/resume, cold start, logout, failed approval, and isolation between companies.
+6. Stop the lab with Ctrl+C. Its in-memory accounts and test records are temporary.
 
-Registration and login call /api/auth/register and /api/auth/login.
-The app restores /api/me, supports the email-verification gate, password reset,
-and the backend's authenticator/backup-code challenge. Account security supports
-native QR enrollment, activation, one-time recovery-code display and disabling 2FA. Native development
-sessions use the backend cookie stored in OS secure storage. Web sessions use
-same-origin browser cookies. Live mobile authentication still needs the agreed
-HTTPS production configuration and mobile authentication contract.
+For the Dart client and local Express integration test run flutter test --dart-define=MOBILE_LAB=../EU-Pay-Transparency-Directive test/mobile_session_test.dart with port 3107 free.
+
+Mobile uses a system browser, authorization code with S256 PKCE, client equitensa-flutter and callback eu.equitensa.equitensa:/oauth2redirect.
+Tokens are stored in OS secure storage. Protected calls use /api/v1 and Bearer authentication. Web and legacy fixtures retain their cookie flow.
+Registration, password reset, security settings, retention and subscription management use the web interface. Browser and device sign-out are separate.
+Native Pay uploads stream in chunks up to a total of 1 GiB. Transfers interrupted by app termination must be restarted.
+Before release, verify platform links and signing on real iOS and Android devices. No hosted environment is provisioned by this project.
 
 ## Workspace features
 
@@ -54,7 +57,7 @@ monthly payroll, information rights, pay criteria, national reports, employer ev
 integrations, retention and billing. Native Finance includes the product catalogue, bank CSV
 reconciliation, recurring drafts, receivables, document delivery records, original files,
 advanced designs and exports. Contacts use all 249 ISO recipient countries independently
-of the DE/AT/SI issuer markets.
+of the German issuer market.
 
 See [web feature inventory and backend limitations](./docs/web-parity.md).
 

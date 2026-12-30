@@ -441,6 +441,7 @@ class PlanInfo {
 
 class FinanceSnapshot {
   const FinanceSnapshot({
+    this.needsSubscription=false,
     required this.state,
     required this.plans,
     required this.capabilities,
@@ -448,6 +449,7 @@ class FinanceSnapshot {
     required this.stage,
   });
 
+  final bool needsSubscription;
   final FinanceState state;
   final List<PlanInfo> plans;
   final Json capabilities;
@@ -455,6 +457,7 @@ class FinanceSnapshot {
   final String stage;
 
   FinanceSnapshot withState(FinanceState s) => FinanceSnapshot(
+    needsSubscription:needsSubscription,
     state: s,
     plans: plans,
     capabilities: capabilities,
@@ -464,6 +467,7 @@ class FinanceSnapshot {
 
   /// Mirrors `financeHasFeature` on the server; the server remains the authority.
   bool hasFeature(String feature) {
+    if(needsSubscription)return false;
     final id = state.planId;
     if (id == null) return true;
     final level = plans.indexWhere((p) => p.id == id);
@@ -472,6 +476,7 @@ class FinanceSnapshot {
   }
 
   factory FinanceSnapshot.fromJson(Json j) => FinanceSnapshot(
+    needsSubscription:_b(j['needsSubscription']),
     state: FinanceState.fromJson(_m(j['state'])),
     plans: [for (final p in _l(j['plans'])) PlanInfo.fromJson(p)],
     capabilities: _m(j['capabilities']),

@@ -51,7 +51,7 @@ class PayModuleScreen extends ConsumerWidget {
           'billing' => ['/billing'],
           _ => ['/workflow?year=$y', '/reporting-plan?year=$y&audience=internal'],
         };
-        final results = await Future.wait(paths.map(api.getJson));
+        final results = await Future.wait(paths.map((path)=>api.mobile!=null && path=='/integrations/keys'?Future.value(<String,dynamic>{}):api.getJson(path)));
         return {'items': results, 'year': y};
       },
       builder: (context, ref, loaded, reload) {
@@ -611,6 +611,7 @@ class PayModuleScreen extends ConsumerWidget {
                 '',
                 onTap: () => context.push('/pay/payroll'),
               ),
+              if(api.mobile==null)...[
               SectionTitle(t('API-Schlüssel', 'API ključi')),
               button(t('API-Schlüssel erstellen', 'Ustvari API ključ'), () async {
                 Data? created;
@@ -653,6 +654,7 @@ class PayModuleScreen extends ConsumerWidget {
                           reload();
                         }),
                 ),
+              ],
               SectionTitle(t('API-Lieferungen', 'API pošiljke')),
               for (final batch in records(items[2]['batches']))
                 entryCard(

@@ -247,7 +247,7 @@ class FinanceView extends ConsumerWidget {
     value: ref.watch(financeProvider),
     onRefresh: () => ref.read(financeProvider.notifier).reload(),
     loading: loading,
-    builder: builder,
+    builder: (context,snap)=>snap.needsSubscription?Center(child:Padding(padding:const EdgeInsets.all(24),child:EqButton(label:trOf(ref)('Finance-Paket auswählen','Izberite paket Finance'),onPressed:()=>context.push('/finance/plans')))):builder(context,snap),
   );
 }
 

@@ -12,7 +12,7 @@ class EquitensaRepository {
   EquitensaRepository(this.api);
   final ApiClient api;
 
-  // ---- Authentication (development: web cookie session) ----
+  // Web and development session helpers. Native sign-in uses MobileSession.
 
   Future<void> login(String email, String password, {String? code}) async {
     await api.postJson('/auth/login', {
@@ -41,6 +41,7 @@ class EquitensaRepository {
 
   /// Local demo backends expose a one-tap synthetic company; production returns `database`.
   Future<bool> isDemoBackend() async {
+    if(api.mobile!=null)return false;
     try {
       return (await api.getJson('/health'))['mode'] == 'demo';
     } on ApiException {
@@ -51,6 +52,7 @@ class EquitensaRepository {
   Future<Me> me() async => Me.fromJson(await api.getJson('/me'));
 
   Future<void> logout() async {
+    if(api.mobile!=null)return api.mobile!.logout();
     try {
       await api.postJson('/auth/logout', {});
     } finally {

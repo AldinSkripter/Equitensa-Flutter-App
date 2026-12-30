@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:app_links/app_links.dart';
+import 'features/auth/mobile_access.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
@@ -35,6 +37,7 @@ import 'features/shell/shell.dart';
 final launchReadyProvider = FutureProvider<void>((ref) => Future<void>.delayed(const Duration(milliseconds: 950)));
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final native=ref.read(apiClientProvider).mobile!=null;
   final refresh = ValueNotifier<int>(0);
   ref.listen(sessionProvider, (_, _) => refresh.value++);
   ref.listen(launchReadyProvider, (_, _) => refresh.value++);
@@ -93,15 +96,15 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/login',
-            pageBuilder: (_, s) => slide(s, const LoginPage()),
+            pageBuilder: (_, s) => slide(s, native ? const MobileAccess('login') : const LoginPage()),
           ),
           GoRoute(
             path: '/register',
-            pageBuilder: (_, s) => slide(s, const RegisterPage()),
+            pageBuilder: (_, s) => slide(s, native ? const MobileAccess('register') : const RegisterPage()),
           ),
           GoRoute(
             path: '/forgot',
-            pageBuilder: (_, s) => slide(s, const ForgotPage()),
+            pageBuilder: (_, s) => slide(s, native ? const MobileAccess('forgot') : const ForgotPage()),
           ),
           GoRoute(
             path: '/reset',
@@ -175,7 +178,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/finance/plans',
-        pageBuilder: (_, s) => slide(s, const PlansScreen()),
+        pageBuilder: (_, s) => slide(s, native ? const MobileAccess('finance') : const PlansScreen()),
       ),
       GoRoute(
         path: '/finance/company',
@@ -204,7 +207,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ])
         GoRoute(
           path: '/pay/$module',
-          pageBuilder: (_, s) => slide(s, PayModuleScreen(module: module)),
+          pageBuilder: (_, s) => slide(s, native && const ['billing','retention'].contains(module) ? MobileAccess(module) : PayModuleScreen(module: module)),
         ),
       for (final module in ['products', 'bank', 'recurring', 'receivables', 'exports', 'designs', 'documents', 'style'])
         GoRoute(
@@ -219,7 +222,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/finance/expense/:id',
         pageBuilder: (_, s) => slide(s, FinanceModuleScreen(module: 'expense', id: s.pathParameters['id'])),
       ),
-      GoRoute(path: '/account/security', pageBuilder: (_, s) => slide(s, const SecurityScreen())),
+      GoRoute(path: '/account/security', pageBuilder: (_, s) => slide(s, native ? const MobileAccess('security') : const SecurityScreen())),
     ],
   );
 });
@@ -231,15 +234,30 @@ class EquitensaApp extends ConsumerStatefulWidget {
 }
 
 class _EquitensaAppState extends ConsumerState<EquitensaApp> with WidgetsBindingObserver {
+  final _messenger=GlobalKey<ScaffoldMessengerState>();
+  StreamSubscription<Uri>? _links;
+  Future<void> _callback(Uri uri) async {
+    if(uri.scheme!='eu.equitensa.equitensa')return;
+    try{
+      if(await ref.read(sessionProvider.future)!=null||!mounted)return;
+      await ref.read(sessionProvider.notifier).completeMobileLogin(uri);
+    }catch(_){
+      if(!mounted)return;
+      ref.read(routerProvider).go('/login');
+      _messenger.currentState?.showSnackBar(const SnackBar(content:Text('Anmeldung nicht abgeschlossen. Bitte erneut versuchen.')));
+    }
+  }
   bool _refreshing = false;
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if(ref.read(apiClientProvider).mobile!=null)_links=AppLinks().uriLinkStream.listen(_callback);
   }
 
   @override
   void dispose() {
+    _links?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -264,6 +282,7 @@ class _EquitensaAppState extends ConsumerState<EquitensaApp> with WidgetsBinding
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
     return MaterialApp.router(
+      scaffoldMessengerKey:_messenger,
       title: 'Equitensa',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),

@@ -1,6 +1,11 @@
 import 'dart:async';
+
+import 'mobile_session.dart';
+
+import 'package:url_launcher/url_launcher.dart';
+
 import 'dart:convert';
-import 'dart:io' show Platform, SocketException;
+import 'dart:io' show SocketException;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -30,15 +35,23 @@ String defaultApiBase() {
   if (configured.isNotEmpty) return configured;
   // Web builds are served same-origin by a dev proxy; the Android emulator reaches the host via 10.0.2.2.
   if (kIsWeb) return '';
-  return Platform.isAndroid ? 'http://10.0.2.2:3000' : 'http://localhost:3000';
+  return 'https://equitensa.de';
 }
 
-/// Minimal HTTP client with the web cookie session used by the development backend.
-/// This is NOT native OAuth/PKCE; it is replaced once the backend ships the mobile contract.
 class ApiClient {
-  ApiClient({String? baseUrl, http.Client? client, this.persist = true})
+  ApiClient({String? baseUrl, http.Client? client, this.persist = true, bool native = false})
     : baseUrl = baseUrl ?? defaultApiBase(),
-      _client = client ?? http.Client();
+      _client = client ?? http.Client() {
+    if (native) {
+      mobile = MobileSession(this.baseUrl, _client, persist)..onLost = () => onSessionLost?.call();
+    }
+  }
+  MobileSession? mobile;
+  Future<void> web([String path = '/']) async {
+    if (!await launchUrl(Uri.parse(baseUrl + path), mode: LaunchMode.externalApplication)) {
+      throw const ApiException(0, 'BROWSER_FAILED');
+    }
+  }
 
   final String baseUrl;
   final bool persist;
@@ -49,6 +62,7 @@ class ApiClient {
 
   /// Restores the development session cookie from the OS keychain/keystore (mobile only).
   Future<void> restore() async {
+    if (mobile != null) return mobile!.restore();
     if (kIsWeb || !persist) return;
     try {
       _cookie = await _storage.read(key: _storageKey);
@@ -71,8 +85,12 @@ class ApiClient {
   /// Called when the server reports an expired or revoked session.
   void Function()? onSessionLost;
 
-  bool get hasSession => _cookie != null;
+  bool get hasSession => mobile?.connected ?? (_cookie != null);
   void clearSession() {
+    if (mobile != null) {
+      unawaited(mobile!.clear());
+      return;
+    }
     _cookie = null;
     _persist();
   }
@@ -103,7 +121,7 @@ class ApiClient {
   Future<http.Response> _send(Future<http.Response> Function() call) async {
     try {
       final r = await call().timeout(const Duration(seconds: 70));
-      _storeCookie(r);
+      if (mobile == null) _storeCookie(r);
       return r;
     } on SocketException {
       throw const ApiException(0, 'OFFLINE');
@@ -132,7 +150,7 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> getJson(String path) async {
-    final r = await _send(() => _client.get(_uri(path), headers: _headers()));
+    final r = await _send(() => mobile?.request('GET', path) ?? _client.get(_uri(path), headers: _headers()));
     if (r.statusCode >= 400) throw _error(r);
     return _decode(r);
   }
@@ -142,24 +160,30 @@ class ApiClient {
     Map<String, dynamic> body,
   ) async {
     final r = await _send(
-      () => _client.post(
-        _uri(path),
-        headers: _headers(json: true),
-        body: jsonEncode(body),
-      ),
+      () =>
+          mobile?.request('POST', path, json: jsonEncode(body)) ??
+          _client.post(
+            _uri(path),
+            headers: _headers(json: true),
+            body: jsonEncode(body),
+          ),
     );
     if (r.statusCode >= 400) throw _error(r);
     return _decode(r);
   }
 
   Future<Uint8List> getBytes(String path) async {
-    final r = await _send(() => _client.get(_uri(path), headers: _headers()));
+    final r = await _send(() => mobile?.request('GET', path) ?? _client.get(_uri(path), headers: _headers()));
     if (r.statusCode >= 400) throw _error(r);
     return r.bodyBytes;
   }
 
   Future<Uint8List> postBytes(String path, Map<String, dynamic> body) async {
-    final r = await _send(() => _client.post(_uri(path), headers: _headers(json: true), body: jsonEncode(body)));
+    final r = await _send(
+      () =>
+          mobile?.request('POST', path, json: jsonEncode(body)) ??
+          _client.post(_uri(path), headers: _headers(json: true), body: jsonEncode(body)),
+    );
     if (r.statusCode >= 400) throw _error(r);
     return r.bodyBytes;
   }

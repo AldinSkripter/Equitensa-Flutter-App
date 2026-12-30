@@ -65,7 +65,7 @@ printf '\nProject: %s\nFlutter: %s\n' "$PROJECT_DIR" "$FLUTTER_BIN"
 "$FLUTTER_BIN" pub get
 
 # This rewrites generated Windows/old-Mac paths and prepares the Swift packages.
-# API_BASE is optional; without it iOS uses the local Mac backend on port 3000.
+# API_BASE is optional; without it iOS uses https://equitensa.de.
 if [ -n "${API_BASE:-}" ]; then
   "$FLUTTER_BIN" build ios --debug --config-only --no-codesign --dart-define="API_BASE=$API_BASE"
 else
@@ -73,5 +73,5 @@ else
 fi
 
 printf '\nPrepared for Xcode. Select Runner, choose an iPhone Simulator, then Run.\n'
-printf 'Backend: %s (must be running separately).\n' "${API_BASE:-http://localhost:3000}"
+printf 'Backend: %s (must be running separately).\n' "${API_BASE:-https://equitensa.de}"
 open "$PROJECT_DIR/ios/Runner.xcworkspace"
