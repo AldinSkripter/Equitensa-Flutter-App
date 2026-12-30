@@ -139,7 +139,7 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
           context,
           t(
             'Logo: PNG oder JPEG bis 250 KB.',
-            'Logotip: PNG ali JPEG do 250 KB.',
+            'Logo: PNG or JPEG up to 250 KB.',
           ),
           error: true,
         );
@@ -158,7 +158,7 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
         context,
         t(
           'Bitte bestätigen Sie das Land Ihres Unternehmens.',
-          'Potrdite državo svojega podjetja.',
+          'Confirm your company country.',
         ),
         error: true,
       );
@@ -198,7 +198,7 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
     if (res != null) {
       showSnack(
         context,
-        t('Design & Firma gespeichert.', 'Izgled in podjetje shranjena.'),
+        t('Design & Firma gespeichert.', 'Design and company details saved.'),
       );
     }
   }
@@ -209,11 +209,11 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
     final snapAsync = ref.watch(financeProvider);
     return snapAsync.when(
       loading: () => SubPage(
-        title: t('Firma & Design', 'Podjetje in izgled'),
+        title: t('Firma & Design', 'Company & design'),
         child: const LoadingList(),
       ),
       error: (e, _) => SubPage(
-        title: t('Firma & Design', 'Podjetje in izgled'),
+        title: t('Firma & Design', 'Company & design'),
         child: ErrorView(
           error: e,
           onRetry: () => ref.read(financeProvider.notifier).reload(),
@@ -226,10 +226,10 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
           kicker: 'Document Design Studio',
           title: t(
             'Ihre Marke. Auf jeder Rechnung.',
-            'Vaša znamka. Na vsakem računu.',
+            'Your brand, on every invoice.',
           ),
           bottom: EqButton(
-            label: t('Design & Firma speichern', 'Shrani izgled in podjetje'),
+            label: t('Design & Firma speichern', 'Save design & company'),
             icon: LucideIcons.save,
             busy: _saving,
             onPressed: () => _save(snap),
@@ -250,7 +250,7 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
                         (0, 'Design', LucideIcons.palette),
                         (
                           1,
-                          t('Firmendaten', 'Podatki podjetja'),
+                          t('Firmendaten', 'Company details'),
                           LucideIcons.building2,
                         ),
                       ])
@@ -330,7 +330,7 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
             Icon(LucideIcons.eye, size: 14, color: context.eq.muted),
             const SizedBox(width: 6),
             Text(
-              t('Live-Vorschau', 'Predogled v živo'),
+              t('Live-Vorschau', 'Live preview'),
               style: TextStyle(
                 color: context.eq.muted,
                 fontSize: 12.5,
@@ -370,18 +370,18 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
         Text(
           t(
             'Das Design gilt für neue Dokumente und Entwürfe. Bereits ausgestellte Dokumente behalten ihren gespeicherten Stand.',
-            'Izgled velja za nove dokumente in osnutke. Že izdani testni dokumenti obdržijo shranjeno stanje.',
+            'Changes apply to new documents and drafts. Issued documents keep their original design.',
           ),
           style: TextStyle(color: context.eq.faint, fontSize: 12, height: 1.4),
         ),
-        _h('01', t('Vorlage', 'Predloga')),
+        _h('01', t('Vorlage', 'Template')),
         chips('template', [
           ('signature', 'Signature'),
           ('minimal', 'Minimal'),
           ('editorial', 'Editorial'),
           ('business', 'Business'),
         ]),
-        _h('02', t('Farbwelt', 'Barvna paleta')),
+        _h('02', t('Farbwelt', 'Colour palette')),
         Wrap(
           spacing: 12,
           runSpacing: 12,
@@ -431,9 +431,9 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
               ),
           ],
         ),
-        _h('03', t('Typografie & Layout', 'Tipografija in postavitev')),
+        _h('03', t('Typografie & Layout', 'Typography and layout')),
         Labeled(
-          t('Schrift', 'Pisava'),
+          t('Schrift', 'Font'),
           child: chips('font', [
             ('sans', 'Arial'),
             ('serif', 'Georgia'),
@@ -442,25 +442,25 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
         ),
         const SizedBox(height: 14),
         Labeled(
-          t('Abstände', 'Razmiki'),
+          t('Abstände', 'Spacing'),
           child: chips('density', [
-            ('comfortable', t('Großzügig', 'Zračno')),
-            ('compact', t('Kompakt', 'Kompaktno')),
+            ('comfortable', t('Großzügig', 'Generous')),
+            ('compact', t('Kompakt', 'Compact')),
           ]),
         ),
         const SizedBox(height: 14),
         Labeled(
-          t('Logo-Position', 'Položaj logotipa'),
+          t('Logo-Position', 'Logo position'),
           child: chips('logoPosition', [
-            ('right', t('Rechts', 'Desno')),
-            ('left', t('Links', 'Levo')),
+            ('right', t('Rechts', 'Right')),
+            ('left', t('Links', 'Left')),
           ]),
         ),
         const SizedBox(height: 14),
-        _slider(t('Schriftgröße', 'Velikost pisave'), 'fontSize', 9, 13),
-        _slider(t('Seitenränder', 'Robovi strani'), 'pageMargin', 30, 60),
-        _slider(t('Titelgröße', 'Velikost naslova'), 'titleSize', 18, 36),
-        _h('04', t('Ihr Logo', 'Vaš logotip')),
+        _slider(t('Schriftgröße', 'Size of the document'), 'fontSize', 9, 13),
+        _slider(t('Seitenränder', 'Page margins'), 'pageMargin', 30, 60),
+        _slider(t('Titelgröße', 'Title size'), 'titleSize', 18, 36),
+        _h('04', t('Ihr Logo', 'Your logo')),
         EqCard(
           onTap: _pickLogo,
           child: Row(
@@ -487,7 +487,7 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      t('Logo auswählen', 'Izberi logotip'),
+                      t('Logo auswählen', 'Select logo'),
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         color: Eq.violet,
@@ -512,11 +512,11 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
             ],
           ),
         ),
-        _h('05', t('Titel', 'Naslovi')),
+        _h('05', t('Titel', 'Title')),
         EqField(
           label: t(
             'Rechnungstitel (leer = Standard)',
-            'Naslov računa (prazno = privzeto)',
+            'Invoice title (blank for default)',
           ),
           controller: _ctl['invoiceTitle'],
           onChanged: (_) => setState(() {}),
@@ -525,7 +525,7 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
         EqField(
           label: t(
             'Angebotstitel (leer = Standard)',
-            'Naslov ponudbe (prazno = privzeto)',
+            'Quote title (blank for default)',
           ),
           controller: _ctl['offerTitle'],
           onChanged: (_) => setState(() {}),
@@ -538,13 +538,13 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
     Widget f(
       String key,
       String de,
-      String sl, {
+      String en, {
       TextInputType? type,
       int lines = 1,
     }) => Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: EqField(
-        label: t(de, sl),
+        label: t(de, en),
         controller: _ctl[key],
         keyboardType: type,
         maxLines: lines,
@@ -554,8 +554,8 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
-        f('name', 'Firmenname', 'Ime podjetja'),
-        f('address', 'Adresse', 'Naslov'),
+        f('name', 'Firmenname', 'Company name'),
+        f('address', 'Adresse', 'Address'),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -564,22 +564,22 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
               child: f(
                 'postalCode',
                 'PLZ',
-                'Pošt. št.',
+                'Postcode',
                 type: TextInputType.number,
               ),
             ),
             const SizedBox(width: 10),
-            Expanded(flex: 3, child: f('city', 'Ort', 'Kraj')),
+            Expanded(flex: 3, child: f('city', 'Ort', 'City')),
           ],
         ),
-        f('vatId', 'USt-IdNr.', 'Davčna številka za DDV'),
-        if (snap.state.country == Country.de) f('taxId', 'Steuernummer', 'Davčna številka'),
+        f('vatId', 'USt-IdNr.', 'VAT ID'),
+        if (snap.state.country == Country.de) f('taxId', 'Steuernummer', 'Tax number'),
         f('iban', 'IBAN', 'IBAN'),
-        f('email', 'E-Mail', 'E-pošta', type: TextInputType.emailAddress),
+        f('email', 'E-Mail', 'Email', type: TextInputType.emailAddress),
         f(
           'footer',
           'Kontakt, Registerangaben & Grußtext',
-          'Kontakt, registrski podatki in pozdrav',
+          'Contact, Register details & Greetings',
           lines: 4,
         ),
         EqCard(
@@ -592,7 +592,7 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
             title: Text(
               t(
                 'Ich bestätige ${snap.state.country.label} als Land meines Unternehmens.',
-                'Potrjujem ${snap.state.country.label} kot državo svojega podjetja.',
+                'I confirm that my company is based in Germany.',
               ),
               style: const TextStyle(fontSize: 14, height: 1.4),
             ),

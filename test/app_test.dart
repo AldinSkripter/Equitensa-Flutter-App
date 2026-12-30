@@ -445,15 +445,25 @@ void main() {
 
   group('auth', () {
     testWidgets('language menu changes language without changing company country', (t) async {
-      await boot(t);
+      await boot(t, native: true);
       final container = ProviderScope.containerOf(t.element(find.byType(EquitensaApp)));
-      await t.tap(find.byTooltip('Sprache / Jezik'));
+      await t.tap(find.byTooltip('Sprache / Language'));
       await t.pumpAndSettle();
-      await t.tap(find.text('Slovenian'));
+      expect(find.text('Deutsch'), findsOneWidget);
+      expect(find.text('Slovenščina'), findsNothing);
+      await t.tap(find.text('English'));
       await t.pumpAndSettle();
-      expect(container.read(languageProvider), 'sl');
+      expect(container.read(languageProvider), 'en');
       expect(container.read(authCountryProvider), Country.de);
-      expect(find.text('Naprej'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
+      container.read(routerProvider).go('/register');
+      await t.pumpAndSettle();
+      expect(find.text('Choose a plan'), findsOneWidget);
+      expect(find.text('Up to 99 employees'), findsOneWidget);
+      await t.tap(find.text('Finance'));
+      await t.pumpAndSettle();
+      expect(find.text('1 user · quotes and invoices'), findsOneWidget);
+      expect(find.text('1 Nutzer · Angebote & Rechnungen'), findsNothing);
       expect(t.takeException(), isNull);
     });
     testWidgets('all introduction steps fit a small phone in both appearances', (t) async {

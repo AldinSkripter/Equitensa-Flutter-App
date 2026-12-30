@@ -9,63 +9,63 @@ import '../../core/providers.dart';
 import '../workspace/workspace_widgets.dart';
 
 const documentStyleFields = [
-  Input('accent', 'Akzentfarbe #RRGGBB', 'Poudarna barva #RRGGBB'),
-  Input('design.textColor', 'Textfarbe #RRGGBB', 'Barva besedila #RRGGBB'),
-  Input('design.surfaceColor', 'Flächenfarbe #RRGGBB', 'Barva površine #RRGGBB'),
+  Input('accent', 'Akzentfarbe #RRGGBB', 'Accent colour #RRGGBB'),
+  Input('design.textColor', 'Textfarbe #RRGGBB', 'Text colour #RRGGBB'),
+  Input('design.surfaceColor', 'Flächenfarbe #RRGGBB', 'Background colour #RRGGBB'),
   Input(
     'design.template',
     'Vorlage',
-    'Predloga',
+    'Template',
     options: {'signature': 'Signature', 'minimal': 'Minimal', 'editorial': 'Editorial', 'business': 'Business'},
   ),
-  Input('design.font', 'Schrift', 'Pisava', options: {'sans': 'Sans', 'serif': 'Serif', 'mono': 'Mono'}),
+  Input('design.font', 'Schrift', 'Font', options: {'sans': 'Sans', 'serif': 'Serif', 'mono': 'Mono'}),
   Input(
     'design.density',
     'Abstände',
-    'Razmiki',
-    options: {'comfortable': 'Großzügig / Zračno', 'compact': 'Kompakt / Kompaktno'},
+    'Spacing',
+    options: {'comfortable': 'Großzügig', 'compact': 'Kompakt'},
   ),
   Input(
     'design.logoPosition',
     'Logo-Position',
-    'Položaj logotipa',
-    options: {'left': 'Links / Levo', 'right': 'Rechts / Desno'},
+    'Logo position',
+    options: {'left': 'Links', 'right': 'Rechts'},
   ),
-  Input('design.fontSize', 'Schriftgröße 9–13', 'Velikost pisave 9–13', kind: 'number'),
-  Input('design.logoWidth', 'Logo-Breite 50–150', 'Širina logotipa 50–150', kind: 'number'),
-  Input('design.pageMargin', 'Seitenrand 30–60', 'Rob strani 30–60', kind: 'number'),
-  Input('design.titleSize', 'Titelgröße 18–36', 'Velikost naslova 18–36', kind: 'number'),
+  Input('design.fontSize', 'Schriftgröße 9–13', 'Font size 9–13', kind: 'number'),
+  Input('design.logoWidth', 'Logo-Breite 50–150', 'Logo width 50–150', kind: 'number'),
+  Input('design.pageMargin', 'Seitenrand 30–60', 'Page margin 30–60', kind: 'number'),
+  Input('design.titleSize', 'Titelgröße 18–36', 'Title size 18–36', kind: 'number'),
   Input(
     'design.titleAlign',
     'Titel-Ausrichtung',
-    'Poravnava naslova',
-    options: {'left': 'Links / Levo', 'center': 'Mitte / Sredina', 'right': 'Rechts / Desno'},
+    'Title alignment',
+    options: {'left': 'Links', 'center': 'Mitte', 'right': 'Rechts'},
   ),
   Input(
     'design.tableStyle',
     'Tabellenstil',
-    'Slog tabele',
+    'Table style',
     options: {'soft': 'Soft', 'plain': 'Plain', 'contrast': 'Contrast'},
   ),
   Input(
     'design.columns',
     'Spalten und Reihenfolge',
-    'Stolpci in vrstni red',
+    'Columns and order',
     kind: 'list',
     options: {
-      'position': 'Position / Postavka',
-      'description': 'Beschreibung / Opis',
-      'quantity': 'Menge / Količina',
-      'unitPrice': 'Preis / Cena',
-      'total': 'Gesamt / Skupaj',
-      'rate': 'USt. / DDV',
-      'discount': 'Rabatt / Popust',
+      'position': 'Position',
+      'description': 'Beschreibung',
+      'quantity': 'Menge',
+      'unitPrice': 'Preis',
+      'total': 'Gesamt',
+      'rate': 'USt.',
+      'discount': 'Rabatt',
     },
   ),
-  Input('design.invoiceTitle', 'Rechnungstitel', 'Naslov računa'),
-  Input('design.offerTitle', 'Angebotstitel', 'Naslov ponudbe'),
-  Input('design.paymentQr', 'Zahlungs-QR anzeigen', 'Prikaži plačilni QR', kind: 'bool'),
-  Input('design.qrPosition', 'QR-Position', 'Položaj QR', options: {'left': 'Links / Levo', 'right': 'Rechts / Desno'}),
+  Input('design.invoiceTitle', 'Rechnungstitel', 'Invoice title'),
+  Input('design.offerTitle', 'Angebotstitel', 'Quote title'),
+  Input('design.paymentQr', 'Zahlungs-QR anzeigen', 'Show payment QR code', kind: 'bool'),
+  Input('design.qrPosition', 'QR-Position', 'QR position', options: {'left': 'Links', 'right': 'Rechts'}),
 ];
 
 class PaymentQrAction extends ConsumerWidget {
@@ -75,7 +75,7 @@ class PaymentQrAction extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = trOf(ref);
     return AsyncAction(
-      label: t('Zahlungs-QR prüfen', 'Preveri plačilni QR'),
+      label: t('Zahlungs-QR prüfen', 'Check payment QR code'),
       action: () async {
         final result = await ref.read(apiClientProvider).postJson('/finance/qr-preview', draft());
         final qr = object(result['qr']);
@@ -83,7 +83,7 @@ class PaymentQrAction extends ConsumerWidget {
         await showDialog<void>(
           context: context,
           builder: (c) => AlertDialog(
-            title: Text(t('Zahlungs-QR', 'Plačilni QR')),
+            title: Text(t('Zahlungs-QR', 'Payment QR code')),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -95,11 +95,11 @@ class PaymentQrAction extends ConsumerWidget {
                   ),
                 Text(
                   qr['testOnly'] == true
-                      ? t('TEST · Kein Zahlungscode', 'TEST · Ni plačilna koda')
+                      ? t('TEST · Kein Zahlungscode', 'TEST · Not a payment code')
                       : qr['image'] == null
                       ? t(
                           'QR im Design aktivieren und Bankdaten ergänzen.',
-                          'V izgledu omogočite QR in dopolnite bančne podatke.',
+                          'Enable QR in design settings and enter bank details.',
                         )
                       : '${qr['format']}',
                 ),

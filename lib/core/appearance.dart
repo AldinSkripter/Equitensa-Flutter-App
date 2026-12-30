@@ -70,7 +70,7 @@ class AppearanceButton extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: IconButton.outlined(
-        tooltip: dark ? t('Light Mode', 'Svetli način') : t('Dark Mode', 'Temni način'),
+        tooltip: dark ? t('Light Mode', 'Light mode') : t('Dark Mode', 'Dark mode'),
         onPressed: () => ref.read(appearanceProvider.notifier).set(dark ? ThemeMode.light : ThemeMode.dark),
         style: IconButton.styleFrom(
           minimumSize: const Size(44, 44),
@@ -98,12 +98,12 @@ class AppearanceSelector extends ConsumerWidget {
       segments: [
         ButtonSegment(
           value: ThemeMode.light,
-          label: Text(t('Light', 'Svetlo')),
+          label: Text(t('Light', 'Light')),
           icon: const Icon(LucideIcons.sun, size: 16),
         ),
         ButtonSegment(
           value: ThemeMode.dark,
-          label: Text(t('Dark', 'Temno')),
+          label: Text(t('Dark', 'Dark')),
           icon: const Icon(LucideIcons.moon, size: 16),
         ),
       ],

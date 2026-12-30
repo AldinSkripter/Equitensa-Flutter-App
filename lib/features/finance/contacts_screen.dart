@@ -38,15 +38,15 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
           children: [
             PageHeader(
               kicker: 'Equitensa Finance / ${snap.state.country.code}',
-              title: t('Kontakte', 'Stiki'),
+              title: t('Kontakte', 'Contacts'),
               subtitle: t(
                 'Kunden und Lieferanten – für Rechnungen, Angebote und Belege.',
-                'Stranke in dobavitelji – za račune, ponudbe in dokumente.',
+                'Customers and suppliers for invoices, quotes and receipts.',
               ),
             ),
             const SizedBox(height: 18),
             EqButton(
-              label: t('Kontakt anlegen', 'Dodaj stik'),
+              label: t('Kontakt anlegen', 'Add contact'),
               icon: LucideIcons.userPlus,
               onPressed: () => context.push('/finance/contact'),
             ),
@@ -54,7 +54,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
             TextField(
               onChanged: (v) => setState(() => _q = v),
               decoration: InputDecoration(
-                hintText: t('Kontakt suchen', 'Poišči stik'),
+                hintText: t('Kontakt suchen', 'Search contacts'),
                 prefixIcon: Icon(
                   LucideIcons.search,
                   size: 18,
@@ -66,10 +66,10 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
             if (list.isEmpty)
               StateMessageInline(
                 icon: LucideIcons.users,
-                title: t('Noch keine Kontakte', 'Še ni stikov'),
+                title: t('Noch keine Kontakte', 'No contacts yet'),
                 body: t(
                   'Legen Sie Ihren ersten Kunden an, um Rechnungen zu erstellen.',
-                  'Dodajte prvo stranko za izdajo računov.',
+                  'Add your first customer to create invoices.',
                 ),
               )
             else
@@ -130,7 +130,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                           ),
                         ),
                         Pill(
-                          c.business ? t('Firma', 'Podjetje') : t('Privat', 'Zasebno'),
+                          c.business ? t('Firma', 'Company') : t('Privat', 'Individual'),
                           color: c.business ? Eq.violet : context.eq.muted,
                         ),
                       ],
@@ -234,9 +234,9 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
     final t = trOf(ref);
     final snapAsync = ref.watch(financeProvider);
     return snapAsync.when(
-      loading: () => SubPage(title: t('Kontakt', 'Stik'), child: const LoadingList()),
+      loading: () => SubPage(title: t('Kontakt', 'Contact'), child: const LoadingList()),
       error: (e, _) => SubPage(
-        title: t('Kontakt', 'Stik'),
+        title: t('Kontakt', 'Contact'),
         child: ErrorView(
           error: e,
           onRetry: () => ref.read(financeProvider.notifier).reload(),
@@ -244,20 +244,20 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
       ),
       data: (snap) {
         _hydrate(snap);
-        String? required(String? v) => (v == null || v.trim().isEmpty) ? t('Pflichtfeld', 'Obvezno polje') : null;
+        String? required(String? v) => (v == null || v.trim().isEmpty) ? t('Pflichtfeld', 'Required') : null;
         return SubPage(
           kicker: 'Equitensa Finance',
-          title: widget.editId == null ? t('Neuer Kontakt', 'Nov stik') : t('Kontakt bearbeiten', 'Uredi stik'),
+          title: widget.editId == null ? t('Neuer Kontakt', 'New contact') : t('Kontakt bearbeiten', 'Edit contact'),
           actions: [
             if (widget.editId != null)
               IconButton(
-                tooltip: t('Dokument erstellen', 'Ustvari dokument'),
+                tooltip: t('Dokument erstellen', 'Creating a document'),
                 icon: const Icon(LucideIcons.filePlus),
                 onPressed: () => context.push('/finance/compose?kind=invoice&contact=${widget.editId}'),
               ),
           ],
           bottom: EqButton(
-            label: t('Speichern', 'Shrani'),
+            label: t('Speichern', 'Save'),
             icon: LucideIcons.save,
             busy: _saving,
             onPressed: _save,
@@ -276,8 +276,8 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
                   child: Row(
                     children: [
                       for (final (b, label) in [
-                        (true, t('Firma', 'Podjetje')),
-                        (false, t('Privat', 'Zasebno')),
+                        (true, t('Firma', 'Company')),
+                        (false, t('Privat', 'Individual')),
                       ])
                         Expanded(
                           child: GestureDetector(
@@ -306,14 +306,14 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
                 ),
                 const SizedBox(height: 18),
                 EqField(
-                  label: t('Name', 'Ime'),
+                  label: t('Name', 'Name'),
                   controller: _name,
                   validator: required,
                   textCapitalization: TextCapitalization.words,
                 ),
                 const SizedBox(height: 14),
                 EqField(
-                  label: t('Adresse', 'Naslov'),
+                  label: t('Adresse', 'Address'),
                   controller: _address,
                   textCapitalization: TextCapitalization.words,
                 ),
@@ -324,7 +324,7 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
                     Expanded(
                       flex: 2,
                       child: EqField(
-                        label: t('PLZ', 'Pošt. št.'),
+                        label: t('PLZ', 'Postcode'),
                         controller: _postal,
                         keyboardType: TextInputType.number,
                       ),
@@ -333,7 +333,7 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
                     Expanded(
                       flex: 3,
                       child: EqField(
-                        label: t('Ort', 'Kraj'),
+                        label: t('Ort', 'City'),
                         controller: _city,
                         textCapitalization: TextCapitalization.words,
                       ),
@@ -342,17 +342,17 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
                 ),
                 const SizedBox(height: 14),
                 EqField(
-                  label: t('E-Mail', 'E-pošta'),
+                  label: t('E-Mail', 'Email'),
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   validator: (v) => v == null || v.isEmpty || RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(v)
                       ? null
-                      : t('Ungültige E-Mail', 'Neveljavna e-pošta'),
+                      : t('Ungültige E-Mail', 'Invalid email'),
                 ),
                 if (_business) ...[
                   const SizedBox(height: 14),
                   EqField(
-                    label: t('USt-IdNr.', 'Davčna številka za DDV'),
+                    label: t('USt-IdNr.', 'VAT ID'),
                     controller: _vat,
                     textCapitalization: TextCapitalization.characters,
                     hint: '${_country ?? ''}…',
@@ -364,31 +364,31 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
                     value: _publicBody,
                     onChanged: (v) => setState(() => _publicBody = v),
                     title: Text(
-                      t('Öffentliche Stelle', 'Javni organ'),
+                      t('Öffentliche Stelle', 'Public authority'),
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
                 const SizedBox(height: 14),
                 Labeled(
-                  t('Land', 'Država'),
+                  t('Land', 'Country'),
                   hint: t(
                     'Inländische Kunden oder EU-B2B-Dienstleistungen mit geprüften Steuerangaben.',
-                    'Domače stranke ali EU B2B storitve s preverjenimi davčnimi podatki.',
+                    'Domestic customers or EU B2B services with verified tax details.',
                   ),
                   child: EqCard(
                     onTap: () async {
                       final code = await chooseContactCountry(
                         context,
                         selected: _country ?? snap.state.country.code,
-                        sl: t.sl,
+                        en: t.en,
                       );
                       if (code != null && mounted) setState(() => _country = code);
                     },
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text('${contactCountryName(_country ?? snap.state.country.code, t.sl)} · $_country'),
+                          child: Text('${contactCountryName(_country ?? snap.state.country.code, t.en)} · $_country'),
                         ),
                         const Icon(LucideIcons.chevronDown, size: 18),
                       ],

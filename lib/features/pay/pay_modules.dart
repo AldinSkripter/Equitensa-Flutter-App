@@ -26,15 +26,15 @@ class PayModuleScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = trOf(ref);
     final names = {
-      'exports': t('Berichte & Exporte', 'Poročila in izvozi'),
-      'rights': t('Auskunftsrechte', 'Pravice do informacij'),
-      'criteria': t('Entgeltkriterien', 'Merila za plače'),
-      'obligations': t('Arbeitgebernachweise', 'Dokazila delodajalca'),
-      'national': t('Nationaler Bericht', 'Nacionalno poročilo'),
-      'payroll': t('Monatliche Abrechnung', 'Mesečni obračun'),
-      'integrations': t('Daten & Integrationen', 'Podatki in povezave'),
-      'retention': t('Datenschutz & Aufbewahrung', 'Zasebnost in hramba'),
-      'billing': t('Paket & Abrechnung', 'Paket in obračun'),
+      'exports': t('Berichte & Exporte', 'Reports and exports'),
+      'rights': t('Auskunftsrechte', 'Information rights'),
+      'criteria': t('Entgeltkriterien', 'Criteria'),
+      'obligations': t('Arbeitgebernachweise', 'Employer records'),
+      'national': t('Nationaler Bericht', 'National report'),
+      'payroll': t('Monatliche Abrechnung', 'Monthly billing'),
+      'integrations': t('Daten & Integrationen', 'Data & integrations'),
+      'retention': t('Datenschutz & Aufbewahrung', 'Privacy and retention'),
+      'billing': t('Paket & Abrechnung', 'Plan & billing'),
     };
     return RemotePage(
       title: names[module] ?? module,
@@ -93,10 +93,10 @@ class PayModuleScreen extends ConsumerWidget {
               title: title,
               initial: {'format': 'pdf'},
               fields: [
-                const Input('format', 'Format', 'Oblika', options: {'pdf': 'PDF', 'txt': 'TXT', 'html': 'HTML'}),
-                if (body['kind'] == 'vacancy') Input('categories', 'Kategorien (leer = alle)', 'Kategorije (prazno = vse)', kind: 'list', options: {for (final key in object(object(d['document'])['ranges']).keys) key: key}),
+                const Input('format', 'Format', 'Format', options: {'pdf': 'PDF', 'txt': 'TXT', 'html': 'HTML'}),
+                if (body['kind'] == 'vacancy') Input('categories', 'Kategorien (leer = alle)', 'Categories (blank for all)', kind: 'list', options: {for (final key in object(object(d['document'])['ranges']).keys) key: key}),
               ],
-              action: t('Herunterladen', 'Prenesi'),
+              action: t('Herunterladen', 'Download'),
               save: (v) =>
                   downloadFile(context, ref, endpoint, 'equitensa-$module-$year.${v['format']}', body: {...body, ...v}),
             );
@@ -108,39 +108,39 @@ class PayModuleScreen extends ConsumerWidget {
             final notice = object(items[1]['notice']);
             content = [
               button(
-                t('Anfrage erfassen', 'Dodaj zahtevo'),
+                t('Anfrage erfassen', 'Enter your request'),
                 () => edit(
-                  t('Neue Anfrage', 'Nova zahteva'),
+                  t('Neue Anfrage', 'New request'),
                   const [
-                    Input('requesterLabel', 'Anfragende Person / Stelle', 'Prosilec', required: true),
+                    Input('requesterLabel', 'Anfragende Person / Stelle', 'Requesting person or body', required: true),
                     Input(
                       'receivedOn',
                       'Eingegangen am (YYYY-MM-DD)',
-                      'Prejeto dne (YYYY-MM-DD)',
+                      'Received on (YYYY-MM-DD)',
                       kind: 'date',
                       required: true,
                     ),
                     Input(
                       'channel',
                       'Kanal',
-                      'Kanal',
+                      'Channel',
                       options: {
-                        'worker': 'Beschäftigte / Zaposleni',
-                        'representative': 'Vertretung / Predstavniki',
-                        'equality_body': 'Gleichbehandlungsstelle / Organ za enakost',
-                        'labour_inspectorate': 'Arbeitsaufsicht / Inšpektorat',
+                        'worker': 'Beschäftigte',
+                        'representative': 'Vertretung',
+                        'equality_body': 'Gleichbehandlungsstelle',
+                        'labour_inspectorate': 'Arbeitsaufsicht',
                       },
                     ),
                     Input(
                       'kind',
                       'Anfragetyp',
-                      'Vrsta zahteve',
+                      'Request type',
                       options: {
-                        'information': 'Entgeltinformation / Informacije o plači',
-                        'clarification': 'Klarstellung / Pojasnilo',
+                        'information': 'Entgeltinformation',
+                        'clarification': 'Klarstellung',
                       },
                     ),
-                    Input('note', 'Notiz', 'Opomba', kind: 'long'),
+                    Input('note', 'Notiz', 'Note', kind: 'long'),
                   ],
                   {'receivedOn': Fmt.today(), 'channel': 'worker', 'kind': 'information'},
                   '/requests',
@@ -168,28 +168,28 @@ class PayModuleScreen extends ConsumerWidget {
                           Text('${request['note'] ?? ''}'),
                           const SizedBox(height: 20),
                           EqButton(
-                            label: t('Antwortdokument erstellen', 'Ustvari odgovor'),
+                            label: t('Antwortdokument erstellen', 'Generate response document'),
                             onPressed: () {
                               Navigator.pop(c);
                               editData(
                                 context,
-                                title: t('Antwort erstellen', 'Ustvari odgovor'),
+                                title: t('Antwort erstellen', 'Create response'),
                                 fields: const [
                                   Input(
                                     'internalId',
                                     'Interne Personalnummer (nicht gespeichert)',
-                                    'Interna šifra zaposlenega (se ne shrani)',
+                                    'Internal employee ID (not stored)',
                                     required: true,
                                   ),
                                   Input(
                                     'format',
                                     'Format',
-                                    'Oblika',
+                                    'Format',
                                     options: {'pdf': 'PDF', 'txt': 'TXT', 'html': 'HTML', 'json': 'JSON'},
                                   ),
                                 ],
                                 initial: {'format': 'pdf'},
-                                action: t('Erstellen', 'Ustvari'),
+                                action: t('Erstellen', 'Create'),
                                 save: (v) => downloadFile(
                                   context,
                                   ref,
@@ -202,15 +202,15 @@ class PayModuleScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 12),
                           EqButton(
-                            label: t('Antwortversand dokumentieren', 'Zabeleži poslani odgovor'),
+                            label: t('Antwortversand dokumentieren', 'Record response delivery'),
                             kind: BtnKind.secondary,
                             onPressed: () {
                               Navigator.pop(c);
                               edit(
-                                t('Versand dokumentieren', 'Zabeleži pošiljanje'),
+                                t('Versand dokumentieren', 'Record delivery'),
                                 const [
-                                  Input('answeredOn', 'Beantwortet am (YYYY-MM-DD)', 'Odgovorjeno dne', kind: 'date'),
-                                  Input('summary', 'Zusammenfassung / Beleg', 'Povzetek / dokazilo', kind: 'long'),
+                                  Input('answeredOn', 'Beantwortet am (YYYY-MM-DD)', 'Answered on (YYYY-MM-DD)', kind: 'date'),
+                                  Input('summary', 'Zusammenfassung / Beleg', 'Summary or evidence', kind: 'long'),
                                 ],
                                 {'answeredOn': Fmt.today()},
                                 '/requests/${request['id']}/close',
@@ -222,28 +222,28 @@ class PayModuleScreen extends ConsumerWidget {
                     );
                   },
                 ),
-              SectionTitle(t('Jährliche Information', 'Letno obvestilo')),
+              SectionTitle(t('Jährliche Information', 'Annual notice')),
               entryCard(
                 context,
-                t('Information an alle Beschäftigten', 'Obvestilo vsem zaposlenim'),
+                t('Information an alle Beschäftigten', 'Notice to all employees'),
                 '${notice['contact'] ?? ''} · ${notice['sent_on'] ?? ''}',
                 onTap: () => edit(
-                  t('Jährliche Information', 'Letno obvestilo'),
+                  t('Jährliche Information', 'Annual notice'),
                   const [
-                    Input('contact', 'Kontaktstelle', 'Kontakt', required: true),
-                    Input('sentOn', 'Gesendet am (YYYY-MM-DD)', 'Poslano dne', kind: 'date', required: true),
+                    Input('contact', 'Kontaktstelle', 'Contact point', required: true),
+                    Input('sentOn', 'Gesendet am (YYYY-MM-DD)', 'Sent on (YYYY-MM-DD)', kind: 'date', required: true),
                   ],
                   {'contact': notice['contact'], 'sentOn': notice['sent_on'] ?? Fmt.today()},
                   '/rights-notice',
                 ),
               ),
-              button(t('Informationsvorlage herunterladen', 'Prenesi predlogo obvestila'), () async {
+              button(t('Informationsvorlage herunterladen', 'Download notice template'), () async {
                 await editData(
                   context,
-                  title: t('Informationsvorlage', 'Predloga obvestila'),
+                  title: t('Informationsvorlage', 'Notice template'),
                   fields: const [
-                    Input('contact', 'Kontaktstelle', 'Kontakt', required: true),
-                    Input('format', 'Format', 'Oblika', options: {'pdf': 'PDF', 'txt': 'TXT', 'html': 'HTML'}),
+                    Input('contact', 'Kontaktstelle', 'Contact point', required: true),
+                    Input('format', 'Format', 'Format', options: {'pdf': 'PDF', 'txt': 'TXT', 'html': 'HTML'}),
                   ],
                   initial: {'contact': notice['contact'], 'format': 'pdf'},
                   save: (v) => downloadFile(
@@ -264,19 +264,19 @@ class PayModuleScreen extends ConsumerWidget {
               NoticeBanner(
                 t(
                   'Entgeltbänder werden vom Arbeitgeber auf objektiven Kriterien festgelegt. Vorschläge sind keine automatische Entscheidung.',
-                  'Plačilne razpone določi delodajalec po objektivnih merilih. Predlogi niso samodejna odločitev.',
+                  'Employers set pay bands using objective criteria. Suggestions do not trigger automatic decisions.',
                 ),
               ),
               const SizedBox(height: 18),
-              button(t('Entgeltband hinzufügen', 'Dodaj plačilni razpon'), () async {
+              button(t('Entgeltband hinzufügen', 'Add pay band'), () async {
                 await editData(
                   context,
-                  title: t('Entgeltband', 'Plačilni razpon'),
+                  title: t('Entgeltband', 'Pay band'),
                   fields: const [
-                    Input('category', 'Kategorie', 'Kategorija', required: true),
-                    Input('min', 'Minimum EUR / Jahr', 'Najmanj EUR / leto', kind: 'number', required: true),
-                    Input('max', 'Maximum EUR / Jahr', 'Največ EUR / leto', kind: 'number', required: true),
-                    Input('agreement', 'Kollektivvertrag', 'Kolektivna pogodba'),
+                    Input('category', 'Kategorie', 'Category', required: true),
+                    Input('min', 'Minimum EUR / Jahr', 'Minimum EUR per year', kind: 'number', required: true),
+                    Input('max', 'Maximum EUR / Jahr', 'Maximum EUR per year', kind: 'number', required: true),
+                    Input('agreement', 'Kollektivvertrag', 'Collective agreement'),
                   ],
                   save: (v) async {
                     final next = copyData(document);
@@ -293,17 +293,17 @@ class PayModuleScreen extends ConsumerWidget {
                   context,
                   name,
                   ranges[name] == null
-                      ? '${t('Noch kein bestätigtes Band', 'Ni potrjenega razpona')} · P10 ${object(suggestions[name])['p10'] ?? '—'} · Median ${object(suggestions[name])['median'] ?? '—'} · P90 ${object(suggestions[name])['p90'] ?? '—'} EUR'
+                      ? '${t('Noch kein bestätigtes Band', 'No confirmed band yet')} · P10 ${object(suggestions[name])['p10'] ?? '—'} · Median ${object(suggestions[name])['median'] ?? '—'} · P90 ${object(suggestions[name])['p90'] ?? '—'} EUR'
                       : '${object(ranges[name])['min']} – ${object(ranges[name])['max']} EUR',
                   onTap: () async {
                     final result = await editData(
                       context,
                       title: name,
                       fields: const [
-                        Input('min', 'Minimum EUR / Jahr', 'Najmanj EUR / leto', kind: 'number'),
-                        Input('max', 'Maximum EUR / Jahr', 'Največ EUR / leto', kind: 'number'),
-                        Input('agreement', 'Kollektivvertrag', 'Kolektivna pogodba'),
-                        Input('remove', 'Dieses Band entfernen', 'Odstrani ta razpon', kind: 'bool'),
+                        Input('min', 'Minimum EUR / Jahr', 'Minimum EUR per year', kind: 'number'),
+                        Input('max', 'Maximum EUR / Jahr', 'Maximum EUR per year', kind: 'number'),
+                        Input('agreement', 'Kollektivvertrag', 'Collective agreement'),
+                        Input('remove', 'Dieses Band entfernen', 'Remove this band', kind: 'bool'),
                       ],
                       initial: object(ranges[name]),
                       save: (v) async {
@@ -322,14 +322,14 @@ class PayModuleScreen extends ConsumerWidget {
                   },
                 ),
               button(
-                t('Entgeltentwicklung bearbeiten', 'Uredi napredovanje plač'),
+                t('Entgeltentwicklung bearbeiten', 'Edit pay progression'),
                 () => edit(
-                  t('Entgeltentwicklung', 'Napredovanje plač'),
+                  t('Entgeltentwicklung', 'Pay progression'),
                   const [
                     Input(
                       'progression',
                       'Objektive Kriterien der Entwicklung',
-                      'Objektivna merila napredovanja',
+                      'Objective progression criteria',
                       kind: 'long',
                     ),
                   ],
@@ -337,11 +337,11 @@ class PayModuleScreen extends ConsumerWidget {
                   '/pay-criteria',
                 ),
               ),
-              formats(t('Kriterien für Beschäftigte', 'Merila za zaposlene'), '/pay-criteria/document', {
+              formats(t('Kriterien für Beschäftigte', 'Employee criteria'), '/pay-criteria/document', {
                 'year': year,
                 'kind': 'criteria',
               }),
-              formats(t('Gehaltsangaben für Stellenanzeigen', 'Plačni podatki za oglase'), '/pay-criteria/document', {
+              formats(t('Gehaltsangaben für Stellenanzeigen', 'Pay details for job listings'), '/pay-criteria/document', {
                 'year': year,
                 'kind': 'vacancy',
               }),
@@ -349,52 +349,52 @@ class PayModuleScreen extends ConsumerWidget {
           case 'obligations':
             final document = object(d['document']), entries = object(document['records']), state = object(d['state']);
             const controlNames = {
-              'scope': 'Anwendungsbereich / Področje uporabe',
-              'recruitment': 'Einstellung / Zaposlovanje',
-              'criteriaAccess': 'Kriterienzugang / Dostop do meril',
-              'payDisclosure': 'Entgelt-Geheimhaltung / Tajnost plač',
-              'accessibility': 'Barrierefreiheit / Dostopnost',
-              'distribution': 'Berichtszustellung / Dostava poročil',
-              'privacy': 'Datenschutz / Zasebnost',
-              'socialDialogue': 'Sozialer Dialog / Socialni dialog',
-              'remedies': 'Rechtsdurchsetzung / Uveljavljanje pravic',
-              'procurement': 'Öffentliche Aufträge / Javna naročila',
-              'retaliation': 'Benachteiligungsschutz / Zaščita pred povračilnimi ukrepi',
-              'nationalReview': 'Nationale Regeln / Nacionalna pravila',
+              'scope': 'Anwendungsbereich',
+              'recruitment': 'Einstellung',
+              'criteriaAccess': 'Kriterienzugang',
+              'payDisclosure': 'Entgelt-Geheimhaltung',
+              'accessibility': 'Barrierefreiheit',
+              'distribution': 'Berichtszustellung',
+              'privacy': 'Datenschutz',
+              'socialDialogue': 'Sozialer Dialog',
+              'remedies': 'Rechtsdurchsetzung',
+              'procurement': 'Öffentliche Aufträge',
+              'retaliation': 'Benachteiligungsschutz',
+              'nationalReview': 'Nationale Regeln',
             };
             content = [
               NoticeBanner(
                 t(
                   'Nachweise sind Angaben des Arbeitgebers und keine unabhängige Rechtsprüfung.',
-                  'Dokazila so navedbe delodajalca, ne neodvisna pravna presoja.',
+                  'Evidence is supplied by the employer without independent legal review.',
                 ),
               ),
               const SizedBox(height: 16),
               for (final entry in controlNames.entries)
                 entryCard(
                   context,
-                  entry.value,
-                  '${object(entries[entry.key])['status'] ?? 'open'}${state['stale'] == true ? ' · veraltet / zastarelo' : ''}',
+                  t.label(entry.value),
+                  '${object(entries[entry.key])['status'] ?? 'open'}${state['stale'] == true ? t(' · veraltet',' · outdated') : ''}',
                   onTap: () async {
                     final result = await editData(
                       context,
-                      title: entry.value,
+                      title: t.label(entry.value),
                       fields: [
                         Input(
                           'status',
                           'Stand',
-                          'Stanje',
+                          'Status',
                           options: {
-                            'open': 'Offen / Odprto',
-                            'recorded': 'Nachweis erfasst / Dokazilo vneseno',
-                            if (entry.key == 'procurement') 'not_applicable': 'Nicht anwendbar / Se ne uporablja',
+                            'open': 'Offen',
+                            'recorded': 'Nachweis erfasst',
+                            if (entry.key == 'procurement') 'not_applicable': 'Nicht anwendbar',
                           },
                         ),
-                        const Input('owner', 'Verantwortlich', 'Odgovorna oseba'),
-                        const Input('reviewedOn', 'Geprüft am (YYYY-MM-DD)', 'Preverjeno dne', kind: 'date'),
-                        const Input('evidence', 'Nachweis / Referenz', 'Dokazilo / referenca', kind: 'long'),
-                        const Input('action', 'Offene Maßnahme', 'Odprt ukrep', kind: 'long'),
-                        const Input('due', 'Frist (YYYY-MM-DD)', 'Rok', kind: 'date'),
+                        const Input('owner', 'Verantwortlich', 'Responsible'),
+                        const Input('reviewedOn', 'Geprüft am (YYYY-MM-DD)', 'Reviewed on (YYYY-MM-DD)', kind: 'date'),
+                        const Input('evidence', 'Nachweis / Referenz', 'Evidence or reference', kind: 'long'),
+                        const Input('action', 'Offene Maßnahme', 'Pending action', kind: 'long'),
+                        const Input('due', 'Frist (YYYY-MM-DD)', 'Deadline (YYYY-MM-DD)', kind: 'date'),
                       ],
                       initial: object(entries[entry.key]),
                       save: (v) async {
@@ -411,7 +411,7 @@ class PayModuleScreen extends ConsumerWidget {
                 ),
               for (final format in ['pdf', 'txt', 'html', 'json'])
                 button(
-                  '${t('Nachweise exportieren', 'Izvozi dokazila')} · ${format.toUpperCase()}',
+                  '${t('Nachweise exportieren', 'Export evidence')} · ${format.toUpperCase()}',
                   () => downloadFile(
                     context,
                     ref,
@@ -419,9 +419,9 @@ class PayModuleScreen extends ConsumerWidget {
                     'equitensa-obligations-$year.$format',
                   ),
                 ),
-              SectionTitle(t('Alle 37 Artikel', 'Vseh 37 členov')),
+              SectionTitle(t('Alle 37 Artikel', 'All 37 articles')),
               for (final article in records(d['articles']))
-                entryCard(context, 'Art. ${article['article']} · ${article[t.sl ? 'sl' : 'de']}', '${article['role']}'),
+                entryCard(context, 'Art. ${article['article']} · ${t.localized(article) ?? ''}', '${article['role']}'),
             ];
           case 'national':
             final country = d['country'], doc = object(d['document']), rule = object(d['rule']);
@@ -432,33 +432,33 @@ class PayModuleScreen extends ConsumerWidget {
                 NoticeBanner(
                   t(
                     'Nationale Vorlage ist auf dem Backend noch nicht freigegeben.',
-                    'Nacionalna predloga v zaledju še ni potrjena.',
+                    'The national template is not yet available on the server.',
                   ),
                 )
               else ...[
                 button(
-                  t('Nationale Angaben bearbeiten', 'Uredi nacionalne podatke'),
+                  t('Nationale Angaben bearbeiten', 'Edit national details'),
                   () => edit(
-                    t('Nationaler Bericht', 'Nacionalno poročilo'),
+                    t('Nationaler Bericht', 'National report'),
                     [
                             const Input(
                               'cycle',
                               'Berichtszyklus',
-                              'Cikel',
-                              options: {'three': '3 Jahre / leta', 'five': '5 Jahre / let'},
+                              'Report cycle',
+                              options: {'three': '3 Jahre', 'five': '5 Jahre'},
                             ),
-                            const Input('firstReport', 'Erster Bericht', 'Prvo poročilo', kind: 'bool'),
+                            const Input('firstReport', 'Erster Bericht', 'First report', kind: 'bool'),
                             const Input(
                               'equalityMeasures',
                               'Gleichstellungsmaßnahmen',
-                              'Ukrepi za enakost',
+                              'Equality measures',
                               kind: 'long',
                             ),
-                            const Input('equalityEffects', 'Wirkung der Maßnahmen', 'Učinki ukrepov', kind: 'long'),
+                            const Input('equalityEffects', 'Wirkung der Maßnahmen', 'Impact of measures', kind: 'long'),
                             const Input(
                               'equalPayMeasures',
                               'Maßnahmen zur Entgeltgleichheit',
-                              'Ukrepi za enako plačilo',
+                              'Equal pay measures',
                               kind: 'long',
                             ),
                             for (final group in ['counts', 'previousCounts'])
@@ -467,19 +467,19 @@ class PayModuleScreen extends ConsumerWidget {
                                   Input(
                                     '$group.$sex.$time',
                                     '${group == 'counts' ? 'Aktuell' : 'Vorher'} · $sex · $time',
-                                    '${group == 'counts' ? 'Trenutno' : 'Prej'} · $sex · $time',
+                                    '${group == 'counts' ? 'Current' : 'Previous'} · $sex · $time',
                                     kind: 'number',
                                   ),
                             const Input(
                               'previousYear',
                               'Vorheriges Berichtsjahr',
-                              'Prejšnje leto poročanja',
+                              'Previous reporting year',
                               kind: 'number',
                             ),
                             const Input(
                               'confirmed',
                               'Angaben geprüft und bestätigt',
-                              'Podatki preverjeni in potrjeni',
+                              'Details checked and confirmed',
                               kind: 'bool',
                             ),
                           ],
@@ -488,7 +488,7 @@ class PayModuleScreen extends ConsumerWidget {
                   ),
                 ),
                 formats(
-                  t('Nationalen Bericht herunterladen', 'Prenesi nacionalno poročilo'),
+                  t('Nationalen Bericht herunterladen', 'Download national report'),
                   '/national-report/document',
                   {'year': year},
                 ),
@@ -499,12 +499,12 @@ class PayModuleScreen extends ConsumerWidget {
             content = [
               entryCard(
                 context,
-                t('Dateien hinzufügen', 'Dodaj datoteke'),
-                t('Personalstamm und monatliche Buchungen', 'Kadrovski podatki in mesečne transakcije'),
+                t('Dateien hinzufügen', 'Add files'),
+                t('Personalstamm und monatliche Buchungen', 'Employee records and monthly transactions'),
                 onTap: () => context.push('/pay/import'),
               ),
               NoticeBanner(
-                '${t('Arbeitsstand', 'Delovni posnetek')}: ${d['version']} · ${d['ready'] == true ? t('Bereit', 'Pripravljen') : t('Unvollständig', 'Nepopoln')}',
+                '${t('Arbeitsstand', 'Working version')}: ${d['version']} · ${d['ready'] == true ? t('Bereit', 'Ready') : t('Unvollständig', 'Incomplete')}',
               ),
               const SizedBox(height: 18),
               for (final code in codes)
@@ -520,18 +520,18 @@ class PayModuleScreen extends ConsumerWidget {
                         Input(
                           'classification',
                           'Entgeltbestandteil',
-                          'Sestavina plačila',
+                          'Remuneration',
                           options: {
-                            'unknown': 'Offen / Odprto',
-                            'ordinary': 'Grundvergütung / Osnovno plačilo',
-                            'variable': 'Variabel / Variabilno',
-                            'excluded': 'Ausgeschlossen / Izključeno',
+                            'unknown': 'Offen',
+                            'ordinary': 'Grundvergütung',
+                            'variable': 'Variabel',
+                            'excluded': 'Ausgeschlossen',
                           },
                         ),
                         Input(
                           'reason',
                           'Geprüfte Grundlage / Begründung',
-                          'Preverjena podlaga / obrazložitev',
+                          'Verified basis or justification',
                           kind: 'long',
                           required: true,
                         ),
@@ -550,13 +550,13 @@ class PayModuleScreen extends ConsumerWidget {
                 ),
               for (final error in records(d['errors']))
                 NoticeBanner('${error['error']} · ${error['period'] ?? ''} · ${error['pay_code'] ?? ''}'),
-              button(t('Jahresdaten berechnen', 'Izračunaj letne podatke'), () async {
+              button(t('Jahresdaten berechnen', 'Calculate annual data'), () async {
                 if (!await confirmAction(
                   context,
-                  t('Jahresdaten berechnen', 'Izračunaj letne podatke'),
+                  t('Jahresdaten berechnen', 'Calculate annual data'),
                   t(
                     'Jahresumfang, Monate, Entgeltbestandteile und Stunden geprüft? Dieser Stand ersetzt den Arbeitsdatenstand des Berichts.',
-                    'Ste preverili letni obseg, mesece, sestavine plačila in ure? Ta posnetek nadomesti delovne podatke poročila.',
+                    'Have you checked the annual scope, months, pay components and hours? This replaces the working dataset.',
                   ),
                 )) {
                   return;
@@ -570,13 +570,13 @@ class PayModuleScreen extends ConsumerWidget {
                 ref.invalidate(payReadinessProvider);
                 reload();
               }),
-              button(t('Monatlichen Entwurf leeren', 'Izprazni mesečni osnutek'), () async {
+              button(t('Monatlichen Entwurf leeren', 'Clear monthly draft'), () async {
                 if (!await confirmAction(
                   context,
-                  t('Entwurf leeren', 'Izprazni osnutek'),
+                  t('Entwurf leeren', 'Clear draft'),
                   t(
                     'Monatliche Arbeitsdaten entfernen? Bestehende Jahresdatenstände bleiben erhalten.',
-                    'Želite odstraniti mesečne delovne podatke? Letni posnetki ostanejo.',
+                    'Remove monthly working data? Existing annual datasets will be kept.',
                   ),
                 )) {
                   return;
@@ -589,24 +589,24 @@ class PayModuleScreen extends ConsumerWidget {
             content = [
               entryCard(
                 context,
-                t('Dateiimport', 'Uvoz datotek'),
-                t('Vorschau, Zuordnung und Bestätigung', 'Predogled, preslikava in potrditev'),
+                t('Dateiimport', 'File import'),
+                t('Vorschau, Zuordnung und Bestätigung', 'Preview, mapping and confirmation'),
                 onTap: () => context.push('/pay/import'),
               ),
               entryCard(
                 context,
-                t('Monatliche Abrechnung', 'Mesečni obračun'),
+                t('Monatliche Abrechnung', 'Monthly billing'),
                 '',
                 onTap: () => context.push('/pay/payroll'),
               ),
               if(api.mobile==null)...[
-              SectionTitle(t('API-Schlüssel', 'API ključi')),
-              button(t('API-Schlüssel erstellen', 'Ustvari API ključ'), () async {
+              SectionTitle(t('API-Schlüssel', 'API keys')),
+              button(t('API-Schlüssel erstellen', 'Create API key'), () async {
                 Data? created;
                 final result = await editData(
                   context,
-                  title: t('Neuer API-Schlüssel', 'Nov API ključ'),
-                  fields: const [Input('label', 'Bezeichnung', 'Oznaka', required: true)],
+                  title: t('Neuer API-Schlüssel', 'New API key'),
+                  fields: const [Input('label', 'Bezeichnung', 'Description', required: true)],
                   save: (v) async {
                     created = await api.postJson('/integrations/keys', v);
                   },
@@ -616,9 +616,9 @@ class PayModuleScreen extends ConsumerWidget {
                   context: context,
                   barrierDismissible: false,
                   builder: (c) => AlertDialog(
-                    title: Text(t('Schlüssel einmalig sichern', 'Ključ shranite zdaj')),
+                    title: Text(t('Schlüssel einmalig sichern', 'Save this key now')),
                     content: SelectableText('${created?['key']}'),
-                    actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(t('Gesichert', 'Shranjeno')))],
+                    actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(t('Gesichert', 'Saved')))],
                   ),
                 );
                 reload();
@@ -633,7 +633,7 @@ class PayModuleScreen extends ConsumerWidget {
                       : () => payAction(context, () async {
                           if (!await confirmAction(
                             context,
-                            t('Schlüssel sperren', 'Blokiraj ključ'),
+                            t('Schlüssel sperren', 'Revoke key'),
                             '${key['label']}',
                           )) {
                             return;
@@ -643,7 +643,7 @@ class PayModuleScreen extends ConsumerWidget {
                         }),
                 ),
               ],
-              SectionTitle(t('API-Lieferungen', 'API pošiljke')),
+              SectionTitle(t('API-Lieferungen', 'API delivery')),
               for (final batch in records(items[2]['batches']))
                 entryCard(
                   context,
@@ -652,12 +652,12 @@ class PayModuleScreen extends ConsumerWidget {
                   onTap: batch['status'] == 'pending' ? () => context.push('/pay/import?batch=${batch['id']}') : null,
                   trailing: batch['status'] == 'pending'
                       ? IconButton(
-                          tooltip: t('Verwerfen', 'Zavrzi'),
+                          tooltip: t('Verwerfen', 'Distinctive'),
                           icon: const Icon(Icons.close),
                           onPressed: () => payAction(context, () async {
                             if (!await confirmAction(
                               context,
-                              t('Lieferung verwerfen', 'Zavrzi pošiljko'),
+                              t('Lieferung verwerfen', 'Discard batch'),
                               '${batch['source']}',
                             )) {
                               return;
@@ -670,9 +670,9 @@ class PayModuleScreen extends ConsumerWidget {
                 ),
               NoticeBanner('HTTPS API: ${object(d['push'])['endpoint'] ?? '/api/ingest/v1/employees'}\nAuthorization: Bearer <API key>'),
               const SizedBox(height: 16),
-              for (final line in object(d['requiredData'])[t.sl?'sl':'de'] as List? ?? []) entryCard(context, line.toString(), ''),
-              for (final guide in records(d['guides'])) ExpansionTile(title: Text('${guide['name']}'), subtitle: Text('${guide['mode'] ?? ''}'), children: [Padding(padding: const EdgeInsets.all(16), child: Text(object(guide['note'])[t.sl?'sl':'de']?.toString() ?? '')), for (final line in object(guide['steps'])[t.sl?'sl':'de'] as List? ?? []) ListTile(title: Text(line.toString()))]),
-              SectionTitle(t('Integrationen', 'Povezave')),
+              for (final line in t.localized(object(d['requiredData'])) as List? ?? []) entryCard(context, line.toString(), ''),
+              for (final guide in records(d['guides'])) ExpansionTile(title: Text('${guide['name']}'), subtitle: Text('${guide['mode'] ?? ''}'), children: [Padding(padding: const EdgeInsets.all(16), child: Text(t.localized(object(guide['note']))?.toString() ?? '')), for (final line in t.localized(object(guide['steps'])) as List? ?? []) ListTile(title: Text(line.toString()))]),
+              SectionTitle(t('Integrationen', 'Integrations')),
               for (final provider in records(d['providers']))
                 entryCard(
                   context,
@@ -682,7 +682,7 @@ class PayModuleScreen extends ConsumerWidget {
               for (final batch in records(items[3]['batches']))
                 entryCard(
                   context,
-                  t('Importverlauf', 'Zgodovina uvoza'),
+                  t('Importverlauf', 'Import profile'),
                   '${batch['created_at']} · ${batch['format']} · v${batch['mapping_version']}',
                 ),
             ];
@@ -690,36 +690,36 @@ class PayModuleScreen extends ConsumerWidget {
             final policy = object(d['policy']);
             content = [
               NoticeBanner(
-                '${t('Aufbewahrung bis', 'Hramba do')}: ${d['reviewDue'] ?? '—'} · ${d['held'] == true ? t('Sperre aktiv', 'Aktivno zadržanje') : ''}',
+                '${t('Aufbewahrung bis', 'Retain until')}: ${d['reviewDue'] ?? '—'} · ${d['held'] == true ? t('Sperre aktiv', 'Hold active') : ''}',
               ),
               const SizedBox(height: 18),
               button(
-                t('Aufbewahrungsrichtlinie bearbeiten', 'Uredi pravilnik hrambe'),
+                t('Aufbewahrungsrichtlinie bearbeiten', 'Edit retention policy'),
                 () => edit(
-                  t('Aufbewahrungsrichtlinie', 'Pravilnik hrambe'),
+                  t('Aufbewahrungsrichtlinie', 'Retention policy'),
                   const [
-                    Input('purpose', 'Zweck', 'Namen', kind: 'long', required: true),
-                    Input('legalBasis', 'Rechtsgrundlage', 'Pravna podlaga', kind: 'long', required: true),
+                    Input('purpose', 'Zweck', 'Purpose', kind: 'long', required: true),
+                    Input('legalBasis', 'Rechtsgrundlage', 'Legal basis', kind: 'long', required: true),
                     Input(
                       'retentionMonths',
                       'Monate ab Jahresende',
-                      'Meseci od konca leta',
+                      'Months from year end',
                       kind: 'number',
                       required: true,
                     ),
-                    Input('owner', 'Verantwortlich', 'Odgovorna oseba', required: true),
-                    Input('reviewedOn', 'Geprüft am (YYYY-MM-DD)', 'Preverjeno dne', kind: 'date', required: true),
+                    Input('owner', 'Verantwortlich', 'Responsible', required: true),
+                    Input('reviewedOn', 'Geprüft am (YYYY-MM-DD)', 'Reviewed on (YYYY-MM-DD)', kind: 'date', required: true),
                     Input(
                       'backupProcedure',
                       'Backups und Empfänger',
-                      'Kopije in prejemniki',
+                      'Backups and recipients',
                       kind: 'long',
                       required: true,
                     ),
                     Input(
                       'confirmed',
                       'Fachlich geprüft und bestätigt',
-                      'Strokovno preverjeno in potrjeno',
+                      'Reviewed and confirmed',
                       kind: 'bool',
                     ),
                   ],
@@ -728,14 +728,14 @@ class PayModuleScreen extends ConsumerWidget {
                   envelope: 'policy',
                 ),
               ),
-              button(t('Aufbewahrungssperre hinzufügen', 'Dodaj zadržanje izbrisa'), () async {
+              button(t('Aufbewahrungssperre hinzufügen', 'Add retention hold'), () async {
                 await editData(
                   context,
-                  title: t('Aufbewahrungssperre', 'Zadržanje izbrisa'),
+                  title: t('Aufbewahrungssperre', 'Retention hold'),
                   initial: {'year': year},
                   fields: const [
-                    Input('year', 'Jahr', 'Leto', kind: 'number'),
-                    Input('reason', 'Grund', 'Razlog', kind: 'long', required: true),
+                    Input('year', 'Jahr', 'year', kind: 'number'),
+                    Input('reason', 'Grund', 'Reason', kind: 'long', required: true),
                   ],
                   save: (v) async {
                     final next = copyData(policy);
@@ -753,7 +753,7 @@ class PayModuleScreen extends ConsumerWidget {
                   onTap: () => payAction(context, () async {
                     if (!await confirmAction(
                       context,
-                      t('Sperre entfernen', 'Odstrani zadržanje'),
+                      t('Sperre entfernen', 'Release hold'),
                       '${hold['year']} · ${hold['reason']}',
                     )) {
                       return;
@@ -765,41 +765,41 @@ class PayModuleScreen extends ConsumerWidget {
                   }),
                 ),
               for (final count in object(d['counts']).entries) entryCard(context, count.key, '${count.value}'),
-              button(t('Löschung dieses Jahres vorbereiten', 'Pripravi izbris tega leta'), () async {
+              button(t('Löschung dieses Jahres vorbereiten', 'Prepare to delete this year'), () async {
                 final country = ref.read(countryProvider).code;
                 final confirmation = '$country $year DELETE';
                 await editData(
                   context,
-                  title: t('Jahr unwiderruflich löschen', 'Nepovratno izbriši leto'),
+                  title: t('Jahr unwiderruflich löschen', 'Permanently delete year'),
                   initial: {'year': year, 'fingerprint': d['fingerprint']},
                   fields: [
                     Input(
                       'confirmation',
                       'Zum Löschen exakt eingeben: $confirmation',
-                      'Za izbris vnesite: $confirmation',
+                      'To delete, type exactly: $confirmation',
                       required: true,
                     ),
-                    const Input('password', 'Aktuelles Passwort', 'Trenutno geslo', kind: 'password'),
+                    const Input('password', 'Aktuelles Passwort', 'Current password', kind: 'password'),
                     const Input(
                       'legalReviewConfirmed',
                       'Rechtliche Prüfung der Löschung bestätigt',
-                      'Potrjen pravni pregled izbrisa',
+                      'Legal review of deletion confirmed',
                       kind: 'bool',
                     ),
                     const Input(
                       'exceptionReason',
                       'Begründung bei vorzeitiger Löschung',
-                      'Razlog predčasnega izbrisa',
+                      'Reason for early deletion',
                       kind: 'long',
                     ),
                     const Input(
                       'exceptionReviewed',
                       'Ausnahme fachlich geprüft',
-                      'Izjema strokovno preverjena',
+                      'Exception reviewed',
                       kind: 'bool',
                     ),
                   ],
-                  action: t('Unwiderruflich löschen', 'Nepovratno izbriši'),
+                  action: t('Unwiderruflich löschen', 'Delete permanently'),
                   save: (v) async {
                     await api.postJson('/data-retention/delete-year', v);
                     ref.invalidate(payAnalysisProvider);
@@ -808,17 +808,17 @@ class PayModuleScreen extends ConsumerWidget {
                 );
                 reload();
               }),
-              SectionTitle(t('Löschbelege', 'Potrdila o izbrisu')),
+              SectionTitle(t('Löschbelege', 'Deletion records')),
               for (final receipt in records(items[1]['receipts']))
                 entryCard(
                   context,
                   '${receipt['year']} · ${receipt['id']}',
                   '${receipt['backupStatus'] ?? ''}',
                   onTap: () => edit(
-                    t('Backup-Löschung dokumentieren', 'Zabeleži izbris kopij'),
+                    t('Backup-Löschung dokumentieren', 'Record backup deletion'),
                     const [
-                      Input('evidence', 'Nachweis / Referenz', 'Dokazilo / referenca', kind: 'long', required: true),
-                      Input('confirmed', 'Durch Operator bestätigt', 'Potrjeno s strani izvajalca', kind: 'bool'),
+                      Input('evidence', 'Nachweis / Referenz', 'Evidence or reference', kind: 'long', required: true),
+                      Input('confirmed', 'Durch Operator bestätigt', 'Confirmed by operator', kind: 'bool'),
                     ],
                     {'receiptId': receipt['id']},
                     '/data-retention/backup-complete',
@@ -828,11 +828,11 @@ class PayModuleScreen extends ConsumerWidget {
           case 'billing':
             final order = object(d['order']);
             content = [
-              NoticeBanner('${t('Abrechnung', 'Obračun')}: ${d['mode']}'),
+              NoticeBanner('${t('Abrechnung', 'Billing')}: ${d['mode']}'),
               const SizedBox(height: 16),
               entryCard(
                 context,
-                '${order['plan'] ?? t('Kein Paket', 'Brez paketa')}',
+                '${order['plan'] ?? t('Kein Paket', 'No plan')}',
                 '${order['status'] ?? ''} · ${order['interval'] ?? ''}',
               ),
               for (final plan in records(d['plans']))
@@ -849,24 +849,24 @@ class PayModuleScreen extends ConsumerWidget {
                         Input(
                           'interval',
                           'Zahlungsweise · Mindestlaufzeit 12 Monate',
-                          'Plačevanje · minimalno obdobje 12 mesecev',
-                          options: {'monthly': 'Monatlich / Mesečno', 'annual': 'Jährlich / Letno'},
+                          'Billing · minimum term 12 months',
+                          options: {'monthly': 'Monatlich', 'annual': 'Jährlich'},
                         ),
                         Input(
                           'accepted',
                           'Vertrag, 12 Monate Mindestlaufzeit, automatische Verlängerung, Nettopreis zzgl. USt. und Zahlungspflicht akzeptieren',
-                          'Sprejemam pogodbo, 12 mesecev, samodejno podaljšanje, neto ceno z dodatnim DDV in obveznost plačila',
+                          'Accept contract, 12-month minimum term, automatic renewal, net price plus VAT and obligation to pay',
                           kind: 'bool',
                         ),
                       ],
                       initial: {'interval': 'annual'},
-                      action: t('Zur Bestellung', 'Na naročilo'),
+                      action: t('Zur Bestellung', 'Review order'),
                       save: (v) async {
                         if (v['accepted'] != true) throw StateError('CONTRACT_ACCEPTANCE_REQUIRED');
                         if (!await confirmAction(
                           context,
-                          t('Bestellung bestätigen', 'Potrdi naročilo'),
-                          '${plan['name'] ?? plan['id']} · ${v['interval']} · ${v['interval'] == 'annual' ? plan['annual'] : plan['monthly']} EUR · ${t('12 Monate Mindestlaufzeit; zzgl. USt.', 'Minimalno obdobje 12 mesecev; DDV dodatno')}',
+                          t('Bestellung bestätigen', 'Confirm order'),
+                          '${plan['name'] ?? plan['id']} · ${v['interval']} · ${v['interval'] == 'annual' ? plan['annual'] : plan['monthly']} EUR · ${t('12 Monate Mindestlaufzeit; zzgl. USt.', '12-month minimum term plus VAT')}',
                         )) {
                           return;
                         }
@@ -885,7 +885,7 @@ class PayModuleScreen extends ConsumerWidget {
                         await confirmAction(
                           context,
                           'Sandbox',
-                          t('Testpaket ohne Zahlung aktivieren?', 'Aktivirate testni paket brez plačila?'),
+                          t('Testpaket ohne Zahlung aktivieren?', 'Activate test plan without payment?'),
                         )) {
                       await api.postJson('/billing/sandbox-confirm', {'orderId': object(checkout!['order'])['id']});
                     }
@@ -893,17 +893,17 @@ class PayModuleScreen extends ConsumerWidget {
                   },
                 ),
               if (order['mode'] == 'stripe')
-                button(t('Zahlungsmittel und Rechnungen', 'Plačilna sredstva in računi'), () async {
+                button(t('Zahlungsmittel und Rechnungen', 'Payment methods and invoices'), () async {
                   final result = await api.postJson('/billing/portal', {});
                   await launchUrl(Uri.parse(result['url']), mode: LaunchMode.externalApplication);
                 }),
               if (['active', 'sandbox_active', 'past_due'].contains(order['status']))
-                button(t('Kündigung zum Vertragsende', 'Odpoved ob izteku pogodbe'), () async {
+                button(t('Kündigung zum Vertragsende', 'Cancel at end of term'), () async {
                   final preview = await api.getJson('/billing/cancellation');
                   if (!context.mounted ||
                       !await confirmAction(
                         context,
-                        t('Kündigung bestätigen', 'Potrdi odpoved'),
+                        t('Kündigung bestätigen', 'Confirm cancellation'),
                         '${preview['cancelAt']}',
                       )) {
                     return;
@@ -914,43 +914,43 @@ class PayModuleScreen extends ConsumerWidget {
             ];
           default:
             content = [
-              button(t('Empfänger und Meldeplan prüfen', 'Preveri prejemnika in načrt poročanja'), () async {
-                await editData(context, title: t('Meldeplan', 'Načrt poročanja'), initial: {'audience':'internal'}, fields: const [Input('audience','Empfänger','Prejemnik',options:{'internal':'Management & Vertretung / Vodstvo in predstavniki','authority':'Meldestelle / Organ','workers':'Beschäftigte / Zaposleni','public':'Öffentlich / Javno'})], action: t('Prüfen','Preveri'), save: (value) async {
+              button(t('Empfänger und Meldeplan prüfen', 'Check recipient and reporting schedule'), () async {
+                await editData(context, title: t('Meldeplan', 'Reporting schedule'), initial: {'audience':'internal'}, fields: const [Input('audience','Empfänger','Recipient',options:{'internal':'Management & Vertretung','authority':'Meldestelle','workers':'Beschäftigte','public':'Öffentlich'})], action: t('Prüfen','Testing'), save: (value) async {
                   final plan = await api.getJson('/reporting-plan?year=$year&audience=${value['audience']}');
                   if (!context.mounted) return;
-                  await showDialog<void>(context: context, builder: (c) => AlertDialog(title: Text(t('Meldeplan','Načrt poročanja')), content: SingleChildScrollView(child: Text('${plan['country']} · ${plan['referenceYear']}\n${t('Bestätigte Beschäftigte','Potrjeni zaposleni')}: ${plan['headcount'] ?? '—'}\n${t('EU-Mindestfrist','Minimalni rok EU')}: ${object(plan['euMinimum'])['dueForReferenceYear'] ?? '—'}\n${object(plan['recipient'])['description']}\n${object(plan['national'])['status']}\n${t('Manueller Download; keine automatische Einreichung.','Ročni prenos; brez samodejne oddaje.')}\n${plan['source']}')), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('OK'))]));
+                  await showDialog<void>(context: context, builder: (c) => AlertDialog(title: Text(t('Meldeplan','Reporting schedule')), content: SingleChildScrollView(child: Text('${plan['country']} · ${plan['referenceYear']}\n${t('Bestätigte Beschäftigte', 'Confirmed employees')}: ${plan['headcount'] ?? '—'}\n${t('EU-Mindestfrist', 'EU minimum deadline')}: ${object(plan['euMinimum'])['dueForReferenceYear'] ?? '—'}\n${object(plan['recipient'])['description']}\n${object(plan['national'])['status']}\n${t('Manueller Download; keine automatische Einreichung.', 'Manual download. No automatic submission.')}\n${plan['source']}')), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('OK'))]));
                 });
               }),
-              for (final format in ['pdf','txt','html','json']) button('${t('Umsetzungsnachweis','Dokazilo izvedbe')} $format', () => downloadFile(context,ref,'/evidence/$format?year=$year','equitensa-evidence-$year.$format')),
-              button(t('Bericht herunterladen', 'Prenesi poročilo'), () async {
+              for (final format in ['pdf','txt','html','json']) button('${t('Umsetzungsnachweis', 'Implementation evidence')} $format', () => downloadFile(context,ref,'/evidence/$format?year=$year','equitensa-evidence-$year.$format')),
+              button(t('Bericht herunterladen', 'Download report'), () async {
                 await editData(
                   context,
-                  title: t('Berichtsexport', 'Izvoz poročila'),
+                  title: t('Berichtsexport', 'Report export'),
                   fields: const [
                     Input(
                       'audience',
                       'Empfänger',
-                      'Prejemnik',
+                      'Recipient',
                       options: {
-                        'internal': 'Management & Vertretung / Vodstvo in predstavniki',
-                        'authority': 'Meldestelle / Organ',
-                        'workers': 'Beschäftigte / Zaposleni',
-                        'public': 'Öffentlich / Javno',
+                        'internal': 'Management & Vertretung',
+                        'authority': 'Meldestelle',
+                        'workers': 'Beschäftigte',
+                        'public': 'Öffentlich',
                       },
                     ),
                     Input(
                       'type',
                       'Berichtstyp',
-                      'Vrsta poročila',
+                      'Report type',
                       options: {
-                        'report': 'Entgeltbericht / Poročilo o plačah',
-                        'assessment': 'Gemeinsame Entgeltbewertung / Skupna ocena',
+                        'report': 'Entgeltbericht',
+                        'assessment': 'Gemeinsame Entgeltbewertung',
                       },
                     ),
                     Input(
                       'format',
                       'Format',
-                      'Oblika',
+                      'Format',
                       options: {
                         'pdf': 'PDF',
                         'csv': 'CSV',
@@ -964,12 +964,12 @@ class PayModuleScreen extends ConsumerWidget {
                     Input(
                       'prepared',
                       'Freigegebenen Stand exportieren (Paket & Vollständigkeit erforderlich)',
-                      'Izvozi potrjen posnetek (potreben paket in popolnost)',
+                      'Export approved version (requires eligible plan and complete data)',
                       kind: 'bool',
                     ),
                   ],
                   initial: {'audience': 'internal', 'type': 'report', 'format': 'pdf', 'prepared': false},
-                  action: t('Herunterladen', 'Prenesi'),
+                  action: t('Herunterladen', 'Download'),
                   save: (v) async {
                     final query = Uri(
                       queryParameters: {
@@ -991,7 +991,7 @@ class PayModuleScreen extends ConsumerWidget {
               NoticeBanner(
                 t(
                   'Entwürfe und freigegebene Berichte werden vom Backend unterschieden. Die App reicht nichts automatisch bei Behörden ein.',
-                  'Osnutke in potrjena poročila razlikuje strežnik. Aplikacija ničesar samodejno ne odda organom.',
+                  'The server distinguishes drafts from approved reports. The app does not automatically submit reports to authorities.',
                 ),
               ),
               const SizedBox(height: 16),
@@ -999,11 +999,11 @@ class PayModuleScreen extends ConsumerWidget {
                 entryCard(
                   context,
                   '${check['id']}',
-                  check['done'] == true ? t('Erledigt', 'Opravljeno') : t('Offen', 'Odprto'),
+                  check['done'] == true ? t('Erledigt', 'Done') : t('Offen', 'Open'),
                 ),
               entryCard(
                 context,
-                t('Nationaler Bericht', 'Nacionalno poročilo'),
+                t('Nationaler Bericht', 'National report'),
                 '',
                 onTap: () => context.push('/pay/national'),
               ),

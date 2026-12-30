@@ -67,8 +67,8 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
           showSnack(
             context,
             action == 'enable'
-                ? t('Zwei-Faktor-Anmeldung aktiviert.', 'Dvostopenjska prijava je vklopljena.')
-                : t('Zwei-Faktor-Anmeldung deaktiviert.', 'Dvostopenjska prijava je izklopljena.'),
+                ? t('Zwei-Faktor-Anmeldung aktiviert.', 'Two-factor authentication enabled.')
+                : t('Zwei-Faktor-Anmeldung deaktiviert.', 'Two-factor authentication disabled.'),
           );
         }
       }
@@ -86,7 +86,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
       canPop: _codes == null,
       child: SubPage(
         kicker: 'Equitensa',
-        title: t('Zwei-Faktor-Anmeldung', 'Dvostopenjska prijava'),
+        title: t('Zwei-Faktor-Anmeldung', 'Two-factor authentication'),
         child: FutureBuilder<Map<String, dynamic>>(
           future: _loading,
           builder: (context, snapshot) {
@@ -94,7 +94,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
               return Center(
                 child: EqButton(
                   expand: false,
-                  label: t('Erneut versuchen', 'Poskusi znova'),
+                  label: t('Erneut versuchen', 'Try again'),
                   onPressed: () => setState(() => _loading = _load()),
                 ),
               );
@@ -113,15 +113,15 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                       const SizedBox(height: 18),
                       Text(
                         enabled
-                            ? t('Ihr Konto ist zusätzlich geschützt.', 'Vaš račun je dodatno zaščiten.')
-                            : t('Ein weiterer Schutz für Ihr Konto.', 'Dodatna zaščita za vaš račun.'),
+                            ? t('Ihr Konto ist zusätzlich geschützt.', 'Your account has extra protection.')
+                            : t('Ein weiterer Schutz für Ihr Konto.', 'Add another layer of security.'),
                         style: TextStyle(fontSize: 22, height: 1.2, fontWeight: FontWeight.w600, color: context.eq.ink),
                       ),
                       const SizedBox(height: 12),
                       Text(
                         t(
                           'Verwenden Sie einen Code aus Ihrer Authenticator-App. Die Einstellung gilt auch für Ihre Anmeldung im Web.',
-                          'Uporabite kodo iz aplikacije za preverjanje. Nastavitev velja tudi za prijavo na spletu.',
+                          'Use a code from your authenticator app. This also applies when you sign in on the web.',
                         ),
                         style: TextStyle(color: context.eq.muted, height: 1.6),
                       ),
@@ -133,7 +133,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                   NoticeBanner(
                     t(
                       'Diese Wiederherstellungscodes werden nur einmal angezeigt. Jeder Code kann nur einmal verwendet werden.',
-                      'Te kode za obnovitev so prikazane samo enkrat. Vsako lahko uporabite le enkrat.',
+                      'These recovery codes appear only once. Each code can be used once.',
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -145,7 +145,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                   ),
                   const SizedBox(height: 18),
                   EqButton(
-                    label: t('Codes als Datei sichern', 'Shrani kode v datoteko'),
+                    label: t('Codes als Datei sichern', 'Save codes to a file'),
                     icon: LucideIcons.download,
                     onPressed: () async {
                       try {
@@ -157,13 +157,13 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                   ),
                   const SizedBox(height: 12),
                   EqButton(
-                    label: t('Codes gespeichert', 'Kode so shranjene'),
+                    label: t('Codes gespeichert', 'Codes saved'),
                     kind: BtnKind.secondary,
                     onPressed: () => setState(() => _codes = null),
                   ),
                 ] else if (_setup != null) ...[
                   Text(
-                    t('QR-Code scannen', 'Skenirajte kodo QR'),
+                    t('QR-Code scannen', 'Scan QR code'),
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: context.eq.ink),
                   ),
                   const SizedBox(height: 12),
@@ -172,7 +172,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    t('Oder diesen Schlüssel manuell eingeben:', 'Ali ročno vnesite ta ključ:'),
+                    t('Oder diesen Schlüssel manuell eingeben:', 'Or enter this key manually:'),
                     style: TextStyle(color: context.eq.muted),
                   ),
                   const SizedBox(height: 8),
@@ -182,14 +182,14 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                   ),
                   const SizedBox(height: 24),
                   EqField(
-                    label: t('Sechsstelliger Code', 'Šestmestna koda'),
+                    label: t('Sechsstelliger Code', 'Six-digit code'),
                     controller: _code,
                     keyboardType: TextInputType.number,
                     autofillHints: const [AutofillHints.oneTimeCode],
                   ),
                   const SizedBox(height: 18),
                   EqButton(
-                    label: t('Bestätigen und aktivieren', 'Potrdi in vklopi'),
+                    label: t('Bestätigen und aktivieren', 'Confirm and activate'),
                     busy: _busy,
                     onPressed: () => _perform('enable'),
                   ),
@@ -200,20 +200,20 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                             _setup = null;
                             _code.clear();
                           }),
-                    child: Text(t('Abbrechen', 'Prekliči')),
+                    child: Text(t('Abbrechen', 'Cancel')),
                   ),
                 ] else ...[
                   if (enabled)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 18),
                       child: Text(
-                        '${t('Verbleibende Wiederherstellungscodes', 'Preostale kode za obnovitev')}: ${security['backupCodesLeft']}',
+                        '${t('Verbleibende Wiederherstellungscodes', 'Remaining recovery codes')}: ${security['backupCodesLeft']}',
                         style: TextStyle(color: context.eq.muted),
                       ),
                     ),
                   if (security['hasPassword'] == true) ...[
                     EqField(
-                      label: t('Aktuelles Passwort', 'Trenutno geslo'),
+                      label: t('Aktuelles Passwort', 'Current password'),
                       controller: _password,
                       obscure: true,
                       autofillHints: const [AutofillHints.password],
@@ -224,7 +224,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                     EqField(
                       label: t(
                         'Authenticator- oder Wiederherstellungscode',
-                        'Koda iz aplikacije ali koda za obnovitev',
+                        'Authenticator or recovery code',
                       ),
                       controller: _code,
                     ),
@@ -232,8 +232,8 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                   ],
                   EqButton(
                     label: enabled
-                        ? t('Zwei-Faktor-Anmeldung deaktivieren', 'Izklopi dvostopenjsko prijavo')
-                        : t('Authenticator einrichten', 'Nastavi preverjanje'),
+                        ? t('Zwei-Faktor-Anmeldung deaktivieren', 'Disable two-factor authentication')
+                        : t('Authenticator einrichten', 'Set up authenticator'),
                     busy: _busy,
                     kind: enabled ? BtnKind.secondary : BtnKind.primary,
                     onPressed: () => _perform(enabled ? 'disable' : 'setup'),

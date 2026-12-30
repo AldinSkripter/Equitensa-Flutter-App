@@ -1,4 +1,5 @@
-﻿import 'dart:convert';
+import '../../core/i18n.dart';
+import 'dart:convert';
 
 import 'dart:typed_data';
 
@@ -59,8 +60,8 @@ void writePath(Data value, String path, dynamic data) {
 }
 
 class Input {
-  const Input(this.key, this.de, this.sl, {this.kind = 'text', this.options = const {}, this.required = false});
-  final String key, de, sl, kind;
+  const Input(this.key, this.de, this.en, {this.kind = 'text', this.options = const {}, this.required = false});
+  final String key, de, en, kind;
   final Map<String, String> options;
   final bool required;
 }
@@ -86,7 +87,7 @@ class _DataFieldsState extends State<DataFields> {
 
   @override
   Widget build(BuildContext context) {
-    final lang = ProviderScope.containerOf(context).read(languageProvider);
+    final lang = Tr.of(context).lang;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -95,7 +96,7 @@ class _DataFieldsState extends State<DataFields> {
             padding: const EdgeInsets.only(bottom: 18),
             child: Builder(
               builder: (context) {
-                final label = lang == 'sl' ? field.sl : field.de;
+                final label = lang == 'en' ? field.en : field.de;
                 final value = readPath(widget.value, field.key);
                 if (field.kind == 'bool') {
                   if (value == null) writePath(widget.value, field.key, false);
@@ -122,7 +123,7 @@ class _DataFieldsState extends State<DataFields> {
                         children: [
                           for (final option in field.options.entries)
                             FilterChip(
-                              label: Text(option.value),
+                              label: Text(Tr(lang).label(option.value)),
                               selected: selected.contains(option.key),
                               onSelected: (on) {
                                 setState(() {
@@ -141,9 +142,9 @@ class _DataFieldsState extends State<DataFields> {
                       for (var i = 0; i < selected.length; i++)
                         Row(
                           children: [
-                            Expanded(child: Text(field.options[selected[i]] ?? selected[i])),
+                            Expanded(child: Text(Tr(lang).label(field.options[selected[i]] ?? selected[i]))),
                             IconButton(
-                              tooltip: 'Nach oben / Navzgor',
+                              tooltip: Tr.of(context)('Nach oben', 'Move up'),
                               icon: const Icon(Icons.arrow_upward, size: 16),
                               onPressed: i == 0
                                   ? null
@@ -170,7 +171,7 @@ class _DataFieldsState extends State<DataFields> {
                       for (final e in field.options.entries)
                         DropdownMenuItem(
                           value: e.key,
-                          child: Text(e.value, overflow: TextOverflow.ellipsis),
+                          child: Text(Tr(lang).label(e.value), overflow: TextOverflow.ellipsis),
                         ),
                     ],
                     onChanged: (v) {
@@ -194,7 +195,7 @@ class _DataFieldsState extends State<DataFields> {
                       ? TextInputType.datetime
                       : TextInputType.text,
                   validator: field.required
-                      ? (v) => v == null || v.trim().isEmpty ? (lang == 'sl' ? 'Obvezno polje' : 'Pflichtfeld') : null
+                      ? (v) => v == null || v.trim().isEmpty ? (lang == 'en' ? 'Required' : 'Pflichtfeld') : null
                       : null,
                   onChanged: (v) {
                     writePath(
@@ -211,7 +212,7 @@ class _DataFieldsState extends State<DataFields> {
                       input,
                       TextButton.icon(
                         icon: const Icon(Icons.upload_file),
-                        label: Text(lang == 'sl' ? 'Naloži besedilno datoteko' : 'Textdatei laden'),
+                        label: Text(lang == 'en' ? 'Load text file' : 'Textdatei laden'),
                         onPressed: () async {
                           final file = await pickDocument();
                           if (file == null || !mounted) return;
@@ -290,7 +291,7 @@ class _EditorState extends State<_Editor> {
             if (_error != null) NoticeBanner(_error is Exception ? _error.toString() : 'Speichern fehlgeschlagen'),
             const SizedBox(height: 16),
             EqButton(
-              label: widget.action ?? 'Speichern / Shrani',
+              label: widget.action ?? Tr.of(context)('Speichern', 'Save'),
               busy: _busy,
               onPressed: () async {
                 if (!_form.currentState!.validate()) return;
@@ -323,8 +324,8 @@ Future<bool> confirmAction(BuildContext context, String title, String descriptio
         title: Text(title),
         content: Text(description),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Abbrechen / Prekliči')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Bestätigen / Potrdi')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(Tr.of(context)('Abbrechen', 'Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(Tr.of(context)('Bestätigen', 'Confirm'))),
         ],
       ),
     ) ??
@@ -392,7 +393,7 @@ class _RemotePageState extends ConsumerState<RemotePage> with WidgetsBindingObse
       title: widget.title,
       kicker: 'Equitensa',
       actions: [
-        IconButton(tooltip: 'Aktualisieren / Osveži', onPressed: _reload, icon: const Icon(LucideIcons.refreshCw)),
+        IconButton(tooltip: Tr.of(context)('Aktualisieren', 'Refresh'), onPressed: _reload, icon: const Icon(LucideIcons.refreshCw)),
       ],
       child: FutureBuilder<Data>(
         future: _future,
@@ -406,7 +407,7 @@ class _RemotePageState extends ConsumerState<RemotePage> with WidgetsBindingObse
                     padding: const EdgeInsets.all(24),
                     child: Text(snap.error.toString(), textAlign: TextAlign.center),
                   ),
-                  EqButton(label: 'Erneut versuchen / Poskusi znova', expand: false, onPressed: _reload),
+                  EqButton(label: Tr.of(context)('Erneut versuchen', 'Try again'), expand: false, onPressed: _reload),
                 ],
               ),
             );
@@ -461,7 +462,7 @@ class YearSelector extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => DropdownButtonFormField<int>(
     initialValue: ref.watch(payYearProvider),
-    decoration: const InputDecoration(labelText: 'Berichtsjahr / Leto poročanja'),
+    decoration: InputDecoration(labelText: Tr.of(context)('Berichtsjahr', 'Reporting year')),
     items: [for (var y = 2000; y <= DateTime.now().year + 6; y++) DropdownMenuItem(value: y, child: Text('$y'))],
     onChanged: (y) {
       if (y != null) ref.read(payYearProvider.notifier).set(y);

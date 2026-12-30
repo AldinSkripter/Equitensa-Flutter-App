@@ -1,3 +1,4 @@
+import '../../core/i18n.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,8 +58,8 @@ class _Review extends ConsumerState<HrReview> {
       if (stage) {
         if (!await confirmAction(
               context,
-              'Zur Importprüfung übernehmen?',
-              '${rows.length} Datensätze · ${widget.year}. Die endgültige Freigabe erfolgt im Import.',
+              Tr.of(context)('Zur Importprüfung übernehmen?', 'Send to import review?'),
+              Tr.of(context)('${rows.length} Datensätze · ${widget.year}. Die endgültige Freigabe erfolgt im Import.', '${rows.length} records · ${widget.year}. Confirm the final data during import.'),
             ) ||
             !mounted) {
           return;
@@ -89,8 +90,8 @@ class _Review extends ConsumerState<HrReview> {
         if (mounted &&
             await confirmAction(
               context,
-              'Jahreswerte übernehmen?',
-              'Alle Personalnummern stimmen überein. Ausgefüllte Dateifelder ersetzen die Angaben in dieser Vorschau.',
+              Tr.of(context)('Jahreswerte übernehmen?', 'Apply annual values?'),
+              Tr.of(context)('Alle Personalnummern stimmen überein. Ausgefüllte Dateifelder ersetzen die Angaben in dieser Vorschau.', 'All employee IDs match. Non-empty file fields will replace values in this preview.'),
             ) &&
             mounted) {
           rows = next;
@@ -117,14 +118,14 @@ class _Review extends ConsumerState<HrReview> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   NoticeBanner(
-                    'Vorschau · ${rows.length} Datensätze · $count unvollständig. Zeile antippen oder Jahresdatei ergänzen.',
+                    Tr.of(context)('Vorschau · ${rows.length} Datensätze · $count unvollständig. Zeile antippen oder Jahresdatei ergänzen.', 'Preview · ${rows.length} records · $count incomplete. Tap a row or add an annual file.'),
                   ),
                   OutlinedButton(
                     onPressed: busy || rows.isEmpty ? null : () => run(false),
-                    child: const Text('Jahresdatei ergänzen'),
+                    child: Text(Tr.of(context)('Jahresdatei ergänzen', 'Add annual file')),
                   ),
                   EqButton(
-                    label: 'Weiter zur Importprüfung',
+                    label: Tr.of(context)('Weiter zur Importprüfung', 'Continue to import review'),
                     busy: busy,
                     onPressed: busy || rows.isEmpty || count != 0 ? null : () => run(true),
                   ),
@@ -140,8 +141,8 @@ class _Review extends ConsumerState<HrReview> {
                   ? null
                   : () => editData(
                       context,
-                      title: 'Datensatz $i',
-                      fields: [for (final e in fields.entries) Input(e.key, e.value, e.value, required: true)],
+                      title: Tr.of(context)('Datensatz $i', 'Record $i'),
+                      fields: [for (final e in fields.entries) Input(e.key, e.value, const Tr('en').label(e.value), required: true)],
                       initial: {for (final k in fields.keys) k: (row[k] ?? '').toString()},
                       save: (v) async {
                         if (mounted) setState(() => rows[i - 1] = {...row, ...v});

@@ -52,10 +52,10 @@ class PayOverviewScreen extends ConsumerWidget {
           children: [
             PageHeader(
               kicker: 'Pay Transparency / ${ref.watch(countryProvider).code}',
-              title: t('Klarheit beginnt hier.', 'Jasnost se začne tukaj.'),
+              title: t('Klarheit beginnt hier.', 'Your reporting overview'),
               subtitle: t(
                 'Ihr Bericht, Ihre Daten und die nächsten Schritte – auf einen Blick.',
-                'Vaše poročilo, vaši podatki in naslednji koraki – na prvi pogled.',
+                'Your report, data and next steps at a glance.',
               ),
             ),
             const SizedBox(height: 18),
@@ -88,7 +88,7 @@ class PayOverviewScreen extends ConsumerWidget {
                       ),
                     ),
                     child: Text(
-                      '$year · ${t('ARBEITSBERICHT', 'DELOVNO POROČILO')}',
+                      '$year · ${t('ARBEITSBERICHT', 'WORKING REPORT')}',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
@@ -107,7 +107,7 @@ class PayOverviewScreen extends ConsumerWidget {
                             Text(
                               t(
                                 'Ihre Daten sind der Anfang.',
-                                'Vaši podatki so začetek.',
+                                'Start with your data.',
                               ),
                               style: const TextStyle(
                                 color: Colors.white,
@@ -121,7 +121,7 @@ class PayOverviewScreen extends ConsumerWidget {
                             Text(
                               t(
                                 'Wir berechnen. Sie prüfen. Gemeinsam entsteht ein klarer Bericht.',
-                                'Mi izračunamo. Vi preverite. Skupaj nastane jasno poročilo.',
+                                'We calculate the figures. You review the results.',
                               ),
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.75),
@@ -135,7 +135,7 @@ class PayOverviewScreen extends ConsumerWidget {
                       ProgressRing(
                         value: (readiness?.percent ?? 0) / 100,
                         size: 108,
-                        caption: t('vorbereitet', 'pripravljeno'),
+                        caption: t('vorbereitet', 'complete'),
                       ),
                     ],
                   ),
@@ -143,7 +143,7 @@ class PayOverviewScreen extends ConsumerWidget {
                   EqButton(
                     label: t(
                       'Nächsten Schritt öffnen',
-                      'Odpri naslednji korak',
+                      'Next step',
                     ),
                     trailingIcon: LucideIcons.arrowRight,
                     onPressed: () => context.go('/pay/report'),
@@ -164,43 +164,43 @@ class PayOverviewScreen extends ConsumerWidget {
                         _Kpi(
                           label: t(
                             'Beschäftigte im Datenstand',
-                            'Zaposleni v podatkih',
+                            'Employees in dataset',
                           ),
                           value: '${a.count}',
                           note:
-                              '${a.female} ${t('Frauen', 'žensk')} · ${a.male} ${t('Männer', 'moških')} · ${a.other} ${t('Andere', 'drugi')}',
+                              '${a.female} ${t('Frauen', 'Women')} · ${a.male} ${t('Männer', 'Men')} · ${a.other} ${t('Andere', 'Other')}',
                           icon: LucideIcons.users,
                         ),
                         _Kpi(
                           label: t(
                             'Mittlere Entgeltlücke',
-                            'Povprečna razlika',
+                            'Mean pay gap',
                           ),
                           value: a.suppressed ? '—' : fmt.percent(a.meanGap),
                           note: t(
                             'Gesamtvergütung · pro Stunde',
-                            'Skupno plačilo · na uro',
+                            'Total pay · hourly',
                           ),
                           icon: LucideIcons.chartNoAxesCombined,
                         ),
                         _Kpi(
-                          label: t('Mediane Entgeltlücke', 'Mediana razlike'),
+                          label: t('Mediane Entgeltlücke', 'Median pay gap'),
                           value: a.suppressed ? '—' : fmt.percent(a.medianGap),
                           note: t(
                             'Gesamtvergütung · pro Stunde',
-                            'Skupno plačilo · na uro',
+                            'Total pay · hourly',
                           ),
                           icon: LucideIcons.scale,
                         ),
                         _Kpi(
                           label: t(
                             'Kategorien zur Prüfung',
-                            'Kategorije za pregled',
+                            'Categories to review',
                           ),
                           value: '${a.reviewCount}',
                           note: t(
                             'Ab 5 % · keine automatische Diskriminierungsfeststellung',
-                            'Od 5 % · brez samodejne ugotovitve diskriminacije',
+                            'At least 5% · No automatic finding of discrimination',
                           ),
                           icon: LucideIcons.circleAlert,
                           accent: a.reviewCount > 0 ? Eq.warning : Eq.success,
@@ -218,7 +218,7 @@ class PayOverviewScreen extends ConsumerWidget {
                       .toList(),
             ),
             SectionTitle(
-              t('Entgeltlücke je Kategorie', 'Razlika po kategorijah'),
+              t('Entgeltlücke je Kategorie', 'Pay gap by category'),
             ),
             EqCard(
               padding: const EdgeInsets.fromLTRB(8, 22, 16, 12),
@@ -227,7 +227,7 @@ class PayOverviewScreen extends ConsumerWidget {
                 child: _GapChart(groups: a.groups, fmt: fmt),
               ),
             ),
-            SectionTitle(t('Handlungsbedarf', 'Zahteva ukrepanje')),
+            SectionTitle(t('Handlungsbedarf', 'Action required')),
             if (flagged.isEmpty)
               EqCard(
                 child: Row(
@@ -238,7 +238,7 @@ class PayOverviewScreen extends ConsumerWidget {
                       child: Text(
                         t(
                           'Keine Kategorie überschreitet die 5-%-Schwelle.',
-                          'Nobena kategorija ne presega praga 5 %.',
+                          'No category exceeds the 5% threshold.',
                         ),
                       ),
                     ),
@@ -255,7 +255,7 @@ class PayOverviewScreen extends ConsumerWidget {
             Text(
               t(
                 'Berechnung und Berichte erstellt ausschließlich das Backend – die App zeigt die Ergebnisse.',
-                'Izračune in poročila pripravi izključno strežnik – aplikacija prikaže rezultate.',
+                'The server calculates results and generates reports. The app displays them.',
               ),
               style: TextStyle(
                 color: context.eq.faint,
@@ -453,7 +453,7 @@ class GroupTile extends ConsumerWidget {
                 ),
               ),
               Pill(
-                g.suppressed ? t('Unterdrückt', 'Skrito') : fmt.percent(g.gap),
+                g.suppressed ? t('Unterdrückt', 'Suppressed') : fmt.percent(g.gap),
                 color: color,
                 icon: g.suppressed
                     ? LucideIcons.eyeOff
@@ -465,7 +465,7 @@ class GroupTile extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${g.count} ${t('Beschäftigte', 'zaposlenih')} · ${g.female} ${t('Frauen', 'žensk')} · ${g.male} ${t('Männer', 'moških')}',
+            '${g.count} ${t('Beschäftigte', 'Employees')} · ${g.female} ${t('Frauen', 'Women')} · ${g.male} ${t('Männer', 'Men')}',
             style: TextStyle(color: context.eq.muted, fontSize: 13),
           ),
           const SizedBox(height: 12),
@@ -483,7 +483,7 @@ class GroupTile extends ConsumerWidget {
             Text(
               t(
                 'Gruppe zu klein – Kennzahlen werden zum Schutz kleiner Gruppen nicht angezeigt.',
-                'Skupina je premajhna – kazalniki se zaradi zaščite majhnih skupin ne prikažejo.',
+                'Metrics hidden to protect small groups.',
               ),
               style: TextStyle(
                 fontSize: 12.5,
@@ -496,7 +496,7 @@ class GroupTile extends ConsumerWidget {
             Text(
               t(
                 'Ab 5 % ohne Begründung ist eine gemeinsame Entgeltbewertung erforderlich.',
-                'Od 5 % brez utemeljitve je potrebna skupna ocena plač.',
+                'Review the requirements for a joint pay assessment for unexplained gaps of at least 5%.',
               ),
               style: TextStyle(
                 fontSize: 12.5,
@@ -525,15 +525,15 @@ class PayCategoriesScreen extends ConsumerWidget {
         children: [
           PageHeader(
             kicker: 'Pay Transparency / ${ref.watch(countryProvider).code}',
-            title: t('Kategorien', 'Kategorije'),
+            title: t('Kategorien', 'Categories'),
             subtitle: t(
               'Vergleichbare Gruppen mit Entgeltlücke und Prüfhinweisen.',
-              'Primerljive skupine z razliko v plačah in opozorili za pregled.',
+              'Comparable groups with pay gaps and review notes.',
             ),
           ),
           const SizedBox(height: 18),
           EqButton(
-            label: t('Kategorien und Bewertung bearbeiten', 'Uredi kategorije in vrednotenje'),
+            label: t('Kategorien und Bewertung bearbeiten', 'Edit categories and evaluation'),
             kind: BtnKind.secondary,
             onPressed: () => context.push('/pay/report'),
           ),
@@ -541,10 +541,10 @@ class PayCategoriesScreen extends ConsumerWidget {
           if (a.groups.isEmpty)
             StateMessageInline(
               icon: LucideIcons.layers,
-              title: t('Keine Kategorien', 'Ni kategorij'),
+              title: t('Keine Kategorien', 'No categories'),
               body: t(
                 'Importieren Sie Gehaltsdaten, um Vergleichskategorien zu bilden.',
-                'Uvozite podatke o plačah v spletu za oblikovanje primerljivih kategorij.',
+                'Import pay data to create comparison categories.',
               ),
             )
           else

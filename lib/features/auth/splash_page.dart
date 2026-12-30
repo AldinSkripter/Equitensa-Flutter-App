@@ -1,3 +1,4 @@
+import '../../core/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ui.dart';
@@ -47,7 +48,7 @@ class SplashPage extends StatelessWidget {
               ),
             ),
           ),
-          const Positioned(
+          Positioned(
             bottom: 42,
             left: 0,
             right: 0,
@@ -58,7 +59,7 @@ class SplashPage extends StatelessWidget {
                 child: CircularProgressIndicator(
                   strokeWidth: 1.5,
                   color: Color(0xFFC6B6FF),
-                  semanticsLabel: 'Equitensa wird geladen',
+                  semanticsLabel: Tr.of(context)('Equitensa wird geladen', 'Loading Equitensa'),
                 ),
               ),
             ),

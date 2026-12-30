@@ -13,13 +13,13 @@ Color _hex(String v, Color fallback) {
 }
 
 const _allColumns = [
-  ('position', 'Pos.', 'Št.', 8),
-  ('description', 'Beschreibung', 'Opis', 38),
-  ('quantity', 'Menge', 'Količina', 12),
-  ('unitPrice', 'Einzelpreis', 'Cena/enoto', 17),
-  ('rate', 'USt.', 'DDV', 10),
-  ('discount', 'Rabatt', 'Popust', 11),
-  ('total', 'Gesamt netto', 'Skupaj neto', 18),
+  ('position', 'Pos.', 'No.', 8),
+  ('description', 'Beschreibung', 'Description', 38),
+  ('quantity', 'Menge', 'Quantity', 12),
+  ('unitPrice', 'Einzelpreis', 'Unit price', 17),
+  ('rate', 'USt.', 'VAT', 10),
+  ('discount', 'Rabatt', 'Discount', 11),
+  ('total', 'Gesamt netto', 'Net total', 18),
 ];
 
 /// Pixel-compatible port of the web `FinanceDocumentPreview` (A4 at 595 logical px, scaled to fit).
@@ -92,7 +92,7 @@ class _Sheet extends StatelessWidget {
   final FinDoc? doc;
   final bool watermark;
 
-  String _l(String de, String sl) => de;
+  String _l(String de, String en) => de;
 
   @override
   Widget build(BuildContext context) {
@@ -125,8 +125,8 @@ class _Sheet extends StatelessWidget {
     final d = doc;
     final customer = d?.customer;
     final title = d?.isOffer == true
-        ? (design.offerTitle.isNotEmpty ? design.offerTitle : _l('Angebot', 'Ponudba'))
-        : (design.invoiceTitle.isNotEmpty ? design.invoiceTitle : _l('Rechnung', 'Račun'));
+        ? (design.offerTitle.isNotEmpty ? design.offerTitle : _l('Angebot', 'Quote'))
+        : (design.invoiceTitle.isNotEmpty ? design.invoiceTitle : _l('Rechnung', 'Invoice'));
 
     final columns = _allColumns.where((c) => design.columns.contains(c.$1)).toList();
     final totalWeight = columns.fold<int>(0, (a, c) => a + c.$4);
@@ -200,7 +200,7 @@ class _Sheet extends StatelessWidget {
             Opacity(
               opacity: 0.6,
               child: Text(
-                d?.number ?? _l('ENTWURF', 'OSNUTEK'),
+                d?.number ?? _l('ENTWURF', 'DRAFT'),
                 style: const TextStyle(fontSize: 9),
               ),
             ),
@@ -285,7 +285,7 @@ class _Sheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           party(
-            _l('VON', 'OD'),
+            _l('VON', 'FROM'),
             profile.name.isNotEmpty ? profile.name : companyName,
             [
               profile.address.isEmpty ? '—' : profile.address,
@@ -296,10 +296,10 @@ class _Sheet extends StatelessWidget {
           ),
           const SizedBox(width: 20),
           party(
-            _l('AN', 'ZA'),
-            customer?.name.isNotEmpty == true ? customer!.name : _l('Beispielkunde GmbH', 'Vzorčna stranka d.o.o.'),
+            _l('AN', 'TO'),
+            customer?.name.isNotEmpty == true ? customer!.name : _l('Beispielkunde GmbH', 'Example Customer GmbH'),
             [
-              customer?.address.isNotEmpty == true ? customer!.address : _l('Beispielstraße 12', 'Vzorčna ulica 12'),
+              customer?.address.isNotEmpty == true ? customer!.address : _l('Beispielstraße 12', 'Example Street 12'),
               '${customer?.postalCode ?? ''} ${customer?.city ?? ''}'.trim(),
               customer?.countryCode ?? country.code,
               customer?.vatId ?? '',
@@ -336,9 +336,9 @@ class _Sheet extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          dateCell(_l('Ausgestellt', 'Izdano'), d?.issueDate ?? '2026-11-14'),
-          dateCell(_l('Leistung', 'Dobava'), d?.serviceDate ?? '2026-11-14'),
-          dateCell(_l('Fällig', 'Zapadlost'), d?.dueDate ?? '2026-11-28'),
+          dateCell(_l('Ausgestellt', 'Issued'), d?.issueDate ?? '2026-11-14'),
+          dateCell(_l('Leistung', 'Service date'), d?.serviceDate ?? '2026-11-14'),
+          dateCell(_l('Fällig', 'Due'), d?.dueDate ?? '2026-11-28'),
         ],
       ),
     );
@@ -444,7 +444,7 @@ class _Sheet extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      _l('Gesamt', 'Skupaj'),
+                      _l('Gesamt', 'Total'),
                       style: TextStyle(
                         fontSize: 16,
                         color: acc,
@@ -470,7 +470,7 @@ class _Sheet extends StatelessWidget {
 
     final footerText = profile.footer.isNotEmpty
         ? profile.footer
-        : _l('Vielen Dank für Ihr Vertrauen.', 'Hvala za vaše zaupanje.');
+        : _l('Vielen Dank für Ihr Vertrauen.', 'Thank you for your business.');
     final footer = Container(
       margin: const EdgeInsets.only(top: 35),
       padding: const EdgeInsets.only(top: 15),
@@ -568,7 +568,7 @@ class _Sheet extends StatelessWidget {
             child: Text(
               _l(
                 'DESIGNVORSCHAU · KEIN AUSGESTELLTER BELEG',
-                'PREDOGLED · NI IZDAN DOKUMENT',
+                'DESIGN PREVIEW · NOT AN ISSUED DOCUMENT',
               ),
               style: const TextStyle(
                 fontSize: 7,

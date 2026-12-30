@@ -3,28 +3,28 @@
 import '../../domain/contact_countries.dart';
 import '../../core/theme.dart';
 
-String contactCountryName(String code, bool sl) {
+String contactCountryName(String code, bool en) {
   final value = contactCountries[code];
   return value == null
       ? code
-      : sl
-      ? value.sl
+      : en
+      ? value.en
       : value.de;
 }
 
-Future<String?> chooseContactCountry(BuildContext context, {required String selected, required bool sl}) =>
+Future<String?> chooseContactCountry(BuildContext context, {required String selected, required bool en}) =>
     showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: context.eq.surface,
-      builder: (_) => _CountryPicker(selected: selected, sl: sl),
+      builder: (_) => _CountryPicker(selected: selected, en: en),
     );
 
 class _CountryPicker extends StatefulWidget {
-  const _CountryPicker({required this.selected, required this.sl});
+  const _CountryPicker({required this.selected, required this.en});
   final String selected;
-  final bool sl;
+  final bool en;
   @override
   State<_CountryPicker> createState() => _CountryPickerState();
 }
@@ -35,9 +35,9 @@ class _CountryPickerState extends State<_CountryPicker> {
   Widget build(BuildContext context) {
     final countries =
         contactCountries.keys
-            .where((c) => '$c ${contactCountryName(c, widget.sl)}'.toLowerCase().contains(_query.toLowerCase()))
+            .where((c) => '$c ${contactCountryName(c, widget.en)}'.toLowerCase().contains(_query.toLowerCase()))
             .toList()
-          ..sort((a, b) => contactCountryName(a, widget.sl).compareTo(contactCountryName(b, widget.sl)));
+          ..sort((a, b) => contactCountryName(a, widget.en).compareTo(contactCountryName(b, widget.en)));
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * .86,
       child: Padding(
@@ -45,7 +45,7 @@ class _CountryPickerState extends State<_CountryPicker> {
         child: Column(
           children: [
             Text(
-              widget.sl ? 'Država kupca' : 'Land des Kunden',
+              widget.en ? 'Customer country' : 'Land des Kunden',
               style: TextStyle(color: context.eq.ink, fontSize: 24, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 16),
@@ -53,7 +53,7 @@ class _CountryPickerState extends State<_CountryPicker> {
               autofocus: false,
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
-                hintText: widget.sl ? 'Poišči državo' : 'Land suchen',
+                hintText: widget.en ? 'Search countries' : 'Land suchen',
               ),
               onChanged: (v) => setState(() => _query = v),
             ),
@@ -64,7 +64,7 @@ class _CountryPickerState extends State<_CountryPicker> {
                 itemBuilder: (c, i) {
                   final code = countries[i];
                   return ListTile(
-                    title: Text(contactCountryName(code, widget.sl)),
+                    title: Text(contactCountryName(code, widget.en)),
                     leading: Text(
                       code,
                       style: TextStyle(color: context.eq.accent, fontWeight: FontWeight.w700),

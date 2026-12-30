@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -89,7 +90,7 @@ class SessionNotifier extends AsyncNotifier<Me?> {
     required String email,
     required String password,
     required Country country,
-    required Map<String,String> acceptance,
+    required Map<String, String> acceptance,
   }) async {
     await _repo.register(
       companyName: companyName,
@@ -130,7 +131,6 @@ class SessionNotifier extends AsyncNotifier<Me?> {
     ref.invalidate(activeCompaniesProvider);
     state = const AsyncData(null);
     _resetData();
-    ref.read(languageOverrideProvider.notifier).set(null);
   }
 
   void _resetData() {
@@ -148,8 +148,37 @@ final sessionProvider = AsyncNotifierProvider<SessionNotifier, Me?>(
 /// Explicit UI-language choice. Never changes the company's country rules.
 class LanguageOverrideNotifier extends Notifier<String?> {
   @override
-  String? build() => null;
-  void set(String? lang) => state = lang;
+  String? build() {
+    unawaited(_restore());
+    return null;
+  }
+
+  static const _storage = FlutterSecureStorage();
+  static const _key = 'equitensa_language';
+  bool _selected = false;
+  Future<void> _pending = Future.value();
+
+  Future<void> _restore() async {
+    try {
+      final stored = await _storage.read(key: _key);
+      if (ref.mounted && !_selected && stored == 'en') state = 'en';
+    } catch (_) {
+      // German remains available if device storage is locked.
+    }
+  }
+
+  Future<void> set(String? lang) {
+    _selected = true;
+    final value = lang == 'en' ? 'en' : 'de';
+    state = value;
+    return _pending = _pending.then((_) async {
+      try {
+        await _storage.write(key: _key, value: value);
+      } catch (_) {
+        // Keep the current selection even without persistent storage.
+      }
+    });
+  }
 }
 
 final languageOverrideProvider = NotifierProvider<LanguageOverrideNotifier, String?>(

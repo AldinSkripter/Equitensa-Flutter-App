@@ -40,22 +40,22 @@ class _IntroPageState extends ConsumerState<IntroPage> {
   Widget build(BuildContext context) {
     final t = trOf(ref);
     final titles = [
-      t('Ihr Business.\nIn Ihrer Hand.', 'Vaše podjetje.\nV vaših rokah.'),
-      t('Faire Gehälter.\nKlare Entscheidungen.', 'Pravične plače.\nJasne odločitve.'),
-      t('Ein Konto.\nAlles verbunden.', 'En račun.\nVse povezano.'),
+      t('Ihr Business.\nIn Ihrer Hand.', 'Your business.\nIn your hands.'),
+      t('Faire Gehälter.\nKlare Entscheidungen.', 'Fair pay.\nClear decisions.'),
+      t('Ein Konto.\nAlles verbunden.', 'One account.\nEverything connected.'),
     ];
     final descriptions = [
       t(
         'Rechnungen, Ausgaben und Kontakte. Ihr Arbeitsalltag bekommt einen klaren Überblick.',
-        'Računi, stroški in stiki. Jasen pregled vašega delovnega dne.',
+        'Invoices, expenses and contacts. Keep track of your daily work.',
       ),
       t(
         'Entgeltdaten verstehen und Berichte vorbereiten. Schritt für Schritt zu mehr Transparenz.',
-        'Razumite podatke o plačah in pripravite poročila. Korak za korakom do več preglednosti.',
+        'Understand pay data and prepare reports, step by step.',
       ),
       t(
         'Am Schreibtisch beginnen. Unterwegs weitermachen. App und Web greifen auf dasselbe Unternehmen zu.',
-        'Začnite za mizo. Nadaljujte na poti. Aplikacija in splet uporabljata isto podjetje.',
+        'Start at your desk and continue on the go. The app and web share the same company data.',
       ),
     ];
     return Column(
@@ -66,7 +66,7 @@ class _IntroPageState extends ConsumerState<IntroPage> {
             children: [
               if (_index > 0)
                 IconButton(
-                  tooltip: t('Zurück', 'Nazaj'),
+                  tooltip: t('Zurück', 'Back'),
                   onPressed: () => _move(_index - 1),
                   icon: const Icon(LucideIcons.arrowLeft, size: 19),
                 )
@@ -75,7 +75,7 @@ class _IntroPageState extends ConsumerState<IntroPage> {
               const Spacer(),
               TextButton(
                 onPressed: () => _index < 2 ? _move(2) : _openAuth('/register'),
-                child: Text(t('Überspringen', 'Preskoči'), style: TextStyle(color: context.eq.muted, fontSize: 12)),
+                child: Text(t('Überspringen', 'Skip'), style: TextStyle(color: context.eq.muted, fontSize: 12)),
               ),
             ],
           ),
@@ -148,13 +148,13 @@ class _IntroPageState extends ConsumerState<IntroPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Semantics(
-                label: '${t('Schritt', 'Korak')} ${_index + 1} / 3',
+                label: '${t('Schritt', 'Step')} ${_index + 1} / 3',
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     for (var i = 0; i < 3; i++)
                       Semantics(
-                        label: '${t('Schritt', 'Korak')} ${i + 1}',
+                        label: '${t('Schritt', 'Step')} ${i + 1}',
                         selected: _index == i,
                         button: true,
                         child: GestureDetector(
@@ -182,7 +182,7 @@ class _IntroPageState extends ConsumerState<IntroPage> {
               ),
               const SizedBox(height: 8),
               EqButton(
-                label: _index == 2 ? t('Konto erstellen', 'Ustvari račun') : t('Weiter', 'Naprej'),
+                label: _index == 2 ? t('Konto erstellen', 'Create account') : t('Weiter', 'Continue'),
                 trailingIcon: LucideIcons.arrowRight,
                 onPressed: () => _index == 2 ? _openAuth('/register') : _move(_index + 1),
               ),
@@ -190,7 +190,7 @@ class _IntroPageState extends ConsumerState<IntroPage> {
               TextButton(
                 onPressed: () => _openAuth('/login'),
                 child: Text(
-                  t('Anmelden', 'Prijava'),
+                  t('Anmelden', 'Sign in'),
                   style: TextStyle(color: context.eq.ink, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -198,7 +198,7 @@ class _IntroPageState extends ConsumerState<IntroPage> {
                 TextButton(
                   onPressed: widget.onDemo,
                   child: Text(
-                    t('Lokale Demo öffnen', 'Odpri lokalni demo'),
+                    t('Lokale Demo öffnen', 'Open local demo'),
                     style: TextStyle(color: context.eq.muted, fontSize: 11),
                   ),
                 ),
@@ -292,7 +292,7 @@ class _IntroScene extends StatelessWidget {
                 ),
                 const SizedBox(height: 22),
                 Text(
-                  t('Ihre nächste Rechnung', 'Vaš naslednji račun'),
+                  t('Ihre nächste Rechnung', 'Your next invoice'),
                   style: TextStyle(color: context.eq.ink, fontSize: 15, fontWeight: FontWeight.w700),
                 ),
                 _bar(context, 140),
@@ -306,7 +306,7 @@ class _IntroScene extends StatelessWidget {
             ),
           ),
         ),
-        Positioned(right: 0, bottom: 20, child: _badge(context, LucideIcons.check, t('Alles im Blick', 'Vse na očeh'))),
+        Positioned(right: 0, bottom: 20, child: _badge(context, LucideIcons.check, t('Alles im Blick', 'At a glance'))),
       ] else if (index == 1) ...[
         _panel(
           context,
@@ -349,7 +349,7 @@ class _IntroScene extends StatelessWidget {
         Positioned(
           left: 0,
           bottom: 15,
-          child: _badge(context, LucideIcons.shieldCheck, t('Klarheit schaffen', 'Ustvarite jasnost')),
+          child: _badge(context, LucideIcons.shieldCheck, t('Klarheit schaffen', 'Get clarity')),
         ),
       ] else ...[
         Positioned(
@@ -387,7 +387,7 @@ class _IntroScene extends StatelessWidget {
         ),
         Positioned(
           bottom: 10,
-          child: _badge(context, LucideIcons.refreshCw, t('App & Web verbunden', 'Aplikacija in splet povezana')),
+          child: _badge(context, LucideIcons.refreshCw, t('App & Web verbunden', 'App and web connected')),
         ),
       ],
     ],

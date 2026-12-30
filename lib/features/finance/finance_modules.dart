@@ -12,31 +12,31 @@ import '../workspace/workspace_widgets.dart';
 import 'document_style.dart';
 
 const productFields = [
-  Input('name', 'Artikel / Leistung', 'Artikel / storitev', required: true),
-  Input('sku', 'Artikelnummer', 'Šifra artikla'),
-  Input('unit', 'Einheit', 'Enota'),
-  Input('unitPrice', 'Nettopreis EUR', 'Neto cena EUR', required: true),
-  Input('rate', 'Umsatzsteuer %', 'DDV %', required: true),
-  Input('archived', 'Archiviert', 'Arhivirano', kind: 'bool'),
+  Input('name', 'Artikel / Leistung', 'Product or service', required: true),
+  Input('sku', 'Artikelnummer', 'Article number'),
+  Input('unit', 'Einheit', 'Unit'),
+  Input('unitPrice', 'Nettopreis EUR', 'Net price EUR', required: true),
+  Input('rate', 'Umsatzsteuer %', 'VAT %', required: true),
+  Input('archived', 'Archiviert', 'Archived', kind: 'bool'),
 ];
 const expenseFields = [
-  Input('supplier', 'Lieferant', 'Dobavitelj', required: true),
-  Input('reference', 'Belegnummer', 'Številka dokumenta', required: true),
-  Input('incurredOn', 'Belegdatum (YYYY-MM-DD)', 'Datum dokumenta', kind: 'date', required: true),
-  Input('amount', 'Bruttobetrag EUR', 'Bruto znesek EUR', required: true),
+  Input('supplier', 'Lieferant', 'Supplier', required: true),
+  Input('reference', 'Belegnummer', 'Number', required: true),
+  Input('incurredOn', 'Belegdatum (YYYY-MM-DD)', 'Receipt date (YYYY-MM-DD)', kind: 'date', required: true),
+  Input('amount', 'Bruttobetrag EUR', 'Gross amount EUR', required: true),
   Input(
     'category',
     'Kategorie',
-    'Kategorija',
+    'Category',
     options: {
       'software': 'Software',
-      'office': 'Büro / Pisarna',
-      'travel': 'Reisen / Potovanja',
-      'services': 'Dienstleistungen / Storitve',
-      'other': 'Sonstiges / Drugo',
+      'office': 'Büro',
+      'travel': 'Reisen',
+      'services': 'Dienstleistungen',
+      'other': 'Sonstiges',
     },
   ),
-  Input('note', 'Notiz', 'Opomba', kind: 'long'),
+  Input('note', 'Notiz', 'Note', kind: 'long'),
 ];
 
 class FinanceModuleScreen extends ConsumerWidget {
@@ -47,15 +47,15 @@ class FinanceModuleScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = trOf(ref), fmt = fmtOf(ref);
     final names = {
-      'products': t('Artikel & Leistungen', 'Artikli in storitve'),
-      'bank': t('Bankabgleich', 'Bančna uskladitev'),
-      'recurring': t('Serienrechnungen', 'Ponavljajoči se računi'),
-      'receivables': t('Offene Forderungen', 'Odprte terjatve'),
-      'exports': t('Exporte & Aktivitäten', 'Izvozi in aktivnosti'),
-      'designs': t('Designbibliothek', 'Knjižnica izgledov'),
-      'documents': t('Dokumente', 'Dokumenti'),
-      'actions': t('Dokument verwalten', 'Upravljanje dokumenta'),
-      'expense': t('Ausgabe & Belege', 'Strošek in dokumenti'),
+      'products': t('Artikel & Leistungen', 'Products & services'),
+      'bank': t('Bankabgleich', 'Bank reconciliation'),
+      'recurring': t('Serienrechnungen', 'Recurring invoices'),
+      'receivables': t('Offene Forderungen', 'Outstanding receivables'),
+      'exports': t('Exporte & Aktivitäten', 'Exports and activity'),
+      'designs': t('Designbibliothek', 'Design library'),
+      'documents': t('Dokumente', 'Documents'),
+      'actions': t('Dokument verwalten', 'Manage document'),
+      'expense': t('Ausgabe & Belege', 'Expense and receipts'),
     };
     return RemotePage(
       title: names[module] ?? module,
@@ -96,8 +96,8 @@ class FinanceModuleScreen extends ConsumerWidget {
           case 'products':
             children = [
               button(
-                t('Artikel hinzufügen', 'Dodaj artikel'),
-                () => edit(t('Neuer Artikel', 'Nov artikel'), productFields, {
+                t('Artikel hinzufügen', 'Add item'),
+                () => edit(t('Neuer Artikel', 'New article'), productFields, {
                   'unit': 'h',
                   'rate': ref.read(countryProvider).standardRate,
                 }, 'products'),
@@ -105,13 +105,13 @@ class FinanceModuleScreen extends ConsumerWidget {
               for (final product in records(state['products']))
                 entryCard(
                   context,
-                  '${product['name']}${product['archived'] == true ? ' · ${t('Archiviert', 'Arhivirano')}' : ''}',
+                  '${product['name']}${product['archived'] == true ? ' · ${t('Archiviert', 'Archived')}' : ''}',
                   '${product['sku']} · ${product['unitPrice']} EUR / ${product['unit']} · ${product['rate']} %',
                   onTap: () => edit('${product['name']}', productFields, product, 'products/${product['id']}'),
                   trailing: product['archived'] == true
                       ? null
                       : IconButton(
-                          tooltip: t('In Dokument verwenden', 'Uporabi v dokumentu'),
+                          tooltip: t('In Dokument verwenden', 'Use in document'),
                           icon: const Icon(Icons.add_circle_outline),
                           onPressed: () => context.push('/finance/compose?kind=invoice&product=${product['id']}'),
                         ),
@@ -122,11 +122,11 @@ class FinanceModuleScreen extends ConsumerWidget {
               NoticeBanner(
                 t(
                   'CSV-Abgleich mit manuell bestätigter Zuordnung. Keine automatische Bankverbindung.',
-                  'Uskladitev CSV z ročno potrjeno povezavo. Brez samodejne bančne povezave.',
+                  'Match CSV entries manually. No automatic bank connection.',
                 ),
               ),
               const SizedBox(height: 16),
-              button(t('Bank-CSV importieren', 'Uvozi bančni CSV'), () async {
+              button(t('Bank-CSV importieren', 'Import Bank-CSV'), () async {
                 final selected = await pickDocument();
                 if (selected == null || !context.mounted) return;
                 if (selected.bytes.length > 1000000) throw StateError('Maximal 1 MB');
@@ -138,35 +138,35 @@ class FinanceModuleScreen extends ConsumerWidget {
                 };
                 final result = await editData(
                   context,
-                  title: t('Bankspalten zuordnen', 'Preslikaj bančne stolpce'),
+                  title: t('Bankspalten zuordnen', 'Map bank columns'),
                   initial: input,
                   fields: const [
-                    Input('account', 'Bankkonto / Kennung', 'Bančni račun / oznaka', required: true),
-                    Input('delimiter', 'Trennzeichen', 'Ločilo', options: {';': ';', ',': ',', '\t': 'Tab'}),
+                    Input('account', 'Bankkonto / Kennung', 'Bank account or ID', required: true),
+                    Input('delimiter', 'Trennzeichen', 'Delimiter', options: {';': ';', ',': ',', '\t': 'Tab'}),
                     Input(
                       'mapping.externalId',
                       'Spalte: eindeutige Buchungs-ID',
-                      'Stolpec: enolična šifra transakcije',
+                      'Column: unique transaction ID',
                       required: true,
                     ),
                     Input(
                       'mapping.bookedOn',
                       'Spalte: Buchungstag YYYY-MM-DD',
-                      'Stolpec: datum YYYY-MM-DD',
+                      'Column: posting date YYYY-MM-DD',
                       required: true,
                     ),
-                    Input('mapping.amount', 'Spalte: Betrag EUR', 'Stolpec: znesek EUR', required: true),
-                    Input('mapping.description', 'Spalte: Beschreibung', 'Stolpec: opis', required: true),
+                    Input('mapping.amount', 'Spalte: Betrag EUR', 'Column: amount EUR', required: true),
+                    Input('mapping.description', 'Spalte: Beschreibung', 'Column: Description', required: true),
                   ],
-                  action: t('Prüfen', 'Preveri'),
+                  action: t('Prüfen', 'Testing'),
                   save: (v) async {
                     final preview = await api.postJson('/finance/bank/preview', v);
                     if (!context.mounted) return;
                     final rows = records(preview['transactions']);
                     if (!await confirmAction(
                       context,
-                      t('Bankimport bestätigen', 'Potrdi bančni uvoz'),
-                      '${rows.length} ${t('Buchungen', 'transakcij')}\n${rows.take(5).map((r) => '${r['bookedOn']} · ${fmt.money((r['amountCents'] as num).toInt())} · ${r['description']}').join('\n')}',
+                      t('Bankimport bestätigen', 'Confirm bank import'),
+                      '${rows.length} ${t('Buchungen', 'transactions')}\n${rows.take(5).map((r) => '${r['bookedOn']} · ${fmt.money((r['amountCents'] as num).toInt())} · ${r['description']}').join('\n')}',
                     )) {
                       return;
                     }
@@ -182,22 +182,22 @@ class FinanceModuleScreen extends ConsumerWidget {
                   '${transaction['bookedOn']} · ${fmt.money((transaction['amountCents'] as num).toInt())}',
                   onTap: (transaction['amountCents'] as num) > 0
                       ? () => edit(
-                          t('Zahlung zuordnen', 'Poveži plačilo'),
+                          t('Zahlung zuordnen', 'Assign payment'),
                           [
                             Input(
                               'documentId',
                               'Rechnung',
-                              'Račun',
+                              'Invoice',
                               options: {
                                 for (final d in docs.where((d) => d['kind'] == 'invoice' && d['status'] == 'issued'))
                                   d['id'].toString(): '${d['number']} · ${object(d['customer'])['name']}',
                               },
                             ),
-                            const Input('amount', 'Betrag EUR', 'Znesek EUR', required: true),
+                            const Input('amount', 'Betrag EUR', 'EUR', required: true),
                             const Input(
                               'confirm',
                               'Zuordnung geprüft und bestätigt',
-                              'Povezava preverjena in potrjena',
+                              'Mapping checked and confirmed',
                               kind: 'bool',
                             ),
                           ],
@@ -212,47 +212,47 @@ class FinanceModuleScreen extends ConsumerWidget {
               NoticeBanner(
                 t(
                   'Serien erzeugen ausschließlich Entwürfe. Ausstellung und Versand werden separat bestätigt.',
-                  'Serije ustvarijo samo osnutke. Izdaja in pošiljanje se potrdita ločeno.',
+                  'Recurring invoices create drafts only. Confirm issue and delivery separately.',
                 ),
               ),
               const SizedBox(height: 16),
               button(
-                t('Serie anlegen', 'Dodaj serijo'),
+                t('Serie anlegen', 'Create series'),
                 () => edit(
-                  t('Neue Serie', 'Nova serija'),
+                  t('Neue Serie', 'New series'),
                   [
-                    const Input('name', 'Bezeichnung', 'Naziv', required: true),
+                    const Input('name', 'Bezeichnung', 'Description', required: true),
                     Input(
                       'documentId',
                       'Rechnung als Vorlage',
-                      'Račun kot predloga',
+                      'Invoice template',
                       options: {
                         for (final d in docs.where((d) => d['kind'] == 'invoice'))
                           d['id'].toString():
-                              '${d['number'] ?? t('Entwurf', 'Osnutek')} · ${object(d['customer'])['name']}',
+                              '${d['number'] ?? t('Entwurf', 'Draft')} · ${object(d['customer'])['name']}',
                       },
                     ),
-                    const Input('startDate', 'Beginn (YYYY-MM-DD)', 'Začetek', kind: 'date'),
+                    const Input('startDate', 'Beginn (YYYY-MM-DD)', 'Start (YYYY-MM-DD)', kind: 'date'),
                     const Input(
                       'interval',
                       'Intervall',
                       'Interval',
                       options: {
-                        '1': 'Monatlich / Mesečno',
-                        '3': 'Quartalsweise / Četrtletno',
-                        '12': 'Jährlich / Letno',
+                        '1': 'Monatlich',
+                        '3': 'Quartalsweise',
+                        '12': 'Jährlich',
                       },
                     ),
                     const Input(
                       'paymentDays',
                       'Zahlungsfrist in Tagen (0–90)',
-                      'Rok plačila v dnevih (0–90)',
+                      'Payment terms in days (0–90)',
                       kind: 'number',
                     ),
                     const Input(
                       'autoOnOpen',
                       'Bei Öffnung fällige Entwürfe erzeugen',
-                      'Ob odprtju ustvari zapadle osnutke',
+                      'Generate due drafts on opening',
                       kind: 'bool',
                     ),
                   ],
@@ -260,11 +260,11 @@ class FinanceModuleScreen extends ConsumerWidget {
                   'recurring',
                 ),
               ),
-              button(t('Fällige Entwürfe erzeugen', 'Ustvari zapadle osnutke'), () async {
+              button(t('Fällige Entwürfe erzeugen', 'Generate due drafts'), () async {
                 if (!await confirmAction(
                   context,
-                  t('Entwürfe erzeugen', 'Ustvari osnutke'),
-                  t('Fällige Serienperioden jetzt verarbeiten?', 'Obdelate zapadla obdobja serij?'),
+                  t('Entwürfe erzeugen', 'Generate drafts'),
+                  t('Fällige Serienperioden jetzt verarbeiten?', 'Process due periods now?'),
                 )) {
                   return;
                 }
@@ -275,11 +275,11 @@ class FinanceModuleScreen extends ConsumerWidget {
                 entryCard(
                   context,
                   '${series['name']}',
-                  '${series['nextDate']} · ${series['interval']} ${t('Monate', 'mesecev')} · ${series['paused'] == true ? t('Pausiert', 'Začasno ustavljeno') : t('Aktiv', 'Aktivno')}',
+                  '${series['nextDate']} · ${series['interval']} ${t('Monate', 'months')} · ${series['paused'] == true ? t('Pausiert', 'Paused') : t('Aktiv', 'Active')}',
                   onTap: () => payAction(context, () async {
                     if (!await confirmAction(
                       context,
-                      t('Serienstatus ändern', 'Spremeni stanje serije'),
+                      t('Serienstatus ändern', 'Change series status'),
                       '${series['name']}',
                     )) {
                       return;
@@ -293,7 +293,7 @@ class FinanceModuleScreen extends ConsumerWidget {
             final receivables = object(data['receivables']);
             children = [
               button(
-                t('Forderungen als CSV', 'Terjatve kot CSV'),
+                t('Forderungen als CSV', 'Receivables as CSV'),
                 () => downloadFile(context, ref, '/finance/receivables.csv', 'equitensa-receivables.csv'),
               ),
               for (final e in receivables.entries.where((e) => e.value is num))
@@ -317,29 +317,29 @@ class FinanceModuleScreen extends ConsumerWidget {
             final design = object(profile['design']);
             children = [
               button(
-                t('Design-Einstellungen bearbeiten', 'Uredi nastavitve izgleda'),
-                () => edit(t('Dokumentdesign', 'Izgled dokumenta'), documentStyleFields, {
+                t('Design-Einstellungen bearbeiten', 'Edit design settings'),
+                () => edit(t('Dokumentdesign', 'Document design'), documentStyleFields, {
                   ...profile,
                   'country': state['country'],
                   'confirmCountry': true,
                 }, 'settings'),
               ),
-              button(t('Textblock hinzufügen', 'Dodaj besedilni blok'), () async {
+              button(t('Textblock hinzufügen', 'Add text block'), () async {
                 if (records(design['blocks']).length >= 8) throw StateError('Maximal 8 Textblöcke');
                 await editData(
                   context,
-                  title: t('Neuer Textblock', 'Nov besedilni blok'),
+                  title: t('Neuer Textblock', 'New text block'),
                   fields: const [
-                    Input('heading', 'Überschrift', 'Naslov'),
-                    Input('body', 'Text', 'Besedilo', kind: 'long'),
+                    Input('heading', 'Überschrift', 'Heading'),
+                    Input('body', 'Text', 'Text', kind: 'long'),
                     Input(
                       'position',
                       'Position',
-                      'Položaj',
+                      'Position',
                       options: {
-                        'intro': 'Einleitung / Uvod',
-                        'afterItems': 'Nach Positionen / Za postavkami',
-                        'closing': 'Abschluss / Zaključek',
+                        'intro': 'Einleitung',
+                        'afterItems': 'Nach Positionen',
+                        'closing': 'Abschluss',
                       },
                     ),
                   ],
@@ -363,22 +363,22 @@ class FinanceModuleScreen extends ConsumerWidget {
                   onTap: () async {
                     final result = await editData(
                       context,
-                      title: t('Textblock', 'Besedilni blok'),
+                      title: t('Textblock', 'Text block'),
                       initial: records(design['blocks'])[i],
                       fields: const [
-                        Input('heading', 'Überschrift', 'Naslov'),
-                        Input('body', 'Text', 'Besedilo', kind: 'long'),
+                        Input('heading', 'Überschrift', 'Heading'),
+                        Input('body', 'Text', 'Text', kind: 'long'),
                         Input(
                           'position',
                           'Position',
-                          'Položaj',
+                          'Position',
                           options: {
-                            'intro': 'Einleitung / Uvod',
-                            'afterItems': 'Nach Positionen / Za postavkami',
-                            'closing': 'Abschluss / Zaključek',
+                            'intro': 'Einleitung',
+                            'afterItems': 'Nach Positionen',
+                            'closing': 'Abschluss',
                           },
                         ),
-                        Input('remove', 'Entfernen', 'Odstrani', kind: 'bool'),
+                        Input('remove', 'Entfernen', 'Remove', kind: 'bool'),
                       ],
                       save: (v) async {
                         final blocks = records(design['blocks']);
@@ -404,21 +404,21 @@ class FinanceModuleScreen extends ConsumerWidget {
             children = [
               entryCard(
                 context,
-                t('Erweitertes Designstudio', 'Napredni studio izgleda'),
+                t('Erweitertes Designstudio', 'Advanced design studio'),
                 '',
                 onTap: () => context.push('/finance/style'),
               ),
               entryCard(
                 context,
-                t('Firmen-Design bearbeiten', 'Uredi izgled podjetja'),
-                t('Vorlage, Schrift, Farben und Logo', 'Predloga, pisava, barve in logotip'),
+                t('Firmen-Design bearbeiten', 'Edit company design'),
+                t('Vorlage, Schrift, Farben und Logo', 'Template, font, colours and logo'),
                 onTap: () => context.push('/finance/company'),
               ),
               button(
-                t('Aktuelles Design in Bibliothek speichern', 'Shrani trenutni izgled v knjižnico'),
+                t('Aktuelles Design in Bibliothek speichern', 'Save current design to library'),
                 () => edit(
-                  t('Design speichern', 'Shrani izgled'),
-                  const [Input('name', 'Designname', 'Ime izgleda', required: true)],
+                  t('Design speichern', 'Save design'),
+                  const [Input('name', 'Designname', 'Design name', required: true)],
                   {
                     'appearance': {'accent': profile['accent'], 'design': profile['design']},
                   },
@@ -433,7 +433,7 @@ class FinanceModuleScreen extends ConsumerWidget {
                   onTap: () => payAction(context, () async {
                     if (!await confirmAction(
                       context,
-                      t('Als Firmendesign verwenden', 'Uporabi kot izgled podjetja'),
+                      t('Als Firmendesign verwenden', 'Use as company design'),
                       '${design['name']}',
                     )) {
                       return;
@@ -447,12 +447,12 @@ class FinanceModuleScreen extends ConsumerWidget {
                     reload();
                   }),
                   trailing: IconButton(
-                    tooltip: t('Entfernen', 'Odstrani'),
+                    tooltip: t('Entfernen', 'Remove'),
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () => payAction(context, () async {
                       if (!await confirmAction(
                         context,
-                        t('Design entfernen', 'Odstrani izgled'),
+                        t('Design entfernen', 'Remove design'),
                         '${design['name']}',
                       )) {
                         return;
@@ -466,7 +466,7 @@ class FinanceModuleScreen extends ConsumerWidget {
           case 'expense':
             final expense = records(state['expenses']).where((e) => e['id'] == id).firstOrNull;
             if (expense == null) {
-              children = [Text(t('Nicht gefunden', 'Ni najdeno'))];
+              children = [Text(t('Nicht gefunden', 'Not found'))];
               break;
             }
             children = [
@@ -476,19 +476,19 @@ class FinanceModuleScreen extends ConsumerWidget {
                 '${expense['reference']} · ${expense['incurredOn']} · ${fmt.money((expense['amountCents'] as num).toInt())}',
               ),
               button(
-                t('Ausgabe bearbeiten', 'Uredi strošek'),
-                () => edit(t('Ausgabe bearbeiten', 'Uredi strošek'), expenseFields, {
+                t('Ausgabe bearbeiten', 'Edit expense'),
+                () => edit(t('Ausgabe bearbeiten', 'Edit expense'), expenseFields, {
                   ...expense,
                   'amount': ((expense['amountCents'] as num) / 100).toStringAsFixed(2),
                 }, 'expenses/$id'),
               ),
-              button(t('Originalbeleg hinzufügen', 'Dodaj izvirni dokument'), () async {
+              button(t('Originalbeleg hinzufügen', 'Attach original receipt'), () async {
                 final file = await pickDocument();
                 if (file == null) return;
                 if (!context.mounted ||
                     !await confirmAction(
                       context,
-                      t('Originalbeleg speichern', 'Shrani izvirni dokument'),
+                      t('Originalbeleg speichern', 'Save original receipt'),
                       file.name,
                     )) {
                   return;
@@ -507,52 +507,52 @@ class FinanceModuleScreen extends ConsumerWidget {
           case 'actions':
             final doc = docs.where((d) => d['id'] == id).firstOrNull;
             if (doc == null) {
-              children = [Text(t('Nicht gefunden', 'Ni najdeno'))];
+              children = [Text(t('Nicht gefunden', 'Not found'))];
               break;
             }
             final share = object(doc['share']);
             children = [
-              entryCard(context, '${doc['number'] ?? t('Entwurf', 'Osnutek')}', '${object(doc['customer'])['name']}'),
+              entryCard(context, '${doc['number'] ?? t('Entwurf', 'Draft')}', '${object(doc['customer'])['name']}'),
               if (doc['kind'] == 'offer')
                 button(
-                  t('Angebotsstatus dokumentieren', 'Zabeleži stanje ponudbe'),
+                  t('Angebotsstatus dokumentieren', 'Record quote status'),
                   () => edit(
-                    t('Angebotsstatus', 'Stanje ponudbe'),
+                    t('Angebotsstatus', 'Quote status'),
                     const [
                       Input(
                         'status',
                         'Neuer Status',
-                        'Novo stanje',
+                        'New status',
                         options: {
-                          'prepared': 'Vorbereitet / Pripravljeno',
-                          'sent': 'Extern versandt / Poslano zunaj aplikacije',
-                          'accepted': 'Angenommen / Sprejeto',
-                          'rejected': 'Abgelehnt / Zavrnjeno',
+                          'prepared': 'Vorbereitet',
+                          'sent': 'Extern versandt',
+                          'accepted': 'Angenommen',
+                          'rejected': 'Abgelehnt',
                         },
                       ),
                       Input(
                         'validUntil',
                         'Gültig bis (YYYY-MM-DD, beim Versand erforderlich)',
-                        'Velja do (pri pošiljanju obvezno)',
+                        'Valid until (YYYY-MM-DD, required when sending)',
                         kind: 'date',
                       ),
-                      Input('note', 'Notiz / Nachweis', 'Opomba / dokazilo', kind: 'long'),
+                      Input('note', 'Notiz / Nachweis', 'Note or evidence', kind: 'long'),
                     ],
                     {'note': ''},
                     'documents/$id/offer-status',
                   ),
                 ),
-              button(t('Befristeten Freigabelink erstellen', 'Ustvari časovno omejeno povezavo'), () async {
+              button(t('Befristeten Freigabelink erstellen', 'Create time-limited sharing link'), () async {
                 final result = await editData(
                   context,
-                  title: t('Freigabelink', 'Povezava za deljenje'),
+                  title: t('Freigabelink', 'Sharing link'),
                   initial: {'enabled': true, 'days': '7'},
                   fields: const [
                     Input(
                       'days',
                       'Gültigkeit',
-                      'Veljavnost',
-                      options: {'7': '7 Tage / dni', '30': '30 Tage / dni', '90': '90 Tage / dni'},
+                      'Validity',
+                      options: {'7': '7 Tage', '30': '30 Tage', '90': '90 Tage'},
                     ),
                   ],
                   save: (v) async {
@@ -562,7 +562,7 @@ class FinanceModuleScreen extends ConsumerWidget {
                       await showDialog<void>(
                         context: context,
                         builder: (c) => AlertDialog(
-                          title: Text(t('Freigabelink', 'Povezava za deljenje')),
+                          title: Text(t('Freigabelink', 'Sharing link')),
                           content: SelectableText('${link['url']}\n${link['expiresAt']}'),
                           actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
                         ),
@@ -575,10 +575,10 @@ class FinanceModuleScreen extends ConsumerWidget {
               if (share['url'] != null) ...[
                 SelectableText('${share['url']}\n${share['expiresAt']}'),
                 const SizedBox(height: 14),
-                button(t('Freigabelink widerrufen', 'Prekliči povezavo'), () async {
+                button(t('Freigabelink widerrufen', 'Revoke sharing link'), () async {
                   if (!await confirmAction(
                     context,
-                    t('Freigabe widerrufen', 'Prekliči deljenje'),
+                    t('Freigabe widerrufen', 'Revoke access'),
                     '${doc['number'] ?? id}',
                   )) {
                     return;
@@ -589,7 +589,7 @@ class FinanceModuleScreen extends ConsumerWidget {
               ],
               if (doc['kind'] == 'invoice' && doc['status'] == 'issued') ...[
                 button(
-                  t('Originalpaket ZIP herunterladen', 'Prenesi izvirni paket ZIP'),
+                  t('Originalpaket ZIP herunterladen', 'Download originals as ZIP'),
                   () => downloadFile(context, ref, '/finance/documents/$id/bundle.zip', '${doc['number']}.zip'),
                 ),
                 for (final file in records(doc['originals']))
@@ -602,17 +602,17 @@ class FinanceModuleScreen extends ConsumerWidget {
                       '${file['filename']}',
                     ),
                   ),
-                button(t('E-Mail-Entwurf mit Originalen', 'Osnutek e-pošte z izvirniki'), () async {
+                button(t('E-Mail-Entwurf mit Originalen', 'Draft email with originals'), () async {
                   await editData(
                     context,
-                    title: t('E-Mail-Entwurf', 'Osnutek e-pošte'),
+                    title: t('E-Mail-Entwurf', 'Email draft'),
                     fields: const [
-                      Input('recipient', 'Empfänger-E-Mail', 'E-pošta prejemnika', required: true),
-                      Input('subject', 'Betreff', 'Zadeva'),
-                      Input('message', 'Nachricht', 'Sporočilo', kind: 'long'),
+                      Input('recipient', 'Empfänger-E-Mail', 'Recipient email', required: true),
+                      Input('subject', 'Betreff', 'Subject'),
+                      Input('message', 'Nachricht', 'Message', kind: 'long'),
                     ],
                     initial: {'recipient': object(doc['customer'])['email']},
-                    action: t('EML herunterladen', 'Prenesi EML'),
+                    action: t('EML herunterladen', 'Download EML'),
                     save: (v) => downloadFile(
                       context,
                       ref,
@@ -626,7 +626,7 @@ class FinanceModuleScreen extends ConsumerWidget {
                   );
                 }),
                 button(
-                  t('Zahlungserinnerung als Entwurf', 'Opomin kot osnutek'),
+                  t('Zahlungserinnerung als Entwurf', 'Draft payment reminder'),
                   () => downloadFile(
                     context,
                     ref,
@@ -635,20 +635,20 @@ class FinanceModuleScreen extends ConsumerWidget {
                   ),
                 ),
                 button(
-                  t('Externen Versand dokumentieren', 'Zabeleži zunanje pošiljanje'),
+                  t('Externen Versand dokumentieren', 'Record external delivery'),
                   () => edit(
-                    t('Versandnachweis', 'Dokazilo o pošiljanju'),
+                    t('Versandnachweis', 'Proof of delivery'),
                     const [
                       Input(
                         'channel',
                         'Kanal',
-                        'Kanal',
-                        options: {'email': 'E-Mail', 'portal': 'Portal', 'other': 'Sonstiges / Drugo'},
+                        'Channel',
+                        options: {'email': 'E-Mail', 'portal': 'Portal', 'other': 'Sonstiges'},
                       ),
-                      Input('recipient', 'Empfänger-E-Mail', 'E-pošta prejemnika', required: true),
-                      Input('sentAt', 'Versandzeit ISO (YYYY-MM-DDTHH:MM:SSZ)', 'Čas pošiljanja ISO', required: true),
-                      Input('reference', 'Nachweis / Referenz', 'Dokazilo / referenca', required: true),
-                      Input('confirm', 'Externen Versand bestätigen', 'Potrdi zunanje pošiljanje', kind: 'bool'),
+                      Input('recipient', 'Empfänger-E-Mail', 'Recipient email', required: true),
+                      Input('sentAt', 'Versandzeit ISO (YYYY-MM-DDTHH:MM:SSZ)', 'Sent at (YYYY-MM-DDTHH:MM:SSZ)', required: true),
+                      Input('reference', 'Nachweis / Referenz', 'Evidence or reference', required: true),
+                      Input('confirm', 'Externen Versand bestätigen', 'Confirm external delivery', kind: 'bool'),
                     ],
                     {
                       'channel': 'email',
@@ -670,13 +670,13 @@ class FinanceModuleScreen extends ConsumerWidget {
             children = [
               entryCard(
                 context,
-                t('Alle Rechnungen & Angebote', 'Vsi računi in ponudbe'),
+                t('Alle Rechnungen & Angebote', 'All invoices and quotes'),
                 '',
                 onTap: () => context.push('/finance/sales'),
               ),
               entryCard(
                 context,
-                t('Belege & Ausgaben', 'Dokumenti in stroški'),
+                t('Belege & Ausgaben', 'Receipts and expenses'),
                 '',
                 onTap: () => context.push('/finance/expenses'),
               ),
@@ -691,33 +691,33 @@ class FinanceModuleScreen extends ConsumerWidget {
                 entryCard(
                   context,
                   '${doc['number']}',
-                  '${records(doc['originals']).length} ${t('Originale', 'izvirnikov')}',
+                  '${records(doc['originals']).length} ${t('Originale', 'originals')}',
                   onTap: () => context.push('/finance/manage-document/${doc['id']}'),
                 ),
             ];
           default:
             children = [
-              button(t('CSV herunterladen', 'Prenesi CSV'), () async {
+              button(t('CSV herunterladen', 'Download CSV'), () async {
                 await editData(
                   context,
-                  title: t('CSV-Export', 'Izvoz CSV'),
+                  title: t('CSV-Export', 'CSV export'),
                   initial: {'kind': 'documents', 'year': ''},
                   fields: const [
                     Input(
                       'kind',
                       'Daten',
-                      'Podatki',
+                      'Data',
                       options: {
-                        'documents': 'Dokumente / Dokumenti',
-                        'payments': 'Zahlungen / Plačila',
-                        'expenses': 'Ausgaben / Stroški',
-                        'contacts': 'Kontakte / Stiki',
-                        'products': 'Artikel / Artikli',
+                        'documents': 'Dokumente',
+                        'payments': 'Zahlungen',
+                        'expenses': 'Ausgaben',
+                        'contacts': 'Kontakte',
+                        'products': 'Artikel',
                       },
                     ),
-                    Input('year', 'Jahr (leer = alle)', 'Leto (prazno = vsa)'),
+                    Input('year', 'Jahr (leer = alle)', 'Year (blank for all)'),
                   ],
-                  action: t('Herunterladen', 'Prenesi'),
+                  action: t('Herunterladen', 'Download'),
                   save: (v) => downloadFile(
                     context,
                     ref,
@@ -727,14 +727,14 @@ class FinanceModuleScreen extends ConsumerWidget {
                 );
               }),
               button(
-                t('Alle Daten als JSON', 'Vsi podatki kot JSON'),
+                t('Alle Daten als JSON', 'All data as JSON'),
                 () => downloadFile(context, ref, '/finance/export', 'equitensa-finance.json'),
               ),
               button(
-                t('Daten und Originale als ZIP', 'Podatki in izvirniki kot ZIP'),
+                t('Daten und Originale als ZIP', 'Data and originals as ZIP'),
                 () => downloadFile(context, ref, '/finance/archive.zip', 'equitensa-finance-backup.zip'),
               ),
-              SectionTitle(t('Aktivitäten', 'Aktivnosti')),
+              SectionTitle(t('Aktivitäten', 'Activity')),
               for (final event in records(state['events']).reversed.take(50))
                 entryCard(context, '${event['action']}', '${event['at']}'),
             ];

@@ -548,81 +548,81 @@ class StateMessage extends StatelessWidget {
   );
 }
 
-/// Server codes mapped to user-facing messages (DE/SL).
+/// Server codes mapped to user-facing messages (DE/EN).
 String errorMessage(Tr t, Object e) {
-  if (e is! ApiException) return t('Etwas ist schiefgelaufen.', 'Nekaj je šlo narobe.');
-  if (e.isOffline) return t('Keine Verbindung zum Server.', 'Ni povezave s strežnikom.');
+  if (e is! ApiException) return t('Etwas ist schiefgelaufen.', 'Something went wrong.');
+  if (e.isOffline) return t('Keine Verbindung zum Server.', 'Unable to connect to the server.');
   return switch (e.code) {
     'INVALID_LOGIN' => t(
       'E-Mail oder Passwort stimmt nicht.',
-      'E-pošta ali geslo ni pravilno.',
+      'Incorrect email or password.',
     ),
     'MFA_REQUIRED' => t(
       'Bitte geben Sie den Code Ihrer Authenticator-App ein.',
-      'Vnesite kodo iz aplikacije za overjanje.',
+      'Enter the code from your authenticator app.',
     ),
-    'INVALID_MFA_CODE' => t('Der Code ist ungültig.', 'Koda ni veljavna.'),
+    'INVALID_MFA_CODE' => t('Der Code ist ungültig.', 'Invalid code.'),
     'INVALID_REGISTRATION' => t(
       'Bitte prüfen Sie Angaben und Passwort (mind. 12 Zeichen).',
-      'Preverite podatke in geslo (vsaj 12 znakov).',
+      'Check your details and password (at least 12 characters).',
     ),
-    'INVALID_COUNTRY' => t('Bitte wählen Sie ein Land.', 'Izberite državo.'),
+    'INVALID_COUNTRY' => t('Bitte wählen Sie ein Land.', 'Select a country.'),
     'INVALID_TOKEN' => t(
       'Der Link oder Code ist ungültig oder abgelaufen.',
-      'Povezava ali koda je neveljavna ali potekla.',
+      'This link or code is invalid or has expired.',
     ),
     'INVALID_PASSWORD' => t(
       'Das Passwort erfüllt die Anforderungen nicht.',
-      'Geslo ne izpolnjuje zahtev.',
+      'Your password does not meet the requirements.',
     ),
     'EMAIL_NOT_VERIFIED' => t(
       'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.',
-      'Najprej potrdite e-poštni naslov.',
+      'Please confirm your email address first.',
     ),
     'FINANCE_VERSION_CONFLICT' => t(
       'Die Daten wurden zwischenzeitlich geändert.',
-      'Podatki so bili medtem spremenjeni.',
+      'The data has changed since you opened it.',
     ),
     'FINANCE_PLAN_UPGRADE_REQUIRED' => t(
       'Diese Funktion ist in Ihrem Paket nicht enthalten.',
-      'Ta funkcija ni vključena v vaš paket.',
+      'Your plan does not include this feature.',
     ),
     'FINANCE_RELEASE_NOT_ENABLED' => t(
       'Finance ist außerhalb des Demo-Modus noch nicht freigegeben.',
-      'Finance zunaj demo načina še ni sproščen.',
+      'Finance is currently available only in demo mode.',
     ),
     'FINANCE_DUPLICATE_EXPENSE' => t(
       'Dieser Beleg wurde bereits erfasst.',
-      'Ta račun je že evidentiran.',
+      'This document has already been entered.',
     ),
     'FINANCE_INVALID_AMOUNT' => t(
       'Der Betrag ist ungültig.',
-      'Znesek ni veljaven.',
+      'Invalid amount.',
     ),
-    'FINANCE_INVALID_IBAN' => t('Die IBAN ist ungültig.', 'IBAN ni veljaven.'),
+    'FINANCE_INVALID_IBAN' => t('Die IBAN ist ungültig.', 'Invalid IBAN.'),
     'FINANCE_ALREADY_ISSUED' => t(
       'Das Dokument wurde bereits ausgestellt.',
-      'Dokument je že izdan.',
+      'This document has already been issued.',
     ),
     'FINANCE_ISSUE_BLOCKED' => t(
       'Ausstellung blockiert: Pflichtangaben fehlen.',
-      'Izdaja blokirana: manjkajo obvezni podatki.',
+      'Complete the required fields before issuing this document.',
     ),
     'FINANCE_INVALID_ATTACHMENT' => t(
       'Die Datei wird nicht unterstützt.',
-      'Datoteka ni podprta.',
+      'Unsupported file type.',
     ),
     'COMPANY_SUSPENDED' => t(
       'Dieses Unternehmen ist gesperrt.',
-      'To podjetje je začasno onemogočeno.',
+      'This company is locked.',
     ),
     _ when e.status == 429 => t(
       'Zu viele Versuche. Bitte warten Sie kurz.',
-      'Preveč poskusov. Počakajte trenutek.',
+      'Too many attempts. Please wait a moment.',
     ),
     _ => t(
       'Die Anfrage konnte nicht abgeschlossen werden.',
-      'Zahteve ni bilo mogoče dokončati.',
+      'Unable to complete the request.',
     ),
   };
 }
@@ -664,12 +664,12 @@ class ErrorView extends ConsumerWidget {
     if (e != null && e.isOffline) {
       return StateMessage(
         icon: LucideIcons.wifiOff,
-        title: t('Keine Verbindung', 'Ni povezave'),
+        title: t('Keine Verbindung', 'No connection'),
         body: t(
           'Ihre Daten liegen sicher auf dem Server. Prüfen Sie die Verbindung und laden Sie erneut.',
-          'Vaši podatki so varno na strežniku. Preverite povezavo in poskusite znova.',
+          'Your data is on the server. Check your connection and try again.',
         ),
-        actionLabel: t('Erneut versuchen', 'Poskusi znova'),
+        actionLabel: t('Erneut versuchen', 'Try again'),
         onAction: onRetry,
         color: Eq.warning,
       );
@@ -677,7 +677,7 @@ class ErrorView extends ConsumerWidget {
     if (e != null && (e.status == 403 || e.isUpgrade)) {
       return StateMessage(
         icon: e.isUpgrade ? LucideIcons.sparkles : LucideIcons.lock,
-        title: e.isUpgrade ? t('Im Paket nicht enthalten', 'Ni vključeno v paket') : t('Kein Zugriff', 'Ni dostopa'),
+        title: e.isUpgrade ? t('Im Paket nicht enthalten', 'Not included in your plan') : t('Kein Zugriff', 'No access'),
         body: errorMessage(t, e),
         color: e.isUpgrade ? Eq.violet : Eq.danger,
       );
@@ -685,16 +685,16 @@ class ErrorView extends ConsumerWidget {
     if (e != null && e.isReleaseGate) {
       return StateMessage(
         icon: LucideIcons.shieldCheck,
-        title: t('Noch nicht freigegeben', 'Še ni sproščeno'),
+        title: t('Noch nicht freigegeben', 'Not yet available'),
         body: errorMessage(t, e),
         color: Eq.warning,
       );
     }
     return StateMessage(
       icon: LucideIcons.circleAlert,
-      title: t('Etwas ist schiefgelaufen', 'Nekaj je šlo narobe'),
+      title: t('Etwas ist schiefgelaufen', 'Something went wrong'),
       body: errorMessage(t, error),
-      actionLabel: t('Erneut versuchen', 'Poskusi znova'),
+      actionLabel: t('Erneut versuchen', 'Try again'),
       onAction: onRetry,
       color: Eq.danger,
     );

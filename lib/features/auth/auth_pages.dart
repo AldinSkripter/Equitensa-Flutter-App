@@ -168,7 +168,7 @@ Future<void> _demoSheet(BuildContext context, WidgetRef ref) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              t('Synthetische Demo-Firma', 'Sintetično demo podjetje'),
+              t('Synthetische Demo-Firma', 'Sample company'),
               style: TextStyle(
                 color: context.eq.ink,
                 fontSize: 20,
@@ -180,7 +180,7 @@ Future<void> _demoSheet(BuildContext context, WidgetRef ref) {
             Text(
               t(
                 'Demo-Unternehmen in Deutschland · EUR',
-                'Demo podjetje v Nemčiji · EUR',
+                'Demo company in Germany · EUR',
               ),
               style: TextStyle(
                 color: context.eq.ink.withValues(alpha: 0.65),
@@ -189,7 +189,7 @@ Future<void> _demoSheet(BuildContext context, WidgetRef ref) {
             ),
             const SizedBox(height: 18),
             EqButton(
-              label: t('Demo starten', 'Začni demo'),
+              label: t('Demo starten', 'Start demo'),
               onPressed: () async {
                 Navigator.of(ctx).pop();
                 try {
@@ -242,13 +242,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ? null
           : t(
               'Bitte eine gültige E-Mail eingeben.',
-              'Vnesite veljaven e-poštni naslov.',
+              'Enter a valid email address.',
             );
     });
     if (_emailError != null || _password.text.isEmpty) {
       if (_password.text.isEmpty) {
         setState(
-          () => _error = t('Bitte Passwort eingeben.', 'Vnesite geslo.'),
+          () => _error = t('Bitte Passwort eingeben.', 'Enter your password.'),
         );
       }
       return;
@@ -285,11 +285,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           _BackRow(onTap: () => context.go('/welcome')),
           const SizedBox(height: 14),
           _Head(
-            kicker: t('Willkommen zurück', 'Dobrodošli nazaj'),
-            title: t('Anmelden', 'Prijava'),
+            kicker: t('Willkommen zurück', 'Welcome back'),
+            title: t('Anmelden', 'Sign in'),
             subtitle: t(
               'Ihre Daten, Berichte und Rechnungen – genau so, wie Sie sie im Web verlassen haben.',
-              'Vaši podatki, poročila in računi – točno tako, kot ste jih pustili na spletu.',
+              'Your data, reports and invoices are right where you left them.',
             ),
           ).rise(0),
           const SizedBox(height: 24),
@@ -299,7 +299,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AuthField(
-                    label: t('Geschäftliche E-Mail', 'Poslovna e-pošta'),
+                    label: t('Geschäftliche E-Mail', 'Work email'),
                     controller: _email,
                     icon: LucideIcons.mail,
                     keyboardType: TextInputType.emailAddress,
@@ -310,7 +310,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                   const SizedBox(height: 16),
                   AuthField(
-                    label: t('Passwort', 'Geslo'),
+                    label: t('Passwort', 'Password'),
                     controller: _password,
                     icon: LucideIcons.keyRound,
                     obscure: true,
@@ -327,7 +327,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             child: AuthField(
                               label: t(
                                 'Authenticator-Code',
-                                'Koda za overjanje',
+                                'Authenticator code',
                               ),
                               controller: _code,
                               icon: LucideIcons.fingerprint,
@@ -349,7 +349,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     child: TextButton(
                       onPressed: () => context.go('/forgot'),
                       child: Text(
-                        t('Passwort vergessen?', 'Ste pozabili geslo?'),
+                        t('Passwort vergessen?', 'Forgot your password?'),
                         style: TextStyle(
                           color: context.eq.accent,
                           fontWeight: FontWeight.w600,
@@ -362,7 +362,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     const SizedBox(height: 14),
                   ],
                   EqButton(
-                    label: t('Anmelden', 'Prijava'),
+                    label: t('Anmelden', 'Sign in'),
                     trailingIcon: LucideIcons.arrowRight,
                     busy: _busy,
                     onPressed: _submit,
@@ -373,8 +373,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ).rise(1),
           const SizedBox(height: 14),
           _LinkText(
-            t('Noch kein Konto?', 'Še nimate računa?'),
-            t('Konto erstellen', 'Ustvari račun'),
+            t('Noch kein Konto?', 'New to Equitensa?'),
+            t('Konto erstellen', 'Create account'),
             () => context.go('/register'),
           ).rise(2),
         ],
@@ -391,7 +391,7 @@ class _BackRow extends StatelessWidget {
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerLeft,
     child: IconButton.outlined(
-      tooltip: 'Zurück / Nazaj',
+      tooltip: Tr.of(context)('Zurück', 'Back'),
       onPressed: onTap,
       style: IconButton.styleFrom(
         foregroundColor: context.eq.ink,
@@ -448,7 +448,7 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
       if (!mounted) return;
       showSnack(
         context,
-        t('Bestätigungslink gesendet.', 'Potrditvena povezava poslana.'),
+        t('Bestätigungslink gesendet.', 'Verification link sent.'),
       );
       setState(() => _wait = 45);
       _cooldown?.cancel();
@@ -473,7 +473,7 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
           context,
           t(
             'Noch nicht bestätigt. Bitte öffnen Sie den Link in Ihrer E-Mail.',
-            'Še ni potrjeno. Odprite povezavo v e-pošti.',
+            'Still waiting for verification. Open the link in your email.',
           ),
           error: true,
         );
@@ -542,11 +542,11 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
           ),
           const SizedBox(height: 26),
           _Head(
-            kicker: t('E-Mail bestätigen', 'Potrditev e-pošte'),
-            title: t('Prüfen Sie Ihr Postfach', 'Preverite svoj nabiralnik'),
+            kicker: t('E-Mail bestätigen', 'Verify email'),
+            title: t('Prüfen Sie Ihr Postfach', 'Check your inbox'),
             subtitle: t(
               'Wir haben einen Bestätigungslink an ${me?.email ?? ''} gesendet. Öffnen Sie ihn, dann geht es hier automatisch weiter.',
-              'Potrditveno povezavo smo poslali na ${me?.email ?? ''}. Odprite jo in nadaljevali boste tukaj.',
+              'We sent a verification link to ${me?.email ?? ''}. Open it to continue automatically.',
             ),
           ).rise(0),
           const SizedBox(height: 24),
@@ -555,7 +555,7 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 EqButton(
-                  label: t('Ich habe bestätigt', 'Potrdil sem'),
+                  label: t('Ich habe bestätigt', 'I have confirmed'),
                   icon: LucideIcons.check,
                   busy: _checking,
                   onPressed: _check,
@@ -563,8 +563,8 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
                 const SizedBox(height: 12),
                 GlassButton(
                   label: _wait > 0
-                      ? '${t('Erneut senden in', 'Ponovno pošlji čez')} ${_wait}s'
-                      : t('Link erneut senden', 'Ponovno pošlji povezavo'),
+                      ? '${t('Erneut senden in', 'Resend in')} ${_wait}s'
+                      : t('Link erneut senden', 'Send link again'),
                   icon: LucideIcons.send,
                   onPressed: _busy || _wait > 0 ? null : _resend,
                 ),
@@ -574,7 +574,7 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
                   child: Text(
                     t(
                       'Link oder Code manuell einfügen',
-                      'Ročno prilepi povezavo ali kodo',
+                      'Paste link or code manually',
                     ),
                     style: TextStyle(
                       color: context.eq.accent,
@@ -593,7 +593,7 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
                             AuthField(
                               label: t(
                                 'Bestätigungslink',
-                                'Potrditvena povezava',
+                                'Verification link',
                               ),
                               controller: _token,
                               icon: LucideIcons.link,
@@ -606,7 +606,7 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
                               const SizedBox(height: 12),
                             ],
                             EqButton(
-                              label: t('Bestätigen', 'Potrdi'),
+                              label: t('Bestätigen', 'Confirm'),
                               busy: _busy,
                               onPressed: _token.text.trim().isEmpty ? null : _submitToken,
                             ),
@@ -619,8 +619,8 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
           ).rise(1),
           const SizedBox(height: 8),
           _LinkText(
-            t('Falsches Konto?', 'Napačen račun?'),
-            t('Abmelden', 'Odjava'),
+            t('Falsches Konto?', 'Wrong account?'),
+            t('Abmelden', 'Sign out'),
             () => ref.read(sessionProvider.notifier).logout(),
           ),
         ],
@@ -656,7 +656,7 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
       setState(
         () => _error = t(
           'Bitte eine gültige E-Mail eingeben.',
-          'Vnesite veljaven e-poštni naslov.',
+          'Enter a valid email address.',
         ),
       );
       return;
@@ -686,18 +686,18 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
           _BackRow(onTap: () => context.go('/login')),
           const SizedBox(height: 14),
           _Head(
-            kicker: t('Konto-Hilfe', 'Pomoč pri računu'),
+            kicker: t('Konto-Hilfe', 'Account help'),
             title: _sent
-                ? t('Link unterwegs', 'Povezava je na poti')
-                : t('Passwort zurücksetzen', 'Ponastavitev gesla'),
+                ? t('Link unterwegs', 'Check your email')
+                : t('Passwort zurücksetzen', 'Reset password'),
             subtitle: _sent
                 ? t(
                     'Falls ein Konto zu dieser Adresse existiert, haben wir einen Link gesendet. Aus Datenschutzgründen bestätigen wir das nicht.',
-                    'Če za ta naslov obstaja račun, smo poslali povezavo. Iz zasebnostnih razlogov tega ne potrjujemo.',
+                    'If an account exists for this address, we sent a link. For privacy, we cannot confirm whether an account exists.',
                   )
                 : t(
                     'Wir senden Ihnen einen Link zum Festlegen eines neuen Passworts.',
-                    'Poslali vam bomo povezavo za nastavitev novega gesla.',
+                    'We will email you a link to reset your password.',
                   ),
           ).rise(0),
           const SizedBox(height: 24),
@@ -708,14 +708,14 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
                       EqButton(
                         label: t(
                           'Ich habe einen Link erhalten',
-                          'Povezavo sem prejel',
+                          'I have a link',
                         ),
                         trailingIcon: LucideIcons.arrowRight,
                         onPressed: () => context.go('/reset'),
                       ),
                       const SizedBox(height: 12),
                       GlassButton(
-                        label: t('Zur Anmeldung', 'Na prijavo'),
+                        label: t('Zur Anmeldung', 'Back to sign-in'),
                         onPressed: () => context.go('/login'),
                       ),
                     ],
@@ -724,7 +724,7 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AuthField(
-                        label: t('Geschäftliche E-Mail', 'Poslovna e-pošta'),
+                        label: t('Geschäftliche E-Mail', 'Work email'),
                         controller: _email,
                         icon: LucideIcons.mail,
                         keyboardType: TextInputType.emailAddress,
@@ -736,7 +736,7 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
                         const SizedBox(height: 14),
                       ],
                       EqButton(
-                        label: t('Link senden', 'Pošlji povezavo'),
+                        label: t('Link senden', 'Send a link'),
                         icon: LucideIcons.send,
                         busy: _busy,
                         onPressed: _send,
@@ -776,7 +776,7 @@ class _ResetPageState extends ConsumerState<ResetPage> {
       setState(
         () => _error = t(
           'Link/Code und ein Passwort mit mind. 12 Zeichen sind erforderlich.',
-          'Potrebni sta povezava/koda in geslo z vsaj 12 znaki.',
+          'Enter the link or code and a password of at least 12 characters.',
         ),
       );
       return;
@@ -792,7 +792,7 @@ class _ResetPageState extends ConsumerState<ResetPage> {
         context,
         t(
           'Passwort geändert. Bitte neu anmelden.',
-          'Geslo spremenjeno. Prijavite se znova.',
+          'Password changed. Sign in again.',
         ),
       );
       context.go('/login');
@@ -814,11 +814,11 @@ class _ResetPageState extends ConsumerState<ResetPage> {
           _BackRow(onTap: () => context.go('/forgot')),
           const SizedBox(height: 14),
           _Head(
-            kicker: t('Konto-Hilfe', 'Pomoč pri računu'),
-            title: t('Neues Passwort', 'Novo geslo'),
+            kicker: t('Konto-Hilfe', 'Account help'),
+            title: t('Neues Passwort', 'New password'),
             subtitle: t(
               'Fügen Sie den Link aus Ihrer E-Mail ein und legen Sie ein neues Passwort fest.',
-              'Prilepite povezavo iz e-pošte in nastavite novo geslo.',
+              'Paste the link from your email and set a new password.',
             ),
           ).rise(0),
           const SizedBox(height: 24),
@@ -827,14 +827,14 @@ class _ResetPageState extends ConsumerState<ResetPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AuthField(
-                  label: t('Link aus der E-Mail', 'Povezava iz e-pošte'),
+                  label: t('Link aus der E-Mail', 'Email link'),
                   controller: _token,
                   icon: LucideIcons.link,
                   hint: 'https://…?token=…',
                 ),
                 const SizedBox(height: 16),
                 AuthField(
-                  label: t('Neues Passwort', 'Novo geslo'),
+                  label: t('Neues Passwort', 'New password'),
                   controller: _password,
                   icon: LucideIcons.keyRound,
                   obscure: true,
@@ -848,7 +848,7 @@ class _ResetPageState extends ConsumerState<ResetPage> {
                   const SizedBox(height: 14),
                 ],
                 EqButton(
-                  label: t('Passwort speichern', 'Shrani geslo'),
+                  label: t('Passwort speichern', 'Save password'),
                   icon: LucideIcons.check,
                   busy: _busy,
                   onPressed: _submit,

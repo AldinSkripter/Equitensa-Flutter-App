@@ -19,12 +19,12 @@ class AccountScreen extends ConsumerWidget {
     final t = trOf(ref);
     final me = ref.watch(sessionProvider).value;
     if (me == null) return const SizedBox.shrink();
-    final override = ref.watch(languageOverrideProvider);
+    final override = ref.watch(languageProvider);
     final api = ref.watch(apiClientProvider);
 
     return SubPage(
       kicker: 'Equitensa',
-      title: t('Konto & Sicherheit', 'Račun in varnost'),
+      title: t('Konto & Sicherheit', 'Account & security'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
         children: [
@@ -53,7 +53,7 @@ class AccountScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${me.company.country.flag} ${me.company.country.label}',
+                        '${me.company.country.flag} ${t('Deutschland','Germany')}',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.7),
                         ),
@@ -77,7 +77,7 @@ class AccountScreen extends ConsumerWidget {
           const SizedBox(height: 10),
           EqCard(
             onTap: () => context.push('/account/brand'),
-            child: Text(t('Unternehmensauftritt verwalten', 'Upravljanje predstavitve podjetja')),
+            child: Text(t('Unternehmensauftritt verwalten', 'Manage company branding')),
           ),
           const SizedBox(height: 10),
           Padding(
@@ -85,7 +85,7 @@ class AccountScreen extends ConsumerWidget {
             child: Text(
               t(
                 'Das Land ist das registrierte Unternehmensland und bestimmt die Regeln. Die Sprache ändert daran nichts.',
-                'Država je registrirana država podjetja in določa pravila. Jezik tega ne spremeni.',
+                'Your registered company country determines which rules apply. Changing the language has no effect on them.',
               ),
               style: TextStyle(
                 color: context.eq.muted,
@@ -94,9 +94,9 @@ class AccountScreen extends ConsumerWidget {
               ),
             ),
           ),
-          SectionTitle(t('Darstellung', 'Videz')),
+          SectionTitle(t('Darstellung', 'Appearance')),
           const AppearanceSelector(),
-          SectionTitle(t('Sprache', 'Jezik')),
+          SectionTitle(t('Sprache', 'Language')),
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
@@ -106,9 +106,8 @@ class AccountScreen extends ConsumerWidget {
             child: Row(
               children: [
                 for (final (v, label) in [
-                  (null as String?, t('Auto', 'Samodejno')),
                   ('de', 'Deutsch'),
-                  ('sl', 'Slovenščina'),
+                  ('en', 'English'),
                 ])
                   Expanded(
                     child: GestureDetector(
@@ -135,18 +134,18 @@ class AccountScreen extends ConsumerWidget {
               ],
             ),
           ),
-          SectionTitle(t('Sicherheit', 'Varnost')),
+          SectionTitle(t('Sicherheit', 'Security')),
           _Row(
             LucideIcons.mailCheck,
-            t('E-Mail', 'E-pošta'),
-            me.emailVerified ? t('Bestätigt', 'Potrjeno') : t('Nicht bestätigt', 'Ni potrjeno'),
+            t('E-Mail', 'Email'),
+            me.emailVerified ? t('Bestätigt', 'Verified') : t('Nicht bestätigt', 'Unverified'),
             me.emailVerified ? Eq.success : Eq.warning,
           ),
           const SizedBox(height: 10),
           _Row(
             LucideIcons.fingerprint,
-            t('Zwei-Faktor-Anmeldung', 'Dvostopenjska prijava'),
-            me.mfaEnabled ? t('Aktiv', 'Aktivno') : t('Nicht eingerichtet', 'Ni nastavljeno'),
+            t('Zwei-Faktor-Anmeldung', 'Two-factor authentication'),
+            me.mfaEnabled ? t('Aktiv', 'Active') : t('Nicht eingerichtet', 'Not set up'),
             me.mfaEnabled ? Eq.success : context.eq.muted,
           ),
           const SizedBox(height: 10),
@@ -156,7 +155,7 @@ class AccountScreen extends ConsumerWidget {
               children: [
                 const Icon(LucideIcons.shieldCheck, color: Eq.violet, size: 20),
                 const SizedBox(width: 14),
-                Expanded(child: Text(t('Zwei-Faktor-Anmeldung verwalten', 'Upravljaj dvostopenjsko prijavo'))),
+                Expanded(child: Text(t('Zwei-Faktor-Anmeldung verwalten', 'Manage two-factor authentication'))),
                 Icon(LucideIcons.chevronRight, size: 18, color: context.eq.faint),
               ],
             ),
@@ -170,7 +169,7 @@ class AccountScreen extends ConsumerWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    t('Passwort ändern', 'Spremeni geslo'),
+                    t('Passwort ändern', 'Change password'),
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: context.eq.ink2,
@@ -181,7 +180,7 @@ class AccountScreen extends ConsumerWidget {
               ],
             ),
           ),
-          SectionTitle(t('Verbindung', 'Povezava')),
+          SectionTitle(t('Verbindung', 'Connection')),
           EqCard(
             child: Row(
               children: [
@@ -202,7 +201,7 @@ class AccountScreen extends ConsumerWidget {
                         api.baseUrl.isEmpty
                             ? t(
                                 'Gleicher Server wie Web',
-                                'Isti strežnik kot splet',
+                                'Same server as the web app',
                               )
                             : api.baseUrl,
                         style: TextStyle(
@@ -214,9 +213,9 @@ class AccountScreen extends ConsumerWidget {
                         me.demo
                             ? t(
                                 'Lokale Demo-Umgebung · synthetische Daten',
-                                'Lokalno demo okolje · sintetični podatki',
+                                'Local demo · sample data',
                               )
-                            : t('Verbunden', 'Povezano'),
+                            : t('Verbunden', 'Connected'),
                         style: TextStyle(color: context.eq.muted, fontSize: 12.5),
                       ),
                     ],
@@ -229,13 +228,13 @@ class AccountScreen extends ConsumerWidget {
           NoticeBanner(
             t(
               'Entwicklungs-Anmeldung per Web-Sitzung. Die native Anmeldung (OAuth/PKCE) folgt, sobald das Backend sie bereitstellt.',
-              'Razvojna prijava prek spletne seje. Nativna prijava (OAuth/PKCE) sledi, ko jo strežnik zagotovi.',
+              'Development sign-in via a web session. Native sign-in requires OAuth/PKCE support on the server.',
             ),
           ),
           const SizedBox(height: 22),
           EqButton(
             kind: BtnKind.danger,
-            label: t('Abmelden', 'Odjava'),
+            label: t('Abmelden', 'Sign out'),
             icon: LucideIcons.logOut,
             onPressed: () async {
               await ref.read(sessionProvider.notifier).logout();
@@ -293,7 +292,7 @@ Future<void> _passwordSheet(BuildContext context, WidgetRef ref) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              t('Passwort ändern', 'Spremeni geslo'),
+              t('Passwort ändern', 'Change password'),
               style: TextStyle(
                 fontSize: 21,
                 fontWeight: FontWeight.w700,
@@ -305,22 +304,22 @@ Future<void> _passwordSheet(BuildContext context, WidgetRef ref) {
             Text(
               t(
                 'Andere Geräte werden danach abgemeldet.',
-                'Druge naprave bodo nato odjavljene.',
+                'Other devices will be signed out.',
               ),
               style: TextStyle(color: context.eq.muted),
             ),
             const SizedBox(height: 18),
             EqField(
-              label: t('Aktuelles Passwort', 'Trenutno geslo'),
+              label: t('Aktuelles Passwort', 'Current password'),
               controller: current,
               obscure: true,
             ),
             const SizedBox(height: 14),
             EqField(
-              label: t('Neues Passwort', 'Novo geslo'),
+              label: t('Neues Passwort', 'New password'),
               controller: next,
               obscure: true,
-              helper: t('Mindestens 12 Zeichen', 'Vsaj 12 znakov'),
+              helper: t('Mindestens 12 Zeichen', 'At least 12 characters'),
             ),
             if (error != null) ...[
               const SizedBox(height: 12),
@@ -328,12 +327,12 @@ Future<void> _passwordSheet(BuildContext context, WidgetRef ref) {
             ],
             const SizedBox(height: 18),
             EqButton(
-              label: t('Passwort speichern', 'Shrani geslo'),
+              label: t('Passwort speichern', 'Save password'),
               busy: busy,
               onPressed: () async {
                 if (next.text.length < 12) {
                   setS(
-                    () => error = t('Mindestens 12 Zeichen.', 'Vsaj 12 znakov.'),
+                    () => error = t('Mindestens 12 Zeichen.', 'At least 12 characters.'),
                   );
                   return;
                 }
@@ -350,7 +349,7 @@ Future<void> _passwordSheet(BuildContext context, WidgetRef ref) {
                     Navigator.pop(ctx);
                     showSnack(
                       context,
-                      t('Passwort geändert.', 'Geslo spremenjeno.'),
+                      t('Passwort geändert.', 'Password changed.'),
                     );
                   }
                 } on ApiException catch (e) {

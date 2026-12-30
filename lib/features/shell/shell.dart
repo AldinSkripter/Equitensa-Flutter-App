@@ -14,24 +14,24 @@ import '../../domain/models.dart';
 enum Workspace { pay, finance }
 
 class _Tab {
-  const _Tab(this.path, this.icon, this.de, this.sl);
+  const _Tab(this.path, this.icon, this.de, this.en);
   final String path;
   final IconData icon;
   final String de;
-  final String sl;
+  final String en;
 }
 
 const _financeTabs = [
-  _Tab('/finance', LucideIcons.layoutDashboard, 'Übersicht', 'Pregled'),
-  _Tab('/finance/sales', LucideIcons.fileText, 'Verkauf', 'Prodaja'),
-  _Tab('/finance/contacts', LucideIcons.users, 'Kontakte', 'Stiki'),
-  _Tab('/finance/expenses', LucideIcons.wallet, 'Ausgaben', 'Stroški'),
+  _Tab('/finance', LucideIcons.layoutDashboard, 'Übersicht', 'Overview'),
+  _Tab('/finance/sales', LucideIcons.fileText, 'Verkauf', 'Sales'),
+  _Tab('/finance/contacts', LucideIcons.users, 'Kontakte', 'Contacts'),
+  _Tab('/finance/expenses', LucideIcons.wallet, 'Ausgaben', 'Expenses'),
 ];
 
 const _payTabs = [
-  _Tab('/pay', LucideIcons.chartNoAxesCombined, 'Übersicht', 'Pregled'),
-  _Tab('/pay/report', LucideIcons.fileCheck, 'Bericht', 'Poročilo'),
-  _Tab('/pay/categories', LucideIcons.layers, 'Kategorien', 'Kategorije'),
+  _Tab('/pay', LucideIcons.chartNoAxesCombined, 'Übersicht', 'Overview'),
+  _Tab('/pay/report', LucideIcons.fileCheck, 'Bericht', 'Report'),
+  _Tab('/pay/categories', LucideIcons.layers, 'Kategorien', 'Categories'),
 ];
 
 Workspace workspaceOf(String location) => location.startsWith('/pay') ? Workspace.pay : Workspace.finance;
@@ -260,7 +260,7 @@ class _ModuleSwitch extends ConsumerWidget {
                   _seg(
                     context,
                     'PAY',
-                    t('Entgelttransparenz', 'Transparentnost plač'),
+                    t('Entgelttransparenz', 'Pay transparency'),
                     LucideIcons.chartNoAxesCombined,
                     pay,
                     '/pay',
@@ -268,7 +268,7 @@ class _ModuleSwitch extends ConsumerWidget {
                   _seg(
                     context,
                     'FINANCE',
-                    t('Rechnungen & Belege', 'Računi in dokumenti'),
+                    t('Rechnungen & Belege', 'Invoices & documents'),
                     LucideIcons.receiptText,
                     !pay,
                     '/finance',
@@ -384,7 +384,7 @@ class _Dock extends StatelessWidget {
                         Icon(tabs[i].icon, size: 21, color: i == index ? context.eq.accent : context.eq.faint),
                         const SizedBox(height: 5),
                         Text(
-                          t(tabs[i].de, tabs[i].sl),
+                          t(tabs[i].de, tabs[i].en),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -411,7 +411,7 @@ class _Dock extends StatelessWidget {
         width: 48,
         height: 48,
         child: IconButton.filled(
-          tooltip: t('Neu erstellen', 'Ustvari novo'),
+          tooltip: t('Neu erstellen', 'Create new'),
           style: IconButton.styleFrom(
             backgroundColor: Eq.violet,
             foregroundColor: Colors.white,
@@ -438,33 +438,33 @@ Future<void> showCreateSheet(BuildContext context, WidgetRef ref) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Kicker(t('Neu erstellen', 'Ustvari novo')),
+            Kicker(t('Neu erstellen', 'Create new')),
             const SizedBox(height: 14),
             for (final item in [
               (
                 LucideIcons.fileText,
-                t('Rechnung', 'Račun'),
-                t('Entwurf mit Live-Dokument', 'Osnutek z dokumentom v živo'),
+                t('Rechnung', 'Invoice'),
+                t('Entwurf mit Live-Dokument', 'Draft with live preview'),
                 '/finance/compose?kind=invoice',
               ),
               (
                 LucideIcons.fileCheck,
-                t('Angebot', 'Ponudba'),
-                t('Später in Rechnung umwandeln', 'Pozneje pretvorite v račun'),
+                t('Angebot', 'Quote'),
+                t('Später in Rechnung umwandeln', 'Convert to invoice later'),
                 '/finance/compose?kind=offer',
               ),
               (
                 LucideIcons.userPlus,
-                t('Kontakt', 'Stik'),
-                t('Kunde oder Lieferant', 'Stranka ali dobavitelj'),
+                t('Kontakt', 'Contact'),
+                t('Kunde oder Lieferant', 'Customer or supplier'),
                 '/finance/contact',
               ),
               (
                 LucideIcons.scanLine,
-                t('Beleg scannen', 'Skeniraj račun'),
+                t('Beleg scannen', 'Scan receipt'),
                 t(
                   'Kamera, prüfen, erfassen',
-                  'Kamera, preverite, evidentirajte',
+                  'Capture, review and record',
                 ),
                 '/finance/receipt',
               ),
@@ -544,60 +544,60 @@ class EqDrawer extends ConsumerWidget {
         ? [
             (
               LucideIcons.chartNoAxesCombined,
-              t('Übersicht', 'Pregled'),
+              t('Übersicht', 'Overview'),
               '/pay',
             ),
             (
               LucideIcons.fileCheck,
-              t('Bericht vorbereiten', 'Priprava poročila'),
+              t('Bericht vorbereiten', 'Prepare report'),
               '/pay/report',
             ),
             (
               LucideIcons.layers,
-              t('Kategorien', 'Kategorije'),
+              t('Kategorien', 'Categories'),
               '/pay/categories',
             ),
-            (LucideIcons.chartColumn, t('Alle Kennzahlen', 'Vsi kazalniki'), '/pay/analysis'),
-            (LucideIcons.upload, t('Daten & Integrationen', 'Podatki in povezave'), '/pay/integrations'),
-            (LucideIcons.calendarDays, t('Monatliche Abrechnung', 'Mesečni obračun'), '/pay/payroll'),
-            (LucideIcons.users, t('Auskunftsrechte', 'Pravice do informacij'), '/pay/rights'),
-            (LucideIcons.slidersHorizontal, t('Entgeltkriterien', 'Merila za plače'), '/pay/criteria'),
-            (LucideIcons.shieldCheck, t('Arbeitgebernachweise', 'Dokazila delodajalca'), '/pay/obligations'),
-            (LucideIcons.fileText, t('Nationaler Bericht', 'Nacionalno poročilo'), '/pay/national'),
-            (LucideIcons.download, t('Berichte & Exporte', 'Poročila in izvozi'), '/pay/exports'),
-            (LucideIcons.lock, t('Datenschutz & Aufbewahrung', 'Zasebnost in hramba'), '/pay/retention'),
-            (LucideIcons.creditCard, t('Paket & Abrechnung', 'Paket in obračun'), '/pay/billing'),
+            (LucideIcons.chartColumn, t('Alle Kennzahlen', 'All metrics'), '/pay/analysis'),
+            (LucideIcons.upload, t('Daten & Integrationen', 'Data & integrations'), '/pay/integrations'),
+            (LucideIcons.calendarDays, t('Monatliche Abrechnung', 'Monthly billing'), '/pay/payroll'),
+            (LucideIcons.users, t('Auskunftsrechte', 'Information rights'), '/pay/rights'),
+            (LucideIcons.slidersHorizontal, t('Entgeltkriterien', 'Criteria'), '/pay/criteria'),
+            (LucideIcons.shieldCheck, t('Arbeitgebernachweise', 'Employer records'), '/pay/obligations'),
+            (LucideIcons.fileText, t('Nationaler Bericht', 'National report'), '/pay/national'),
+            (LucideIcons.download, t('Berichte & Exporte', 'Reports and exports'), '/pay/exports'),
+            (LucideIcons.lock, t('Datenschutz & Aufbewahrung', 'Privacy and retention'), '/pay/retention'),
+            (LucideIcons.creditCard, t('Paket & Abrechnung', 'Plan & billing'), '/pay/billing'),
           ]
         : [
             (
               LucideIcons.layoutDashboard,
-              t('Übersicht', 'Pregled'),
+              t('Übersicht', 'Overview'),
               '/finance',
             ),
             (
               LucideIcons.receiptText,
-              t('Verkauf', 'Prodaja'),
+              t('Verkauf', 'Sales'),
               '/finance/sales',
             ),
-            (LucideIcons.users, t('Kontakte', 'Stiki'), '/finance/contacts'),
-            (LucideIcons.wallet, t('Ausgaben', 'Stroški'), '/finance/expenses'),
+            (LucideIcons.users, t('Kontakte', 'Contacts'), '/finance/contacts'),
+            (LucideIcons.wallet, t('Ausgaben', 'Expenses'), '/finance/expenses'),
             (
               LucideIcons.package,
-              t('Paket & Team', 'Paket in ekipa'),
+              t('Paket & Team', 'Plan & team'),
               '/finance/plans',
             ),
             (
               LucideIcons.settings,
-              t('Firma & Design', 'Podjetje in izgled'),
+              t('Firma & Design', 'Company & design'),
               '/finance/company',
             ),
-            (LucideIcons.package, t('Artikel & Leistungen', 'Artikli in storitve'), '/finance/products'),
-            (LucideIcons.landmark, t('Bankabgleich', 'Bančna uskladitev'), '/finance/bank'),
-            (LucideIcons.repeat, t('Serienrechnungen', 'Ponavljajoči se računi'), '/finance/recurring'),
-            (LucideIcons.clock, t('Offene Forderungen', 'Odprte terjatve'), '/finance/receivables'),
-            (LucideIcons.folder, t('Dokumente', 'Dokumenti'), '/finance/documents'),
-            (LucideIcons.palette, t('Designbibliothek', 'Knjižnica izgledov'), '/finance/designs'),
-            (LucideIcons.download, t('Exporte & Aktivitäten', 'Izvozi in aktivnosti'), '/finance/exports'),
+            (LucideIcons.package, t('Artikel & Leistungen', 'Products & services'), '/finance/products'),
+            (LucideIcons.landmark, t('Bankabgleich', 'Bank reconciliation'), '/finance/bank'),
+            (LucideIcons.repeat, t('Serienrechnungen', 'Recurring invoices'), '/finance/recurring'),
+            (LucideIcons.clock, t('Offene Forderungen', 'Outstanding receivables'), '/finance/receivables'),
+            (LucideIcons.folder, t('Dokumente', 'Documents'), '/finance/documents'),
+            (LucideIcons.palette, t('Designbibliothek', 'Design library'), '/finance/designs'),
+            (LucideIcons.download, t('Exporte & Aktivitäten', 'Exports and activity'), '/finance/exports'),
           ];
 
     return Drawer(
@@ -688,7 +688,7 @@ class EqDrawer extends ConsumerWidget {
                     _suite(
                       context,
                       'Pay',
-                      t('Entgelttransparenz', 'Transparentnost plač'),
+                      t('Entgelttransparenz', 'Pay transparency'),
                       LucideIcons.chartNoAxesCombined,
                       pay,
                       '/pay',
@@ -697,7 +697,7 @@ class EqDrawer extends ConsumerWidget {
                     _suite(
                       context,
                       'Finance',
-                      t('Rechnungen & Belege', 'Računi in dokumenti'),
+                      t('Rechnungen & Belege', 'Invoices & documents'),
                       LucideIcons.receiptText,
                       !pay,
                       '/finance',
@@ -714,7 +714,7 @@ class EqDrawer extends ConsumerWidget {
                 _nav(
                   context,
                   LucideIcons.building2,
-                  pay ? 'Pay · Firmen & Tools' : 'Finance · Firmen & Tools',
+                  pay ? Tr.of(context)('Pay · Firmen & Tools', 'Pay · Companies and tools') : Tr.of(context)('Finance · Firmen & Tools', 'Finance · Companies and tools'),
                   pay ? '/tools/pay' : '/tools/finance',
                   false,
                 ),
@@ -725,7 +725,7 @@ class EqDrawer extends ConsumerWidget {
               _nav(
                 context,
                 LucideIcons.circleUser,
-                t('Konto & Sicherheit', 'Račun in varnost'),
+                t('Konto & Sicherheit', 'Account & security'),
                 '/account',
                 false,
               ),
@@ -740,7 +740,7 @@ class EqDrawer extends ConsumerWidget {
                   color: Eq.onPlumMuted,
                 ),
                 title: Text(
-                  t('Abmelden', 'Odjava'),
+                  t('Abmelden', 'Sign out'),
                   style: const TextStyle(
                     color: Eq.onPlumMuted,
                     fontWeight: FontWeight.w600,
@@ -755,7 +755,7 @@ class EqDrawer extends ConsumerWidget {
               Text(
                 t(
                   'Eigener Arbeitsbereich. Pay-Abonnement und HR-Daten bleiben getrennt.',
-                  'Lasten delovni prostor. Naročnina Pay in kadrovski podatki ostanejo ločeni.',
+                  'Separate workspace. Pay subscriptions and HR data stay separate.',
                 ),
                 style: const TextStyle(
                   color: Eq.onPlumMuted,

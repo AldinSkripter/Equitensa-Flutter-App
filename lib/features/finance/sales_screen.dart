@@ -62,12 +62,12 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
         final paid = docs.where((d) => d.isInvoice && d.status == 'issued').fold<int>(0, (a, d) => a + d.paidCents);
 
         final filters = [
-          ('all', t('Alle', 'Vsi')),
-          ('draft', t('Entwürfe', 'Osnutki')),
-          ('offers', t('Angebote', 'Ponudbe')),
-          ('open', t('Offen', 'Odprto')),
-          ('overdue', t('Überfällig', 'Zapadlo')),
-          ('paid', t('Bezahlt', 'Plačano')),
+          ('all', t('Alle', 'All')),
+          ('draft', t('Entwürfe', 'Drafts')),
+          ('offers', t('Angebote', 'Quotes')),
+          ('open', t('Offen', 'Open')),
+          ('overdue', t('Überfällig', 'Overdue')),
+          ('paid', t('Bezahlt', 'Paid')),
         ];
 
         return ListView(
@@ -77,16 +77,16 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
               kicker: 'Document Center',
               title: t(
                 'Jeder Auftrag.\nJeder nächste Schritt.',
-                'Vsako naročilo.\nVsak naslednji korak.',
+                'Every order.\nEvery next step.',
               ),
               subtitle: t(
                 'Angebote, Entwürfe und Zahlungseingänge in einem klaren Arbeitsablauf.',
-                'Ponudbe, osnutki in prejeta plačila v jasnem poteku dela.',
+                'Quotes, designs and payment inputs in a clear workflow.',
               ),
             ),
             const SizedBox(height: 18),
             EqButton(
-              label: t('Dokument erstellen', 'Ustvari dokument'),
+              label: t('Dokument erstellen', 'Creating a document'),
               icon: LucideIcons.plus,
               onPressed: () => context.push('/finance/compose?kind=invoice'),
             ),
@@ -100,23 +100,23 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
               childAspectRatio: 1.9,
               children: [
                 _Stat(
-                  t('Dokumente', 'Dokumenti'),
+                  t('Dokumente', 'Documents'),
                   '${docs.length}',
                   LucideIcons.fileText,
                 ),
                 _Stat(
-                  t('Offener Betrag', 'Odprt znesek'),
+                  t('Offener Betrag', 'Open amount'),
                   fmt.money(open),
                   LucideIcons.clock,
                 ),
                 _Stat(
-                  t('Überfällig', 'Zapadlo'),
+                  t('Überfällig', 'Overdue'),
                   fmt.money(over),
                   LucideIcons.arrowUpRight,
                   danger: over > 0,
                 ),
                 _Stat(
-                  t('Erfasste Zahlungen', 'Evidentirana plačila'),
+                  t('Erfasste Zahlungen', 'Payments received'),
                   fmt.money(paid),
                   LucideIcons.check,
                 ),
@@ -144,7 +144,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                     decoration: InputDecoration(
                       hintText: t(
                         'Kunde, Nummer oder Leistung suchen',
-                        'Poišči stranko, številko ali storitev',
+                        'Search customer, number or service',
                       ),
                       prefixIcon: Icon(
                         LucideIcons.search,
@@ -163,15 +163,15 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                   itemBuilder: (_) => [
                     PopupMenuItem(
                       value: 'newest',
-                      child: Text(t('Neueste zuerst', 'Najnovejši najprej')),
+                      child: Text(t('Neueste zuerst', 'Latest first')),
                     ),
                     PopupMenuItem(
                       value: 'due',
-                      child: Text(t('Nach Fälligkeit', 'Po zapadlosti')),
+                      child: Text(t('Nach Fälligkeit', 'By due date')),
                     ),
                     PopupMenuItem(
                       value: 'amount',
-                      child: Text(t('Höchster Betrag', 'Najvišji znesek')),
+                      child: Text(t('Höchster Betrag', 'Maximum amount')),
                     ),
                   ],
                   child: Container(
@@ -197,11 +197,11 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                 icon: LucideIcons.fileText,
                 title: t(
                   'Raum für den nächsten Auftrag.',
-                  'Prostor za naslednje naročilo.',
+                  'Room for the next order.',
                 ),
                 body: t(
                   'Keine Dokumente für diese Auswahl. Erstellen Sie einen Entwurf oder ändern Sie den Filter.',
-                  'Za ta izbor ni dokumentov. Ustvarite osnutek ali spremenite filter.',
+                  'No documents for this selection. Create a draft or change the filter.',
                 ),
               )
             else

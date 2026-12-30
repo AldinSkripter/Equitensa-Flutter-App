@@ -12,11 +12,11 @@ import 'sales_screen.dart';
 const expenseCategories = ['software', 'office', 'travel', 'services', 'other'];
 
 String categoryLabel(Tr t, String c) => switch (c) {
-  'software' => t('Software', 'Programska oprema'),
-  'office' => t('Büro', 'Pisarna'),
-  'travel' => t('Reisen', 'Potovanja'),
-  'services' => t('Dienstleistungen', 'Storitve'),
-  _ => t('Sonstiges', 'Drugo'),
+  'software' => t('Software', 'Software'),
+  'office' => t('Büro', 'Office'),
+  'travel' => t('Reisen', 'Travel'),
+  'services' => t('Dienstleistungen', 'Services'),
+  _ => t('Sonstiges', 'Other'),
 };
 
 IconData categoryIcon(String c) => switch (c) {
@@ -39,12 +39,12 @@ class ExpensesScreen extends ConsumerWidget {
         if (!snap.hasFeature('expenses')) {
           return StateMessage(
             icon: LucideIcons.sparkles,
-            title: t('Im Paket nicht enthalten', 'Ni vključeno v paket'),
+            title: t('Im Paket nicht enthalten', 'Not included in your plan'),
             body: t(
               'Ausgaben, Belegupload und Erkennung sind ab dem Paket Business verfügbar. Bestehende Daten bleiben erhalten.',
-              'Stroški, nalaganje in prepoznava računov so na voljo od paketa Business naprej. Obstoječi podatki ostanejo.',
+              'Expenses, uploads and receipt recognition are available from Business. Existing data is retained.',
             ),
-            actionLabel: t('Pakete ansehen', 'Poglej pakete'),
+            actionLabel: t('Pakete ansehen', 'View plans'),
             onAction: () => context.push('/finance/plans'),
           );
         }
@@ -55,22 +55,22 @@ class ExpensesScreen extends ConsumerWidget {
           children: [
             PageHeader(
               kicker: 'Equitensa Finance / ${snap.state.country.code}',
-              title: t('Ausgaben', 'Stroški'),
+              title: t('Ausgaben', 'Expenses'),
               subtitle: t(
                 'Belege fotografieren, prüfen und erfassen – ohne automatische Buchung.',
-                'Fotografirajte račune, preverite in evidentirajte – brez samodejnega knjiženja.',
+                'Capture, review and record receipts without automatic posting.',
               ),
             ),
             const SizedBox(height: 18),
             EqButton(
-              label: t('Beleg scannen', 'Skeniraj račun'),
+              label: t('Beleg scannen', 'Scan receipt'),
               icon: LucideIcons.scanLine,
               onPressed: () => context.push('/finance/receipt'),
             ),
             const SizedBox(height: 10),
             EqButton(
               kind: BtnKind.secondary,
-              label: t('Ausgabe manuell erfassen', 'Ročni vnos stroška'),
+              label: t('Ausgabe manuell erfassen', 'Enter expense manually'),
               icon: LucideIcons.pencil,
               onPressed: () => context.push('/finance/receipt?manual=1'),
             ),
@@ -93,7 +93,7 @@ class ExpensesScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          t('Erfasste Ausgaben', 'Evidentirani stroški'),
+                          t('Erfasste Ausgaben', 'Recorded expenses'),
                           style: TextStyle(color: context.eq.muted, fontSize: 13),
                         ),
                         Text(
@@ -119,10 +119,10 @@ class ExpensesScreen extends ConsumerWidget {
             if (list.isEmpty)
               StateMessageInline(
                 icon: LucideIcons.wallet,
-                title: t('Noch keine Ausgaben', 'Še ni stroškov'),
+                title: t('Noch keine Ausgaben', 'No expenses yet'),
                 body: t(
                   'Fotografieren Sie einen Beleg – Sie prüfen die erkannten Daten vor dem Speichern.',
-                  'Fotografirajte račun – pred shranjevanjem preverite prepoznane podatke.',
+                  'Take a photo of a receipt and check the details before saving.',
                 ),
               )
             else

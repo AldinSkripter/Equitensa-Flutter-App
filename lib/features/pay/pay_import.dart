@@ -48,24 +48,24 @@ const transactionFields = [
   'correction_ref',
 ];
 const importLabels = {
-  'internal_id': 'Personalnummer / Šifra zaposlenega',
-  'gender': 'Geschlecht / Spol',
-  'job_title': 'Tätigkeit / Delovno mesto',
-  'worker_category': 'Gleichwertige Kategorie / Enakovredna kategorija',
-  'job_category_kv': 'KV-Stufe / Stopnja KP',
-  'base_annual': 'Jahresgrundvergütung / Letno osnovno plačilo',
-  'bonuses_annual': 'Variable Jahresvergütung / Letno variabilno plačilo',
-  'paid_hours_annual': 'Bezahlte Jahresstunden / Letne plačane ure',
-  'hours_per_week': 'Wochenstunden / Tedenske ure',
-  'first_month': 'Erster Monat / Prvi mesec',
-  'last_month': 'Letzter Monat / Zadnji mesec',
-  'transaction_id': 'Buchungs-ID / Šifra transakcije',
-  'period': 'Monat YYYY-MM / Mesec YYYY-MM',
-  'pay_code': 'Entgeltart / Obračunska šifra',
-  'amount': 'Bruttobetrag / Bruto znesek',
-  'currency': 'Währung / Valuta',
-  'paid_hours': 'Bezahlte Stunden / Plačane ure',
-  'correction_ref': 'Korrektur-Referenz / Sklic popravka',
+  'internal_id': 'Personalnummer',
+  'gender': 'Geschlecht',
+  'job_title': 'Tätigkeit',
+  'worker_category': 'Gleichwertige Kategorie',
+  'job_category_kv': 'KV-Stufe',
+  'base_annual': 'Jahresgrundvergütung',
+  'bonuses_annual': 'Variable Jahresvergütung',
+  'paid_hours_annual': 'Bezahlte Jahresstunden',
+  'hours_per_week': 'Wochenstunden',
+  'first_month': 'Erster Monat',
+  'last_month': 'Letzter Monat',
+  'transaction_id': 'Buchungs-ID',
+  'period': 'Monat YYYY-MM',
+  'pay_code': 'Entgeltart',
+  'amount': 'Bruttobetrag',
+  'currency': 'Währung',
+  'paid_hours': 'Bezahlte Stunden',
+  'correction_ref': 'Korrektur-Referenz',
 };
 
 class PayImportScreen extends ConsumerStatefulWidget {
@@ -208,7 +208,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
     final headers = (_preview?['headers'] as List? ?? []).map((h) => h.toString()).toSet();
     final mobile = ref.watch(apiClientProvider).mobile != null;
     return SubPage(
-      title: t('Daten importieren', 'Uvoz podatkov'),
+      title: t('Daten importieren', 'Import data'),
       kicker: 'PAY · $year',
       child: _progress != null
           ? Center(
@@ -217,7 +217,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                 children: [
                   LinearProgressIndicator(value: _progress),
                   Text('${(_progress! * 100).floor()} %'),
-                  TextButton(onPressed: () => _upload?.discard(), child: Text(t('Abbrechen', 'Prekliči'))),
+                  TextButton(onPressed: () => _upload?.discard(), child: Text(t('Abbrechen', 'Cancel'))),
                 ],
               ),
             )
@@ -228,16 +228,16 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                 children: [
                   DropdownButtonFormField<String>(
                     initialValue: _kind,
-                    decoration: InputDecoration(labelText: t('Datenquelle', 'Vir podatkov')),
+                    decoration: InputDecoration(labelText: t('Datenquelle', 'Data source')),
                     items: [
-                      DropdownMenuItem(value: 'annual', child: Text(t('Jahresdaten', 'Letni podatki'))),
+                      DropdownMenuItem(value: 'annual', child: Text(t('Jahresdaten', 'Annual data'))),
                       DropdownMenuItem(
                         value: 'hr',
-                        child: Text(t('Monatlich · Personalstamm', 'Mesečno · kadrovski podatki')),
+                        child: Text(t('Monatlich · Personalstamm', 'Monthly · employee records')),
                       ),
                       DropdownMenuItem(
                         value: 'transactions',
-                        child: Text(t('Monatlich · Buchungen', 'Mesečno · transakcije')),
+                        child: Text(t('Monatlich · Buchungen', 'Monthly · transactions')),
                       ),
                     ],
                     onChanged: _busy
@@ -251,7 +251,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                   TextButton(
                     onPressed: () =>
                         shareBytes(utf8.encode('${annualFields.join(';')}\n'), 'equitensa-template.csv', 'text/csv'),
-                    child: Text(t('CSV-Vorlage herunterladen', 'Prenesi predlogo CSV')),
+                    child: Text(t('CSV-Vorlage herunterladen', 'Download CSV template')),
                   ),
                   for (final issue in _issues)
                     NoticeBanner(
@@ -260,7 +260,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                   NoticeBanner(
                     t(
                       'Bis ${mobile ? "1 GiB" : "4 MB"}. Der Server prüft Datei, Land, Jahr und EUR. Ein Jahresimport ersetzt den aktuellen Datenstand; Freigaben müssen erneut geprüft werden.',
-                      'Do ${mobile ? "1 GiB" : "4 MB"}. Strežnik preveri datoteko, državo, leto in EUR. Letni uvoz nadomesti trenutni posnetek; potrditve je treba ponovno preveriti.',
+                      'Up to ${mobile ? "1 GiB" : "4 MB"}. The server checks file, country, year and EUR. Annual imports replace current data and require fresh approval checks.',
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -268,8 +268,8 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                     label:
                         _file?['name']?.toString() ??
                         (_batch == null
-                            ? t('Datei auswählen', 'Izberite datoteko')
-                            : t('API-Lieferung $_batch', 'API pošiljka $_batch')),
+                            ? t('Datei auswählen', 'Select a file')
+                            : t('API-Lieferung $_batch', 'API batch $_batch')),
                     kind: BtnKind.secondary,
                     onPressed: _busy ? null : _choose,
                   ),
@@ -278,7 +278,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                     TextField(
                       controller: _csv,
                       maxLines: 5,
-                      decoration: InputDecoration(labelText: t('Oder CSV / TXT einfügen', 'Ali prilepite CSV / TXT')),
+                      decoration: InputDecoration(labelText: t('Oder CSV / TXT einfügen', 'Or insert CSV / TXT')),
                       onChanged: (_) => setState(_invalidate),
                     ),
                   ],
@@ -296,7 +296,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                               _selection.remove('zipEntry');
                               _invalidate();
                             }),
-                      child: Text(t('Datei / Lieferung entfernen', 'Odstrani datoteko / pošiljko')),
+                      child: Text(t('Datei / Lieferung entfernen', 'Remove file or batch')),
                     ),
                   const SizedBox(height: 18),
                   DataFields(
@@ -306,7 +306,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                       const Input(
                         'encoding',
                         'Textkodierung',
-                        'Kodiranje',
+                        'Encoding',
                         options: {
                           '': 'UTF-8 / BOM',
                           'windows-1252': 'Windows-1252',
@@ -321,19 +321,19 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                           'ibm852': 'DOS 852',
                         },
                       ),
-                      const Input('headerRow', 'Kopfzeile (1–50)', 'Vrstica z naslovi (1–50)', kind: 'number'),
-                      if (_kind != 'annual') const Input('source', 'Quelle', 'Vir'),
+                      const Input('headerRow', 'Kopfzeile (1–50)', 'Header row (1–50)', kind: 'number'),
+                      if (_kind != 'annual') const Input('source', 'Quelle', 'Source'),
                       const Input(
                         'decimalSeparator',
                         'Dezimaltrennzeichen',
-                        'Decimalno ločilo',
+                        'Decimal separator',
                         options: {'.': '60000.50', ',': '60000,50'},
                       ),
                     ],
                     onChanged: () => setState(_invalidate),
                   ),
                   EqButton(
-                    label: t('Vorschau und Zuordnung', 'Predogled in preslikava'),
+                    label: t('Vorschau und Zuordnung', 'Preview and map columns'),
                     busy: _busy,
                     onPressed: () => _run(() async {
                       if (_file?['uploadId'] != null) await _upload!.process(_kind, _selection);
@@ -356,9 +356,9 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                   ),
                   if (_preview != null) ...[
                     for (final selector in [
-                      ('sheets', 'sheet', 'Arbeitsblatt / Delovni list'),
-                      ('recordPaths', 'recordPath', 'Datensatzpfad / Pot zapisov'),
-                      ('zipEntries', 'zipEntry', 'ZIP-Datei / Datoteka ZIP'),
+                      ('sheets', 'sheet', 'Arbeitsblatt'),
+                      ('recordPaths', 'recordPath', 'Datensatzpfad'),
+                      ('zipEntries', 'zipEntry', 'ZIP-Datei'),
                     ])
                       if ((_preview![selector.$1] as List? ?? []).isNotEmpty)
                         Padding(
@@ -367,7 +367,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                             initialValue: (_preview![selector.$1] as List).contains(_selection[selector.$2])
                                 ? _selection[selector.$2] as String?
                                 : null,
-                            decoration: InputDecoration(labelText: selector.$3),
+                            decoration: InputDecoration(labelText: t.label(selector.$3)),
                             items: [
                               for (final option in _preview![selector.$1] as List)
                                 DropdownMenuItem(value: option.toString(), child: Text(option.toString())),
@@ -382,18 +382,18 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                         ),
                     if (_preview!['selectionRequired'] == true)
                       NoticeBanner(
-                        t('Auswahl treffen und Vorschau erneut öffnen.', 'Izberite in ponovno odprite predogled.'),
+                        t('Auswahl treffen und Vorschau erneut öffnen.', 'Make a selection and reopen the preview.'),
                       )
                     else ...[
                       const SizedBox(height: 24),
-                      SectionTitle('${_preview!['count']} · ${t('Datensätze', 'zapisov')}'),
+                      SectionTitle('${_preview!['count']} · ${t('Datensätze', 'records')}'),
                       for (final field in fields)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: DropdownButtonFormField<String>(
                             key: ValueKey('$field-${_mapping[field]}'),
                             initialValue: headers.contains(_mapping[field]) ? _mapping[field].toString() : null,
-                            decoration: InputDecoration(labelText: importLabels[field] ?? field),
+                            decoration: InputDecoration(labelText: t.label(importLabels[field] ?? field)),
                             isExpanded: true,
                             items: [
                               const DropdownMenuItem(value: '', child: Text('—')),
@@ -431,13 +431,13 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                             Input(
                               'normalizeNumbers',
                               'Zahlenformate bereinigen',
-                              'Počisti številske oblike',
+                              'Clean up number formats',
                               kind: 'bool',
                             ),
                             Input(
                               'emptyBonusAsZero',
                               'Leere variable Beträge als Null',
-                              'Prazne variabilne zneske obravnavaj kot nič',
+                              'Treat blank variable amounts as zero',
                               kind: 'bool',
                             ),
                           ],
@@ -447,7 +447,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                           }),
                         ),
                         EqButton(
-                          label: t('Datenqualität prüfen', 'Preveri kakovost podatkov'),
+                          label: t('Datenqualität prüfen', 'Check data quality'),
                           kind: BtnKind.secondary,
                           busy: _busy,
                           onPressed: () => _run(_check),
@@ -460,16 +460,16 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                             onTap: () async {
                               await editData(
                                 context,
-                                title: t('Korrektur prüfen', 'Preveri popravek'),
+                                title: t('Korrektur prüfen', 'Review correction'),
                                 fields: [
                                   Input(
                                     'row',
                                     'Zeile (wie in der Prüfung)',
-                                    'Vrstica (kot v pregledu)',
+                                    'Row number from validation',
                                     kind: 'number',
                                   ),
-                                  Input('field', 'Feld', 'Polje', options: {for (final f in annualFields) f: f}),
-                                  Input('value', 'Korrigierter Wert', 'Popravljena vrednost'),
+                                  Input('field', 'Feld', 'Field', options: {for (final f in annualFields) f: f}),
+                                  Input('value', 'Korrigierter Wert', 'Corrected value'),
                                 ],
                                 initial: {'field': finding['field']},
                                 save: (v) async {
@@ -485,25 +485,25 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                               : () async {
                                   await editData(
                                     context,
-                                    title: t('Weitere Korrekturen', 'Dodatni popravki'),
+                                    title: t('Weitere Korrekturen', 'More corrections'),
                                     fields: const [
-                                      Input('categoryFrom', 'Kategorie ersetzen', 'Zamenjaj kategorijo'),
-                                      Input('categoryTo', 'Neue Kategorie', 'Nova kategorija'),
-                                      Input('genderFrom', 'Geschlechtswert ersetzen', 'Zamenjaj spol'),
+                                      Input('categoryFrom', 'Kategorie ersetzen', 'Replace category'),
+                                      Input('categoryTo', 'Neue Kategorie', 'New category'),
+                                      Input('genderFrom', 'Geschlechtswert ersetzen', 'Replace gender value'),
                                       Input(
                                         'genderTo',
                                         'Neuer Wert',
-                                        'Nova vrednost',
+                                        'New value',
                                         options: {'M': 'M', 'F': 'F', 'O': 'O'},
                                       ),
                                       Input(
                                         'multiplyField',
                                         'Jahresbetrag multiplizieren',
-                                        'Pomnoži letni znesek',
+                                        'Multiply annual amount',
                                         options: {'base_annual': 'Grundentgelt', 'bonuses_annual': 'Variabel'},
                                       ),
-                                      Input('factor', 'Faktor', 'Faktor', kind: 'number'),
-                                      Input('excludeRow', 'Zeile ausschließen', 'Izključi vrstico', kind: 'number'),
+                                      Input('factor', 'Faktor', 'Factor', kind: 'number'),
+                                      Input('excludeRow', 'Zeile ausschließen', 'Exclude row', kind: 'number'),
                                     ],
                                     save: (v) async {
                                       for (final type in ['category', 'gender']) {
@@ -531,7 +531,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                           child: Text(
                             t(
                               'Kategorien, Geschlecht, Faktoren und Zeilen korrigieren',
-                              'Popravi kategorije, spol, faktorje in vrstice',
+                              'Correct categories, gender, factors and rows',
                             ),
                           ),
                         ),
@@ -542,10 +542,10 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                                 : () => _run(() async {
                                     if (!await confirmAction(
                                       context,
-                                      t('KI-Assistenz', 'Pomoč umetne inteligence'),
+                                      t('KI-Assistenz', 'AI assistance'),
                                       t(
                                         'Die auf dem Web angegebene KI-Assistenz für diese Daten ausdrücklich verwenden?',
-                                        'Želite izrecno uporabiti spletno pomoč umetne inteligence za te podatke?',
+                                        'Use the AI assistant specified on the web for this data?',
                                       ),
                                     )) {
                                       return;
@@ -559,7 +559,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                                     });
                                     if (context.mounted) setState(() => _assistant = result);
                                   }),
-                            child: Text(t('KI-Vorschläge anfordern', 'Pridobi predloge umetne inteligence')),
+                            child: Text(t('KI-Vorschläge anfordern', 'Request AI suggestions')),
                           ),
                       ],
                       if (_assistant != null) ...[
@@ -597,7 +597,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                         title: Text(
                           t(
                             'Hinweise geprüft; Zuordnung, EUR, Zeitraum und bezahlte Stunden bestätigen.',
-                            'Opozorila pregledana; potrdite preslikavo, EUR, obdobje in plačane ure.',
+                            'I reviewed the notices and confirm the mapping, EUR, period and paid hours.',
                           ),
                         ),
                         value: _confirmed,
@@ -610,8 +610,8 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                       ),
                       EqButton(
                         label: _kind == 'annual'
-                            ? t('Jahresdaten importieren', 'Uvozi letne podatke')
-                            : t('Monatliche Daten übernehmen', 'Dodaj mesečne podatke'),
+                            ? t('Jahresdaten importieren', 'Import annual data')
+                            : t('Monatliche Daten übernehmen', 'Apply monthly data'),
                         busy: _busy,
                         onPressed:
                             !_confirmed ||
@@ -637,7 +637,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                                     _csv.clear();
                                     _invalidate();
                                   });
-                                  showSnack(context, t('Daten übernommen.', 'Podatki so dodani.'));
+                                  showSnack(context, t('Daten übernommen.', 'Data applied.'));
                                 }
                               }),
                       ),

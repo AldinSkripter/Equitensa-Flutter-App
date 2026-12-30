@@ -1,3 +1,4 @@
+import '../../core/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -67,7 +68,7 @@ class _EditorState extends State<_Editor> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.rows.isEmpty) return const NoticeBanner('Keine Jahresdaten vorhanden.');
+    if (widget.rows.isEmpty) return NoticeBanner(Tr.of(context)('Keine Jahresdaten vorhanden.', 'No annual data available.'));
     final groups = widget.rows.map((r) => r['category'] as String).toSet();
     final selected = category ?? groups.first;
     final rows = widget.rows.where((r) => r['category'] == selected).toList();
@@ -75,8 +76,7 @@ class _EditorState extends State<_Editor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const NoticeBanner(
-          'Nur Vorschau. Die Gehaltsdaten bleiben unverändert. Beim Verlassen oder Aktualisieren werden Änderungen verworfen.',
+        NoticeBanner(Tr.of(context)('Nur Vorschau. Die Gehaltsdaten bleiben unverändert. Beim Verlassen oder Aktualisieren werden Änderungen verworfen.', 'Preview only. Pay data stays unchanged. Leaving or refreshing discards your changes.'),
         ),
         DropdownButton<String>(
           isExpanded: true,
@@ -90,21 +90,21 @@ class _EditorState extends State<_Editor> {
           ],
           onChanged: (v) => setState(() => category = v),
         ),
-        entryCard(context, 'Jahresentgelt', '${pct(before.annual)} → ${pct(after.annual)}'),
-        entryCard(context, 'Stundenentgelt', '${pct(before.hourly)} → ${pct(after.hourly)}'),
+        entryCard(context, Tr.of(context)('Jahresentgelt', 'Annual pay'), '${pct(before.annual)} → ${pct(after.annual)}'),
+        entryCard(context, Tr.of(context)('Stundenentgelt', 'Hourly pay'), '${pct(before.hourly)} → ${pct(after.hourly)}'),
         entryCard(
           context,
-          'Mehrkosten pro Jahr · alle Kategorien',
+          Tr.of(context)('Mehrkosten pro Jahr · alle Kategorien', 'Additional annual cost · all categories'),
           euro.format(raises.values.fold<int>(0, (a, b) => a + b) / 100),
         ),
         NoticeBanner(
           after.alert == null
-              ? 'Keine Vergleichsgruppe'
+              ? Tr.of(context)('Keine Vergleichsgruppe', 'No comparison group')
               : after.alert!
-              ? 'Mindestens 5 % · Prüfung erforderlich'
-              : 'Unter 5 %',
+              ? Tr.of(context)('Mindestens 5 % · Prüfung erforderlich', 'At least 5% · review required')
+              : Tr.of(context)('Unter 5 %', 'Below 5%'),
         ),
-        TextButton(onPressed: () => setState(raises.clear), child: const Text('Alle Anpassungen zurücksetzen')),
+        TextButton(onPressed: () => setState(raises.clear), child: Text(Tr.of(context)('Alle Anpassungen zurücksetzen', 'Reset all adjustments'))),
         for (final r in rows)
           entryCard(
             context,
@@ -113,8 +113,8 @@ class _EditorState extends State<_Editor> {
             trailing: const Icon(Icons.edit_outlined),
             onTap: () => editData(
               context,
-              title: 'Erhöhung pro Jahr',
-              fields: const [Input('amount', 'Betrag in €', 'Betrag in €', required: true)],
+              title: Tr.of(context)('Erhöhung pro Jahr', 'Annual increase'),
+              fields: const [Input('amount', 'Betrag in €', 'Amount in €', required: true)],
               initial: {'amount': ((raises[r['id']] ?? 0) / 100).toStringAsFixed(2)},
               save: (v) async {
                 final text = v['amount'].toString().trim().replaceAll(',', '.');

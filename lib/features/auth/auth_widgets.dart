@@ -138,7 +138,7 @@ class _AuthFieldState extends State<AuthField> {
                   ),
             suffixIcon: widget.obscure
                 ? IconButton(
-                    tooltip: _hidden ? 'Passwort anzeigen' : 'Passwort verbergen',
+                    tooltip: _hidden ? Tr.of(context)('Passwort anzeigen', 'Show password') : Tr.of(context)('Passwort verbergen', 'Hide password'),
                     onPressed: () => setState(() => _hidden = !_hidden),
                     icon: Icon(
                       _hidden ? LucideIcons.eye : LucideIcons.eyeOff,
@@ -207,8 +207,8 @@ class StrengthMeter extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             password.length < 12
-                ? t('Mindestens 12 Zeichen', 'Vsaj 12 znakov')
-                : '${t('Passwortstärke', 'Moč gesla')} · $strength/4',
+                ? t('Mindestens 12 Zeichen', 'At least 12 characters')
+                : '${t('Passwortstärke', 'Password strength')} · $strength/4',
             style: TextStyle(color: context.eq.muted, fontSize: 11),
           ),
         ],
@@ -251,7 +251,7 @@ class LanguageButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final language = ref.watch(languageProvider);
     return PopupMenuButton<String>(
-      tooltip: 'Sprache / Jezik',
+      tooltip: 'Sprache / Language',
       color: context.eq.surface,
       elevation: 12,
       offset: const Offset(0, 52),
@@ -265,9 +265,9 @@ class LanguageButton extends ConsumerWidget {
         PopupMenuItem<String>(
           enabled: false,
           height: 38,
-          child: Text('Sprache / Jezik', style: TextStyle(color: context.eq.muted, fontSize: 12)),
+          child: Text('Sprache / Language', style: TextStyle(color: context.eq.muted, fontSize: 12)),
         ),
-        for (final item in [('de', 'Deutsch', 'German'), ('sl', 'Slovenščina', 'Slovenian')])
+        for (final item in [('de', 'Deutsch', 'German'), ('en', 'English', 'Englisch')])
           PopupMenuItem(
             value: item.$1,
             height: 68,
@@ -399,7 +399,7 @@ class _AuthEditorial extends ConsumerWidget {
           Kicker('EQUITENSA / PAY + FINANCE', color: context.eq.accent),
           const SizedBox(height: 30),
           Text(
-            t('Mehr Klarheit.\nMehr Freiraum.', 'Več jasnosti.\nVeč svobode.'),
+            t('Mehr Klarheit.\nMehr Freiraum.', 'More clarity.\nMore freedom.'),
             style: TextStyle(
               color: context.eq.ink,
               fontSize: 64,
@@ -410,7 +410,7 @@ class _AuthEditorial extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            t('Ihr Unternehmen. Alles im Blick.', 'Vaše podjetje. Vse na enem mestu.'),
+            t('Ihr Unternehmen. Alles im Blick.', 'Your company at a glance.'),
             style: TextStyle(color: context.eq.muted, fontSize: 19, height: 1.6),
           ),
           const SizedBox(height: 52),
@@ -430,7 +430,7 @@ class _AuthEditorial extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        t('Ein Workspace. Alles verbunden.', 'En prostor. Vse povezano.'),
+                        t('Ein Workspace. Alles verbunden.', 'One connected workspace.'),
                         style: TextStyle(color: context.eq.ink, fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -440,7 +440,7 @@ class _AuthEditorial extends ConsumerWidget {
                 Text(
                   t(
                     'Rechnungen, Kontakte und Entgelttransparenz.\nIn Ihrer App und im Web.',
-                    'Računi, stiki in transparentnost plač.\nV aplikaciji in na spletu.',
+                    'Invoices, contacts and pay transparency.\nIn the app and on the web.',
                   ),
                   style: TextStyle(color: context.eq.muted, fontSize: 15, height: 1.8),
                 ),

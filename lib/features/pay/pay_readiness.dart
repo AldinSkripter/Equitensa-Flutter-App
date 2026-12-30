@@ -8,72 +8,72 @@ import '../workspace/workspace_widgets.dart';
 const reportSteps = ['data', 'profile', 'categories', 'reviews', 'approval'];
 
 String reportStepTitle(String id, Tr t) => switch (id) {
-  'data' => t('Gehaltsdaten', 'Podatki o plačah'),
-  'profile' => t('Unternehmensprofil', 'Profil podjetja'),
-  'categories' => t('Kriterien & Arbeitsbewertung', 'Merila in vrednotenje dela'),
-  'reviews' => t('Unterschiede & Maßnahmen', 'Razlike in ukrepi'),
-  'approval' => t('Freigabe & Konsultation', 'Potrditev in posvetovanje'),
-  _ => t('Gemeinsame Entgeltbewertung', 'Skupna ocena plač'),
+  'data' => t('Gehaltsdaten', 'Pay data'),
+  'profile' => t('Unternehmensprofil', 'Company profile'),
+  'categories' => t('Kriterien & Arbeitsbewertung', 'Criteria and job evaluation'),
+  'reviews' => t('Unterschiede & Maßnahmen', 'Gaps and actions'),
+  'approval' => t('Freigabe & Konsultation', 'Approval and consultation'),
+  _ => t('Gemeinsame Entgeltbewertung', 'Joint pay assessment'),
 };
 
 /// These are presentation labels for server requirements, never local legal checks.
 String reportRequirement(Data item, Tr t) {
   final labels = <String, String>{
-    'payroll': t('Jahresdaten importieren', 'Uvozite letne podatke'),
-    'currentSnapshot': t('Aktuellen Datenstand prüfen und speichern', 'Preverite in shranite trenutne podatke'),
-    'snapshot': t('Aktuellen Datenstand prüfen und speichern', 'Preverite in shranite trenutne podatke'),
-    'legalName': t('Rechtlichen Unternehmensnamen ergänzen', 'Dopolnite pravno ime podjetja'),
+    'payroll': t('Jahresdaten importieren', 'Import annual data'),
+    'currentSnapshot': t('Aktuellen Datenstand prüfen und speichern', 'Check and save current data status'),
+    'snapshot': t('Aktuellen Datenstand prüfen und speichern', 'Check and save current data status'),
+    'legalName': t('Rechtlichen Unternehmensnamen ergänzen', 'Add legal business names'),
     'headcount': t(
       'Beschäftigtenzahl prüfen: mindestens so viele wie im Datenbestand',
-      'Preverite število zaposlenih: najmanj toliko kot v podatkih',
+      'Headcount must cover everyone in the dataset',
     ),
     'payrollComplete': t(
       'Alle Entgeltbestandteile und bezahlten Stunden bestätigen',
-      'Potrdite vse sestavine plačila in plačane ure',
+      'Confirm all pay components and paid hours',
     ),
     'criteriaAgreement': t(
       'Kriterienvereinbarung oder fehlende Vertretung dokumentieren',
-      'Dokumentirajte dogovor o merilih ali odsotnost predstavnikov',
+      'Document the criteria agreement or absence of representation',
     ),
     'evaluation': t(
       'Bewertungsmethode und Nachweise vervollständigen',
-      'Dopolnite metodologijo vrednotenja in dokazila',
+      'Completion of assessment method and evidence',
     ),
-    'classification': t('Alle vier Vergleichskriterien beschreiben', 'Opišite vsa štiri primerjalna merila'),
+    'classification': t('Alle vier Vergleichskriterien beschreiben', 'Describe all four comparison criteria'),
     'explanation': t(
       'Entgeltunterschied mit Belegen erklären, auch unter 5 %',
-      'Pojasnite razliko v plači z dokazili, tudi pod 5 %',
+      'Explain the difference in remuneration with evidence, even below 5 %',
     ),
-    'reasons': t('Gründe für Entgeltunterschiede dokumentieren', 'Dokumentirajte razloge za razlike v plačah'),
-    'measures': t('Maßnahme, verantwortliche Person und Termin ergänzen', 'Dodajte ukrep, odgovorno osebo in rok'),
-    'manager': t('Verantwortliche Person der Unternehmensleitung angeben', 'Navedite odgovorno osebo vodstva'),
+    'reasons': t('Gründe für Entgeltunterschiede dokumentieren', 'Document reasons for pay gaps'),
+    'measures': t('Maßnahme, verantwortliche Person und Termin ergänzen', 'Add an action, owner and deadline'),
+    'manager': t('Verantwortliche Person der Unternehmensleitung angeben', 'Specify responsible person of management'),
     'representatives': t(
       'Vertretung und Konsultation oder begründeten Ersatzprozess beschreiben',
-      'Opišite predstavnike in posvetovanje ali utemeljen nadomestni postopek',
+      'Describe representation and consultation or justified replacement process',
     ),
-    'confirmation': t('Richtigkeit durch die Unternehmensleitung bestätigen', 'Vodstvo mora potrditi pravilnost'),
+    'confirmation': t('Richtigkeit durch die Unternehmensleitung bestätigen', 'Confirm correctness by management'),
     'consultation': t(
       'Konsultation und Zugang zur Methodik bestätigen',
-      'Potrdite posvetovanje in dostop do metodologije',
+      'Confirm consultation and access to methodology',
     ),
-    'previousMeasures': t('Wirkung früherer Maßnahmen dokumentieren', 'Dokumentirajte učinek prejšnjih ukrepov'),
-    'jointReview': t('Gemeinsame Prüfung mit der Vertretung bestätigen', 'Potrdite skupni pregled s predstavniki'),
+    'previousMeasures': t('Wirkung früherer Maßnahmen dokumentieren', 'Document the impact of previous actions'),
+    'jointReview': t('Gemeinsame Prüfung mit der Vertretung bestätigen', 'Confirm joint review with employee representatives'),
     'leaveOutcomes': t(
       'Rückkehr aus Urlaub prüfen und Ergebnisse erfassen',
-      'Preverite vrnitve z dopusta in zabeležite rezultate',
+      'Review returns from leave and record findings',
     ),
   };
   final details = <String, String>{
-    'methodology': t('Methode', 'Metoda'),
-    'reference': t('Belegreferenz', 'Referenca dokazila'),
-    'assessedBy': t('Bewertende Person', 'Ocenjevalec'),
-    'assessedOn': t('Bewertungsdatum', 'Datum vrednotenja'),
-    'genderNeutralConfirmed': t('Geschlechtsneutrale Anwendung', 'Spolno nevtralna uporaba'),
-    'weights': t('Gewichte: zusammen 100 %', 'Uteži: skupaj 100 %'),
+    'methodology': t('Methode', 'Method'),
+    'reference': t('Belegreferenz', 'Document reference'),
+    'assessedBy': t('Bewertende Person', 'Evaluator'),
+    'assessedOn': t('Bewertungsdatum', 'Date of assessment'),
+    'genderNeutralConfirmed': t('Geschlechtsneutrale Anwendung', 'Gender-neutral application'),
+    'weights': t('Gewichte: zusammen 100 %', 'Weights must total 100%'),
   };
   final field = item['field']?.toString() ?? '';
   final detail = item['category']?.toString();
-  return '${labels[field] ?? t('Angabe prüfen', 'Preverite podatek')}${detail == null ? '' : ' · ${field == 'evaluation' ? details[detail] ?? detail : detail}'}';
+  return '${labels[field] ?? t('Angabe prüfen', 'Check details')}${detail == null ? '' : ' · ${field == 'evaluation' ? details[detail] ?? detail : detail}'}';
 }
 
 class ReportProgress extends StatelessWidget {
@@ -108,7 +108,7 @@ class ReportProgress extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      t('IHR BERICHTSSTATUS', 'STANJE VAŠEGA POROČILA'),
+                      t('IHR BERICHTSSTATUS', 'YOUR REPORT STATUS'),
                       style: TextStyle(
                         color: context.eq.muted,
                         fontSize: 10,
@@ -119,8 +119,8 @@ class ReportProgress extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       ready
-                          ? t('Für den Bericht vorbereitet', 'Pripravljeno za poročilo')
-                          : t('Schritt für Schritt zur Freigabe', 'Korak za korakom do potrditve'),
+                          ? t('Für den Bericht vorbereitet', 'Ready for reporting')
+                          : t('Schritt für Schritt zur Freigabe', 'Steps to approval'),
                       style: TextStyle(color: context.eq.ink, fontSize: 20, fontWeight: FontWeight.w700, height: 1.25),
                     ),
                   ],
@@ -135,7 +135,7 @@ class ReportProgress extends StatelessWidget {
                 child: Text(
                   t(
                     '$done von ${checks.length} Prüfungen abgeschlossen',
-                    '$done od ${checks.length} preverjanj zaključenih',
+                    '$done of ${checks.length} checks complete',
                   ),
                   style: TextStyle(color: context.eq.muted, fontSize: 12),
                 ),
@@ -160,7 +160,7 @@ class ReportProgress extends StatelessWidget {
           Text(
             t(
               'Status des gespeicherten Datenstands · gleiche Prüfungen wie im Web.',
-              'Stanje shranjenih podatkov · ista preverjanja kot v spletni aplikaciji.',
+              'Saved data status · same checks as on the web.',
             ),
             style: TextStyle(color: context.eq.muted, fontSize: 12, height: 1.5),
           ),
@@ -180,7 +180,7 @@ class ReportProgress extends StatelessWidget {
                     style: TextStyle(fontSize: 13, color: context.eq.ink, fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    complete ? t('Abgeschlossen', 'Zaključeno') : t('Noch offen', 'Še odprto'),
+                    complete ? t('Abgeschlossen', 'Completed') : t('Noch offen', 'Still open'),
                     style: TextStyle(color: context.eq.muted, fontSize: 11),
                   ),
                   trailing: Icon(Icons.chevron_right, color: context.eq.faint, size: 18),
@@ -194,7 +194,7 @@ class ReportProgress extends StatelessWidget {
             onPressed: () => onStep(ready ? 'export' : next ?? 'profile'),
             icon: Icon(ready ? Icons.download_outlined : Icons.arrow_forward, size: 18),
             label: Text(
-              ready ? t('Zu den Exporten', 'Na izvoze') : t('Nächsten Schritt bearbeiten', 'Uredi naslednji korak'),
+              ready ? t('Zu den Exporten', 'Go to exports') : t('Nächsten Schritt bearbeiten', 'Continue to next step'),
             ),
           ),
         ],
@@ -234,7 +234,7 @@ class ReportSectionStatus extends StatelessWidget {
               style: TextStyle(color: context.eq.ink, fontSize: 17, fontWeight: FontWeight.w700),
             ),
             Pill(
-              done ? t('Abgeschlossen', 'Zaključeno') : t('Noch offen', 'Še odprto'),
+              done ? t('Abgeschlossen', 'Completed') : t('Noch offen', 'Still open'),
               color: context.eq.accent,
               icon: done ? Icons.check_circle_outline : Icons.schedule,
             ),
@@ -255,7 +255,7 @@ class ReportSectionStatus extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    t('Noch zu ergänzen', 'Še je treba dopolniti'),
+                    t('Noch zu ergänzen', 'Still required'),
                     style: TextStyle(color: context.eq.ink, fontWeight: FontWeight.w600, fontSize: 12),
                   ),
                   for (final item in missing)

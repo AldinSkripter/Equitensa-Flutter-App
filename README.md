@@ -86,7 +86,7 @@ and floating Finance/Pay navigation with the create action centered between tabs
 Pushed iOS pages support the native back gesture.
 
 Appearance offers explicit light and dark modes, with the preference saved locally.
-The header toggles appearance directly; the language menu offers German and Slovenian
+The header toggles appearance directly; the language menu offers German and English. The app remembers the selection on the device
 without changing the registered reporting country.
 Switch it from the auth header, workspace header or Account settings. Documents
 retain their paper colors in both modes. Returning to the app and pull-to-refresh

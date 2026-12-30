@@ -65,7 +65,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         if (mounted) {
           showSnack(
             context,
-            t('Die Datei ist größer als 2 MB.', 'Datoteka je večja od 2 MB.'),
+            t('Die Datei ist größer als 2 MB.', 'File exceeds 2 MB.'),
             error: true,
           );
         }
@@ -83,7 +83,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
           context,
           t(
             'Kamera nicht verfügbar oder Berechtigung verweigert. Sie können manuell erfassen.',
-            'Kamera ni na voljo ali dovoljenje ni odobreno. Vnesete lahko ročno.',
+            'Camera unavailable or permission denied. You can enter the details manually.',
           ),
           error: true,
         );
@@ -144,7 +144,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         context,
         t(
           'Bitte prüfen Sie die markierten Angaben.',
-          'Preverite označene podatke.',
+          'Check the highlighted fields.',
         ),
         error: true,
       );
@@ -179,7 +179,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
     if (!mounted) return;
     setState(() => _saving = false);
     if (res != null) {
-      showSnack(context, t('Ausgabe gespeichert.', 'Strošek shranjen.'));
+      showSnack(context, t('Ausgabe gespeichert.', 'Expense saved.'));
       context.pop();
     }
   }
@@ -191,10 +191,10 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
     final blocked = snap != null && !snap.hasFeature('expenses');
     return SubPage(
       kicker: 'Equitensa Finance',
-      title: t('Beleg erfassen', 'Zajem računa'),
+      title: t('Beleg erfassen', 'Record receipt'),
       bottom: _stage == _Stage.review && !blocked
           ? EqButton(
-              label: t('Als Ausgabe speichern', 'Shrani kot strošek'),
+              label: t('Als Ausgabe speichern', 'Save as expense'),
               icon: LucideIcons.check,
               busy: _saving,
               onPressed: _save,
@@ -203,12 +203,12 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       child: blocked
           ? StateMessage(
               icon: LucideIcons.sparkles,
-              title: t('Im Paket nicht enthalten', 'Ni vključeno v paket'),
+              title: t('Im Paket nicht enthalten', 'Not included in your plan'),
               body: t(
                 'Belegerkennung ist ab dem Paket Business verfügbar.',
-                'Prepoznava računov je na voljo od paketa Business naprej.',
+                'Receipt recognition is available from Business.',
               ),
-              actionLabel: t('Pakete ansehen', 'Poglej pakete'),
+              actionLabel: t('Pakete ansehen', 'View plans'),
               onAction: () => context.push('/finance/plans'),
             )
           : AnimatedSwitcher(
@@ -253,7 +253,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       ),
       const SizedBox(height: 22),
       Text(
-        t('Beleg erfassen', 'Zajem računa'),
+        t('Beleg erfassen', 'Record receipt'),
         style: TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.w700,
@@ -265,34 +265,34 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       Text(
         t(
           'Foto oder Datei hochladen. Die Erkennung ist nur ein Vorschlag – Aussteller, Datum und Betrag prüfen Sie selbst. Es erfolgt keine automatische Buchung oder Vorsteuerberechnung.',
-          'Naložite fotografijo ali datoteko. Prepoznava je le predlog – izdajatelja, datum in znesek preverite sami. Samodejnega knjiženja ali odbitka DDV ni.',
+          'Upload a photo or file. Check the suggested issuer, date and amount. No automatic posting or input VAT calculation.',
         ),
         style: TextStyle(color: context.eq.muted, height: 1.5),
       ),
       const SizedBox(height: 22),
       EqButton(
-        label: t('Foto aufnehmen', 'Slikaj'),
+        label: t('Foto aufnehmen', 'Take photo'),
         icon: LucideIcons.camera,
         onPressed: () => _capture(ImageSource.camera),
       ),
       const SizedBox(height: 10),
       EqButton(
         kind: BtnKind.secondary,
-        label: t('Aus Galerie wählen', 'Izberi iz galerije'),
+        label: t('Aus Galerie wählen', 'Choose from gallery'),
         icon: LucideIcons.image,
         onPressed: () => _capture(ImageSource.gallery),
       ),
       const SizedBox(height: 10),
       EqButton(
         kind: BtnKind.secondary,
-        label: t('PDF, XML oder Bilddatei wählen', 'Izberi PDF, XML ali sliko'),
+        label: t('PDF, XML oder Bilddatei wählen', 'Choose PDF, XML or image'),
         icon: LucideIcons.fileUp,
         onPressed: _pickFile,
       ),
       const SizedBox(height: 6),
       EqButton(
         kind: BtnKind.ghost,
-        label: t('Manuell erfassen', 'Vnesi ročno'),
+        label: t('Manuell erfassen', 'Enter manually'),
         onPressed: () => setState(() => _stage = _Stage.review),
       ),
     ],
@@ -317,7 +317,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         const CircularProgressIndicator(),
         const SizedBox(height: 16),
         Text(
-          t('Beleg wird gelesen …', 'Branje računa …'),
+          t('Beleg wird gelesen …', 'Reading receipt…'),
           style: TextStyle(fontWeight: FontWeight.w600, color: context.eq.ink2),
         ),
       ],
@@ -345,36 +345,36 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         _bytes == null
             ? t(
                 'Manuelle Erfassung – es wurde nichts automatisch erkannt.',
-                'Ročni vnos – nič ni bilo samodejno prepoznano.',
+                'Manual entry · no details detected.',
               )
             : _recognised
             ? t(
                 'Bitte prüfen: Die Erkennung kann Aussteller und Empfänger oder Rechnungs- und Fälligkeitsdatum verwechseln.',
-                'Preverite: prepoznava lahko zamenja izdajatelja in prejemnika ali datum računa in zapadlosti.',
+                'Check issuer and recipient as well as invoice and due dates. Recognition may mix them up.',
               )
             : t(
                 'Nichts erkannt – bitte Angaben selbst eintragen.',
-                'Nič ni prepoznano – podatke vnesite sami.',
+                'No details detected. Enter them manually.',
               ),
         color: _recognised ? Eq.violet : Eq.warning,
       ),
       const SizedBox(height: 18),
       EqField(
-        label: t('Lieferant', 'Dobavitelj'),
+        label: t('Lieferant', 'Supplier'),
         controller: _supplier,
         validator: null,
       ),
-      if (_submitted && _supplier.text.trim().isEmpty) _err(t('Pflichtfeld', 'Obvezno polje')),
+      if (_submitted && _supplier.text.trim().isEmpty) _err(t('Pflichtfeld', 'Required')),
       const SizedBox(height: 14),
-      EqField(label: t('Belegnummer', 'Referenca'), controller: _reference),
-      if (_submitted && _reference.text.trim().isEmpty) _err(t('Pflichtfeld', 'Obvezno polje')),
+      EqField(label: t('Belegnummer', 'Number'), controller: _reference),
+      if (_submitted && _reference.text.trim().isEmpty) _err(t('Pflichtfeld', 'Required')),
       const SizedBox(height: 14),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: EqField(
-              label: t('Betrag (brutto)', 'Znesek (bruto)'),
+              label: t('Betrag (brutto)', 'Gross amount'),
               controller: _amount,
               suffixText: '€',
               keyboardType: const TextInputType.numberWithOptions(
@@ -388,7 +388,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Labeled(
-              t('Datum', 'Datum'),
+              t('Datum', 'Date'),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
                 onTap: () async {
@@ -421,7 +421,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       ),
       const SizedBox(height: 14),
       Labeled(
-        t('Kategorie', 'Kategorija'),
+        t('Kategorie', 'Category'),
         child: Wrap(
           spacing: 8,
           runSpacing: 6,
@@ -449,7 +449,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         ),
       ),
       const SizedBox(height: 14),
-      EqField(label: t('Notiz', 'Opomba'), controller: _note, maxLines: 2),
+      EqField(label: t('Notiz', 'Note'), controller: _note, maxLines: 2),
       if (_bytes != null) ...[
         const SizedBox(height: 10),
         CheckboxListTile(
@@ -461,20 +461,20 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
           title: Text(
             t(
               'Ich habe die Angaben mit dem Originalbeleg geprüft.',
-              'Podatke sem preveril z izvirnim računom.',
+              'I checked the details against the original receipt.',
             ),
             style: const TextStyle(fontSize: 14, height: 1.4),
           ),
           subtitle: _submitted && !_reviewed
               ? Text(
-                  t('Bitte bestätigen', 'Prosimo, potrdite'),
+                  t('Bitte bestätigen', 'Please confirm'),
                   style: const TextStyle(color: Eq.danger, fontSize: 12.5),
                 )
               : null,
         ),
         TextButton(
           onPressed: () => setState(() => _stage = _Stage.capture),
-          child: Text(t('Neu aufnehmen', 'Ponovno slikaj')),
+          child: Text(t('Neu aufnehmen', 'Retake photo')),
         ),
       ],
     ],

@@ -56,13 +56,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     final t = trOf(ref);
     _errors.clear();
     if (_company.text.trim().isEmpty) {
-      _errors['company'] = t('Bitte Unternehmensnamen eingeben.', 'Vnesite ime podjetja.');
+      _errors['company'] = t('Bitte Unternehmensnamen eingeben.', 'Enter your company name.');
     }
     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(_email.text.trim())) {
-      _errors['email'] = t('Bitte eine gültige E-Mail eingeben.', 'Vnesite veljaven e-poštni naslov.');
+      _errors['email'] = t('Bitte eine gültige E-Mail eingeben.', 'Enter a valid email address.');
     }
     if (_password.text.length < 12) {
-      _errors['password'] = t('Mindestens 12 Zeichen.', 'Vsaj 12 znakov.');
+      _errors['password'] = t('Mindestens 12 Zeichen.', 'At least 12 characters.');
     }
     setState(() => _error = null);
     if (_errors.isNotEmpty) {
@@ -82,7 +82,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       if (terms['version'] is! String ||
           docs is! Map ||
           ['/agb', '/datenschutz', '/avv'].any((k) => docs[k] is! String || (docs[k] as String).trim().isEmpty)) {
-        setState(() => _error = 'Die Vertragsunterlagen sind derzeit nicht verfügbar.');
+        setState(
+          () => _error = Tr.of(context)(
+            'Die Vertragsunterlagen sind derzeit nicht verfügbar.',
+            'Contract documents are currently unavailable.',
+          ),
+        );
         return;
       }
       final acceptance = await showDialog<Map<String, String>>(
@@ -130,7 +135,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             Kicker('EQUITENSA  /  DE', color: context.eq.accent),
             const SizedBox(height: 10),
             Text(
-              t('Paket wählen', 'Izberite paket'),
+              t('Paket wählen', 'Choose a plan'),
               style: TextStyle(color: context.eq.ink, fontSize: 32, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 16),
@@ -145,8 +150,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             const SizedBox(height: 16),
             Text(
               _finance
-                  ? t('Pro Monat · 12 Monate Mindestlaufzeit', 'Na mesec · najmanj 12 mesecev')
-                  : t('Jährliche Zahlung im Voraus', 'Letno plačilo vnaprej'),
+                  ? t('Pro Monat · 12 Monate Mindestlaufzeit', 'Per month · 12-month minimum term')
+                  : t('Jährliche Zahlung im Voraus', 'Billed annually in advance'),
             ),
             const SizedBox(height: 10),
             for (final p in plans)
@@ -166,7 +171,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           Row(
                             children: [
                               Expanded(
-                                child: Text(p.$2, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+                                child: Text(
+                                  t.label(p.$2),
+                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+                                ),
                               ),
                               Text(
                                 p.$4,
@@ -176,7 +184,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                             ],
                           ),
                           const SizedBox(height: 5),
-                          Text(p.$3, style: TextStyle(color: context.eq.muted)),
+                          Text(t.label(p.$3), style: TextStyle(color: context.eq.muted)),
                         ],
                       ),
                     ),
@@ -186,12 +194,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             Text(
               t(
                 'Die Auswahl ist unverbindlich. Mit der Registrierung entsteht noch kein kostenpflichtiges Abo.',
-                'Izbira je informativna. Z registracijo še ne sklenete plačljive naročnine.',
+                'Your selection is non-binding. Registration does not start a paid subscription.',
               ),
             ),
             TextButton(
               onPressed: () => context.go('/login'),
-              child: Text(t('Bereits registriert? Anmelden', 'Že imate račun? Prijava')),
+              child: Text(t('Bereits registriert? Anmelden', 'Already registered? Sign in')),
             ),
           ],
         ),
@@ -206,7 +214,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             onPressed: _busy ? null : () => native ? setState(() => _plan = null) : context.go('/welcome'),
             style: TextButton.styleFrom(foregroundColor: context.eq.muted, padding: EdgeInsets.zero),
             icon: const Icon(LucideIcons.arrowLeft, size: 16),
-            label: Text(t('Zurück', 'Nazaj')),
+            label: Text(t('Zurück', 'Back')),
           ),
           const SizedBox(height: 18),
           if (_plan != null)
@@ -216,15 +224,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               label: Text(
                 [
                   _finance ? 'Finance' : 'Pay',
-                  plans.firstWhere((p) => p.$1 == _plan).$2,
+                  t.label(plans.firstWhere((p) => p.$1 == _plan).$2),
                   plans.firstWhere((p) => p.$1 == _plan).$4,
                 ].join(' · '),
               ),
             ),
-          Kicker(t('IHR EQUITENSA-KONTO', 'VAŠ RAČUN EQUITENSA'), color: context.eq.accent),
+          Kicker(t('IHR EQUITENSA-KONTO', 'YOUR EQUITENSA ACCOUNT'), color: context.eq.accent),
           const SizedBox(height: 12),
           Text(
-            t('Konto erstellen', 'Ustvari račun'),
+            t('Konto erstellen', 'Create account'),
             style: TextStyle(
               color: context.eq.ink,
               fontSize: 34,
@@ -237,7 +245,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           Text(
             t(
               'Zuerst Ihr Unternehmenskonto. Ein Zugang für die App und das Web.',
-              'Najprej račun vašega podjetja. En dostop za aplikacijo in splet.',
+              'Create one company account for the app and the web.',
             ),
             style: TextStyle(color: context.eq.muted, fontSize: 14, height: 1.6),
           ),
@@ -250,7 +258,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AuthField(
-                      label: t('Unternehmensname', 'Ime podjetja'),
+                      label: t('Unternehmensname', 'Company name'),
                       controller: _company,
                       icon: LucideIcons.building2,
                       maxLength: 255,
@@ -261,7 +269,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     ),
                     const SizedBox(height: 18),
                     AuthField(
-                      label: t('Geschäftliche E-Mail', 'Poslovna e-pošta'),
+                      label: t('Geschäftliche E-Mail', 'Work email'),
                       controller: _email,
                       icon: LucideIcons.mail,
                       maxLength: 255,
@@ -272,7 +280,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     ),
                     const SizedBox(height: 18),
                     AuthField(
-                      label: t('Passwort', 'Geslo'),
+                      label: t('Passwort', 'Password'),
                       controller: _password,
                       icon: LucideIcons.keyRound,
                       obscure: true,
@@ -286,21 +294,21 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     StrengthMeter(password: _password.text, t: t),
                     const SizedBox(height: 26),
                     Text(
-                      t('Land Ihres Unternehmens (Berichtsland)', 'Država vašega podjetja (država poročanja)'),
+                      t('Land Ihres Unternehmens (Berichtsland)', 'Company country'),
                       style: TextStyle(color: context.eq.ink, fontSize: 12, fontWeight: FontWeight.w500),
                     ),
                     const SizedBox(height: 12),
-                    const ListTile(
+                    ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(LucideIcons.building2),
-                      title: Text('Deutschland'),
+                      title: Text(t('Deutschland', 'Germany')),
                       trailing: Text('DE · EUR'),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       t(
                         'Für Unternehmen mit Sitz in Deutschland.',
-                        'Za podjetja s sedežem v Nemčiji.',
+                        'For companies based in Germany.',
                       ),
                       style: TextStyle(color: context.eq.muted, fontSize: 11, height: 1.6),
                     ),
@@ -317,7 +325,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       ),
                     const SizedBox(height: 26),
                     EqButton(
-                      label: t('Konto erstellen & weiter', 'Ustvarite račun in nadaljujte'),
+                      label: t('Konto erstellen & weiter', 'Create account and continue'),
                       trailingIcon: LucideIcons.arrowRight,
                       busy: _busy,
                       onPressed: _submit,
@@ -332,7 +340,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             child: TextButton(
               onPressed: () => context.go('/login'),
               child: Text(
-                t('Schon ein Konto? Anmelden', 'Že imate račun? Prijava'),
+                t('Schon ein Konto? Anmelden', 'Already have an account? Sign in'),
                 style: TextStyle(color: context.eq.accent, fontSize: 13),
               ),
             ),
@@ -356,39 +364,48 @@ class _ContractState extends State<_Contracts> {
   bool accepted = false;
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Vertragsunterlagen · DE'),
+    title: Text(Tr.of(context)('Vertragsunterlagen · DE', 'Contract documents · DE')),
     scrollable: true,
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final field in const {
-          'signer': 'Vor- und Nachname',
-          'street': 'Straße und Hausnummer',
-          'postal': 'PLZ',
-          'city': 'Ort',
+        for (final field in {
+          'signer': Tr.of(context)('Vor- und Nachname', 'Full name'),
+          'street': Tr.of(context)('Straße und Hausnummer', 'Street and house number'),
+          'postal': Tr.of(context)('PLZ', 'Postcode'),
+          'city': Tr.of(context)('Ort', 'City'),
         }.entries)
           TextField(
             maxLength: 200,
             decoration: InputDecoration(labelText: field.value, counterText: ''),
             onChanged: (v) => setState(() => values[field.key] = v.trim()),
           ),
-        for (final entry in const {'/agb': 'AGB', '/datenschutz': 'Datenschutz', '/avv': 'AVV'}.entries)
+        for (final entry in {
+          '/agb': Tr.of(context)('AGB', 'Terms (AGB)'),
+          '/datenschutz': Tr.of(context)('Datenschutz', 'Privacy policy'),
+          '/avv': Tr.of(context)('AVV', 'Data processing agreement (AVV)'),
+        }.entries)
           ExpansionTile(title: Text(entry.value), children: [SelectableText(widget.docs[entry.key] as String)]),
         CheckboxListTile(
           contentPadding: EdgeInsets.zero,
           value: accepted,
           onChanged: (v) => setState(() => accepted = v == true),
-          title: const Text('Ich akzeptiere AGB und AVV und habe die Datenschutzhinweise zur Kenntnis genommen.'),
+          title: Text(
+            Tr.of(context)(
+              'Ich akzeptiere AGB und AVV und habe die Datenschutzhinweise zur Kenntnis genommen.',
+              'I accept the terms and data processing agreement and acknowledge the privacy notice.',
+            ),
+          ),
         ),
       ],
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(Tr.of(context)('Abbrechen', 'Cancel'))),
       FilledButton(
         onPressed: accepted && values.length == 4 && values.values.every((v) => v.isNotEmpty)
             ? () => Navigator.pop(context, {...values, 'legalVersion': widget.version})
             : null,
-        child: const Text('Verbindlich registrieren'),
+        child: Text(Tr.of(context)('Verbindlich registrieren', 'Confirm registration')),
       ),
     ],
   );

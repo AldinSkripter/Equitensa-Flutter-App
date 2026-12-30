@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,7 +31,7 @@ class MobileTools extends ConsumerWidget {
     final year = ref.watch(payYearProvider);
     if (owner == null) return const SizedBox.shrink();
     return RemotePage(
-      title: '$module · Firmen & Tools',
+      title: Tr.of(context)('$module · Firmen & Tools', '$module · Companies and tools'),
       load: (_) async {
         final paths = {
           'spaces': finance ? '/finance-spaces' : '/pay-office/spaces',
@@ -71,7 +73,12 @@ class MobileTools extends ConsumerWidget {
           return entryCard(
             context,
             choice.name,
-            reader ? 'Leserechte · Mitarbeiterbericht $year (PDF)' : choice.role,
+            reader
+                ? Tr.of(context)(
+                    'Leserechte · Mitarbeiterbericht $year (PDF)',
+                    'Read-only · employee report $year (PDF)',
+                  )
+                : choice.role,
             trailing: Icon(
               reader
                   ? Icons.download
@@ -96,13 +103,13 @@ class MobileTools extends ConsumerWidget {
         Future<void> add() async {
           final result = await editData(
             context,
-            title: 'Teammitglied hinzufügen',
+            title: Tr.of(context)('Teammitglied hinzufügen', 'Add team member'),
             fields: [
-              const Input('email', 'E-Mail', 'E-pošta', required: true),
+              const Input('email', 'E-Mail', 'Email', required: true),
               Input(
                 'role',
                 'Rolle',
-                'Vloga',
+                'Role',
                 required: true,
                 options: finance
                     ? {'editor': 'Bearbeitung', 'accountant': 'Buchhaltung'}
@@ -116,7 +123,13 @@ class MobileTools extends ConsumerWidget {
               ),
             ],
             save: (v) async {
-              if (!await confirmAction(context, 'Zugriff erteilen?', "${v['email']} · ${v['role']}")) return;
+              if (!await confirmAction(
+                context,
+                Tr.of(context)('Zugriff erteilen?', 'Grant access?'),
+                "${v['email']} · ${v['role']}",
+              )) {
+                return;
+              }
               await api.postJson(team, v);
             },
           );
@@ -126,11 +139,11 @@ class MobileTools extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SectionTitle('Arbeitsbereich'),
+            SectionTitle(Tr.of(context)('Arbeitsbereich', 'Workspace')),
             entryCard(
               context,
               owner.name,
-              'Mein Unternehmen',
+              Tr.of(context)('Mein Unternehmen', 'My company'),
               onTap: () => change(null),
               trailing: Icon(active == null ? Icons.check_circle : Icons.chevron_right),
             ),
@@ -140,8 +153,8 @@ class MobileTools extends ConsumerWidget {
             if (!finance)
               entryCard(
                 context,
-                'Was-wäre-wenn-Simulation',
-                'Gehaltsanpassungen · $year',
+                Tr.of(context)('Was-wäre-wenn-Simulation', 'What-if simulator'),
+                Tr.of(context)('Gehaltsanpassungen · $year', 'Pay adjustments · $year'),
                 trailing: const Icon(Icons.insights),
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ScenarioPage(year: year))),
               ),
@@ -156,10 +169,16 @@ class MobileTools extends ConsumerWidget {
                     member['email'].toString(),
                     member['role'].toString(),
                     trailing: IconButton(
-                      tooltip: 'Entfernen',
+                      tooltip: Tr.of(context)('Entfernen', 'Remove'),
                       icon: const Icon(Icons.person_remove_outlined),
                       onPressed: () => payAction(context, () async {
-                        if (!await confirmAction(context, 'Zugriff entfernen?', member['email'].toString())) return;
+                        if (!await confirmAction(
+                          context,
+                          Tr.of(context)('Zugriff entfernen?', 'Remove access?'),
+                          member['email'].toString(),
+                        )) {
+                          return;
+                        }
                         await api.postJson(
                           team,
                           finance ? {'email': member['email'], 'role': 'remove'} : {'remove': member['id']},
@@ -168,13 +187,17 @@ class MobileTools extends ConsumerWidget {
                       }),
                     ),
                   ),
-                EqButton(label: 'Teammitglied hinzufügen', onPressed: add),
+                EqButton(label: Tr.of(context)('Teammitglied hinzufügen', 'Add team member'), onPressed: add),
               ],
             ],
             if (active == null) ...[
-              SectionTitle('Integrationen'),
+              SectionTitle(Tr.of(context)('Integrationen', 'Integrations')),
               if (connections['failure'] != null || connections['enabled'] == false)
-                NoticeBanner(finance ? 'Buchhaltungszugriff ab Business.' : 'HR-Anbindungen ab Growth.')
+                NoticeBanner(
+                  finance
+                      ? Tr.of(context)('Buchhaltungszugriff ab Business.', 'Accounting access from Business.')
+                      : Tr.of(context)('HR-Anbindungen ab Growth.', 'HR connections from Growth.'),
+                )
               else
                 for (final provider in (finance ? accounting : hr).entries)
                   Connector(
@@ -187,15 +210,15 @@ class MobileTools extends ConsumerWidget {
                   ),
             ],
             if (d.containsKey('invoices')) ...[
-              SectionTitle('Aborechnungen · ${owner.name}'),
+              SectionTitle(Tr.of(context)('Aborechnungen · ${owner.name}', 'Subscription invoices · ${owner.name}')),
               if (invoices['failure'] != null)
                 NoticeBanner(invoices['failure'].toString())
               else if (records(invoices['items']).isEmpty)
-                const NoticeBanner('Noch keine Rechnungen.'),
+                NoticeBanner(Tr.of(context)('Noch keine Rechnungen.', 'No invoices yet.')),
               for (final i in records(invoices['items']))
                 entryCard(
                   context,
-                  (i['number'] ?? i['product'] ?? 'Rechnung').toString(),
+                  (i['number'] ?? i['product'] ?? Tr.of(context)('Rechnung', 'Invoice')).toString(),
                   "${money(i['gross'])} · ${i['status']}\n${i['due'] ?? ''}",
                   trailing: i['ready'] == true && i['status'] != 'void'
                       ? Wrap(
@@ -214,7 +237,7 @@ class MobileTools extends ConsumerWidget {
                 ),
             ],
             if (d.containsKey('avv')) ...[
-              const SectionTitle('Auftragsverarbeitung'),
+              SectionTitle(Tr.of(context)('Auftragsverarbeitung', 'Data processing agreement')),
               if (avv['failure'] != null) NoticeBanner(avv['failure'].toString()),
               for (final v in records(avv['history']))
                 entryCard(
@@ -225,16 +248,16 @@ class MobileTools extends ConsumerWidget {
                       payAction(context, () => download("/pay-office/avv/${v['hash']}/pdf", "AVV-${v['hash']}", 'pdf')),
                 ),
               EqButton(
-                label: 'AVV prüfen',
+                label: Tr.of(context)('AVV prüfen', 'Review DPA'),
                 onPressed: () => editData(
                   context,
-                  title: 'Vertragsdaten',
+                  title: Tr.of(context)('Vertragsdaten', 'Contract details'),
                   fields: const [
-                    Input('name', 'Firma', 'Firma', required: true),
-                    Input('street', 'Straße', 'Straße', required: true),
-                    Input('postal', 'PLZ', 'PLZ', required: true),
-                    Input('city', 'Ort', 'Ort', required: true),
-                    Input('vat', 'USt-IdNr.', 'USt-IdNr.', required: true),
+                    Input('name', 'Firma', 'Company', required: true),
+                    Input('street', 'Straße', 'Street', required: true),
+                    Input('postal', 'PLZ', 'Postcode', required: true),
+                    Input('city', 'Ort', 'City', required: true),
+                    Input('vat', 'USt-IdNr.', 'VAT ID', required: true),
                   ],
                   initial: {'name': owner.name},
                   save: (v) async {
@@ -243,13 +266,16 @@ class MobileTools extends ConsumerWidget {
                     final accept = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: const Text('AVV prüfen'),
+                        title: Text(Tr.of(context)('AVV prüfen', 'Review DPA')),
                         content: SingleChildScrollView(child: SelectableText(preview['text'])),
                         actions: [
-                          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Abbrechen')),
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: Text(Tr.of(context)('Abbrechen', 'Cancel')),
+                          ),
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('AVV verbindlich akzeptieren'),
+                            child: Text(Tr.of(context)('AVV verbindlich akzeptieren', 'Accept binding DPA')),
                           ),
                         ],
                       ),
@@ -315,7 +341,7 @@ class Connector extends ConsumerWidget {
             if (idLabel != null) Input('client', idLabel, idLabel, required: true),
             if (provider == 'candis') const Input('inbox', 'Candis Inbox', 'Candis Inbox', required: true),
             if (provider == 'butler')
-              const Input('secret', 'API Secret', 'API Secret', kind: 'password', required: true),
+              const Input('secret', 'API Secret', 'API secret', kind: 'password', required: true),
             Input(
               finance ? 'key' : 'secret',
               'API Key / Token',
@@ -331,7 +357,10 @@ class Connector extends ConsumerWidget {
         if (result != null) reload();
         return;
       }
-      if (action == 'delete' && !await confirmAction(context, 'Verbindung löschen?', name)) return;
+      if (action == 'delete' &&
+          !await confirmAction(context, Tr.of(context)('Verbindung löschen?', 'Delete connection?'), name)) {
+        return;
+      }
       final data = await api.postJson('$path/$action', {'year': year, 'page': page});
       if (!context.mounted) return;
       if (action == 'delete') {
@@ -341,7 +370,8 @@ class Connector extends ConsumerWidget {
       if (action == 'contacts') {
         final contacts = records(data['items']);
         if (contacts.isEmpty && page == 0 && data['more'] != true) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Keine Kontakte gefunden.')));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(Tr.of(context)('Keine Kontakte gefunden.', 'No contacts found.'))));
           return;
         }
         final chosen = <int>{};
@@ -349,12 +379,17 @@ class Connector extends ConsumerWidget {
           context: context,
           builder: (ctx) => StatefulBuilder(
             builder: (ctx, update) => AlertDialog(
-              title: Text('$name · Kontakte auswählen'),
+              title: Text(Tr.of(context)('$name · Kontakte auswählen', '$name · Select contacts')),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Seite ${page + 1} · Max. 50 Kontakte pro Import'),
+                    Text(
+                      Tr.of(context)(
+                        'Seite ${page + 1} · Max. 50 Kontakte pro Import',
+                        'Page ${page + 1} · Up to 50 contacts per import',
+                      ),
+                    ),
                     for (var i = 0; i < contacts.length; i++)
                       CheckboxListTile(
                         value: chosen.contains(i),
@@ -373,13 +408,19 @@ class Connector extends ConsumerWidget {
               ),
               actions: [
                 if (chosen.isEmpty && page > 0)
-                  TextButton(onPressed: () => Navigator.pop(ctx, page - 1), child: const Text('Zurück')),
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, page - 1),
+                    child: Text(Tr.of(context)('Zurück', 'Back')),
+                  ),
                 if (chosen.isEmpty && data['more'] == true)
-                  TextButton(onPressed: () => Navigator.pop(ctx, page + 1), child: const Text('Weiter')),
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Abbrechen')),
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, page + 1),
+                    child: Text(Tr.of(context)('Weiter', 'Continue')),
+                  ),
+                TextButton(onPressed: () => Navigator.pop(ctx), child: Text(Tr.of(context)('Abbrechen', 'Cancel'))),
                 TextButton(
                   onPressed: chosen.isEmpty ? null : () => Navigator.pop(ctx, -1),
-                  child: Text('Importieren (${chosen.length})'),
+                  child: Text(Tr.of(context)('Importieren (${chosen.length})', 'Import (${chosen.length})')),
                 ),
               ],
             ),
@@ -397,7 +438,16 @@ class Connector extends ConsumerWidget {
         final result = object(response['result']);
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text("Importiert: ${result['added']} · Übersprungen: ${result['skipped']}")));
+        ).showSnackBar(
+          SnackBar(
+            content: Text(
+              Tr.of(context)(
+                "Importiert: ${result['added']} · Übersprungen: ${result['skipped']}",
+                'Imported: ${result['added']} · Skipped: ${result['skipped']}',
+              ),
+            ),
+          ),
+        );
         return;
       }
       if (action == 'sync') {
@@ -413,26 +463,32 @@ class Connector extends ConsumerWidget {
         }
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$name · Verbindung erfolgreich')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(Tr.of(context)('$name · Verbindung erfolgreich', '$name · Connection successful'))),
+      );
     }
 
     return entryCard(
       context,
       name,
-      connected ? 'Verbunden' : 'Nicht verbunden',
+      connected ? Tr.of(context)('Verbunden', 'Connected') : Tr.of(context)('Nicht verbunden', 'Not connected'),
       trailing: connected
           ? PopupMenuButton<String>(
               onSelected: (action) => payAction(context, () => run(action)),
               itemBuilder: (_) => [
-                const PopupMenuItem(value: 'test', child: Text('Verbindung testen')),
-                if (!finance) const PopupMenuItem(value: 'sync', child: Text('Datenvorschau')),
+                PopupMenuItem(value: 'test', child: Text(Tr.of(context)('Verbindung testen', 'Test connection'))),
+                if (!finance)
+                  PopupMenuItem(value: 'sync', child: Text(Tr.of(context)('Datenvorschau', 'Preview data'))),
                 if (finance && provider != 'candis')
-                  const PopupMenuItem(value: 'contacts', child: Text('Kontakte importieren')),
-                const PopupMenuItem(value: 'delete', child: Text('Verbindung löschen')),
+                  PopupMenuItem(
+                    value: 'contacts',
+                    child: Text(Tr.of(context)('Kontakte importieren', 'Import contacts')),
+                  ),
+                PopupMenuItem(value: 'delete', child: Text(Tr.of(context)('Verbindung löschen', 'Delete connection'))),
               ],
             )
           : IconButton(
-              tooltip: 'Verbinden',
+              tooltip: Tr.of(context)('Verbinden', 'Connect'),
               icon: const Icon(Icons.add_link),
               onPressed: () => payAction(context, () => run('connect')),
             ),
@@ -449,7 +505,7 @@ class MobileSubscription extends ConsumerWidget {
     final label = finance ? 'Finance' : 'Pay';
     return RemotePage(
       key: ValueKey(active?.id),
-      title: '$label · Paket & Abrechnung',
+      title: Tr.of(context)('$label · Paket & Abrechnung', '$label · Plan and billing'),
       load: (ref) => ref.read(apiClientProvider).getJson(finance ? '/finance' : '/billing'),
       builder: (context, ref, d, reload) {
         final order = finance ? object(object(d['state'])['subscription']) : object(d['order']);
@@ -458,7 +514,10 @@ class MobileSubscription extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SectionTitle(active?.name ?? ref.read(sessionProvider).value?.company.name ?? label),
-            if (order.isEmpty) NoticeBanner(d['subscriptionStatus']?.toString() ?? 'Kein aktives Paket'),
+            if (order.isEmpty)
+              NoticeBanner(
+                d['subscriptionStatus']?.toString() ?? Tr.of(context)('Kein aktives Paket', 'No active plan'),
+              ),
             if (order.isNotEmpty)
               entryCard(
                 context,
@@ -466,32 +525,45 @@ class MobileSubscription extends ConsumerWidget {
                 [
                   order['status'],
                   order['cycle'] ?? order['interval'],
-                  if (order['paidSeats'] != null) '${order['paidSeats']} Plätze',
+                  if (order['paidSeats'] != null)
+                    Tr.of(context)('${order['paidSeats']} Plätze', '${order['paidSeats']} seats'),
                 ].whereType<String>().join(' · '),
               ),
-            if (plans.isNotEmpty) SectionTitle(finance ? 'Monatliche Grundpreise' : 'Jährliche Abrechnung'),
+            if (plans.isNotEmpty)
+              SectionTitle(
+                finance
+                    ? Tr.of(context)('Monatliche Grundpreise', 'Monthly base prices')
+                    : Tr.of(context)('Jährliche Abrechnung', 'Annual billing'),
+              ),
             for (final p in plans)
               entryCard(
                 context,
-                p['name'].toString(),
+                Tr.of(context).label(p['name'].toString()),
                 finance
-                    ? '${money(p['monthlyCents'])} / Monat · ${p['includedSeats']} inkl.'
-                    : "${_money.format(p['annual'])} / Jahr",
-                trailing: p['id'] == order['plan'] ? const Icon(Icons.check_circle)
-                    : order.isEmpty && p['id']==ref.read(apiClientProvider).selectedPlan
-                    ? const Text('Vorauswahl') : null,
+                    ? Tr.of(context)(
+                        '${money(p['monthlyCents'])} / Monat · ${p['includedSeats']} inkl.',
+                        '${money(p['monthlyCents'])} / month · ${p['includedSeats']} included',
+                      )
+                    : Tr.of(context)("${_money.format(p['annual'])} / Jahr", '${_money.format(p['annual'])} / year'),
+                trailing: p['id'] == order['plan']
+                    ? const Icon(Icons.check_circle)
+                    : order.isEmpty && p['id'] == ref.read(apiClientProvider).selectedPlan
+                    ? Text(Tr.of(context)('Vorauswahl', 'Preselected'))
+                    : null,
               ),
             if (active == null) ...[
               const SizedBox(height: 16),
               EqButton(
-                label: 'Im Browser verwalten',
+                label: Tr.of(context)('Im Browser verwalten', 'Manage in browser'),
                 onPressed: () => payAction(
                   context,
                   () => ref.read(apiClientProvider).web(finance ? '/finance?page=subscription' : '/'),
                 ),
               ),
             ] else
-              const NoticeBanner('Die Abrechnung verwaltet das Unternehmen.'),
+              NoticeBanner(
+                Tr.of(context)('Die Abrechnung verwaltet das Unternehmen.', 'Billing is managed by your company.'),
+              ),
           ],
         );
       },

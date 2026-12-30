@@ -52,7 +52,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           context,
           t(
             'Die Datei konnte nicht geteilt werden.',
-            'Datoteke ni bilo mogoče deliti.',
+            'Unable to share file.',
           ),
           error: true,
         );
@@ -72,7 +72,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     if (copy != null && mounted) {
       showSnack(
         context,
-        t('Kopie als Entwurf angelegt.', 'Kopija ustvarjena kot osnutek.'),
+        t('Kopie als Entwurf angelegt.', 'Copy saved as draft.'),
       );
       context.pushReplacement('/finance/document/${copy.id}');
     }
@@ -94,7 +94,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         context,
         t(
           'Rechnungsentwurf aus dem Angebot erstellt.',
-          'Osnutek računa iz ponudbe je ustvarjen.',
+          'Invoice draft created from quote.',
         ),
       );
       context.pushReplacement('/finance/document/${inv.id}');
@@ -109,7 +109,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     return snap.when(
       loading: () => const SubPage(title: '…', child: LoadingList()),
       error: (e, _) => SubPage(
-        title: t('Dokument', 'Dokument'),
+        title: t('Dokument', 'Document'),
         child: ErrorView(
           error: e,
           onRetry: () => ref.read(financeProvider.notifier).reload(),
@@ -119,13 +119,13 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         final d = data.state.documents.where((x) => x.id == widget.id).firstOrNull;
         if (d == null) {
           return SubPage(
-            title: t('Dokument', 'Dokument'),
+            title: t('Dokument', 'Document'),
             child: StateMessage(
               icon: LucideIcons.searchX,
-              title: t('Nicht gefunden', 'Ni najdeno'),
+              title: t('Nicht gefunden', 'Not found'),
               body: t(
                 'Dieses Dokument existiert nicht mehr oder gehört zu einem anderen Unternehmen.',
-                'Ta dokument ne obstaja več ali pripada drugemu podjetju.',
+                'This document no longer exists or belongs to another company.',
               ),
             ),
           );
@@ -137,10 +137,10 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         );
         return SubPage(
           kicker: kindLabel(t, d.kind),
-          title: d.number ?? t('Entwurf', 'Osnutek'),
+          title: d.number ?? t('Entwurf', 'Draft'),
           actions: [
             IconButton(
-              tooltip: t('Weitere Aktionen', 'Dodatna dejanja'),
+              tooltip: t('Weitere Aktionen', 'More actions'),
               icon: const Icon(LucideIcons.ellipsis),
               onPressed: () => context.push('/finance/manage-document/${d.id}'),
             ),
@@ -166,7 +166,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                       ),
                       const SizedBox(width: 7),
                       Text(
-                        t('Bearbeiten', 'Uredi'),
+                        t('Bearbeiten', 'Edit'),
                         style: const TextStyle(
                           color: Eq.violet,
                           fontWeight: FontWeight.w700,
@@ -204,7 +204,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              '${t('Fällig', 'Zapadlost')}: ${d.dueDate}',
+                              '${t('Fällig', 'Due')}: ${d.dueDate}',
                               style: TextStyle(
                                 color: context.eq.muted,
                                 fontSize: 13,
@@ -227,7 +227,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                           ),
                           if (d.isUnpaid)
                             Text(
-                              '${fmt.money(d.outstandingCents)} ${t('offen', 'odprto')}',
+                              '${fmt.money(d.outstandingCents)} ${t('offen', 'outstanding')}',
                               style: const TextStyle(
                                 color: Eq.warning,
                                 fontWeight: FontWeight.w600,
@@ -247,7 +247,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                       Icon(LucideIcons.eye, size: 14, color: context.eq.muted),
                       const SizedBox(width: 6),
                       Text(
-                        t('Dokument vom Server', 'Dokument s strežnika'),
+                        t('Dokument vom Server', 'Document from server'),
                         style: TextStyle(
                           color: context.eq.muted,
                           fontSize: 12.5,
@@ -275,7 +275,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                   ),
                 ),
                 if (d.payments.isNotEmpty) ...[
-                  SectionTitle(t('Zahlungen', 'Plačila')),
+                  SectionTitle(t('Zahlungen', 'Payments')),
                   for (final p in d.payments)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
@@ -308,7 +308,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                 ],
                 const SizedBox(height: 18),
                 EqButton(
-                  label: t('PDF teilen', 'Deli PDF'),
+                  label: t('PDF teilen', 'Share PDF'),
                   icon: LucideIcons.share,
                   busy: _busy,
                   onPressed: () => _sharePdf(d),
@@ -319,7 +319,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                 if (d.isDraft && !data.needsSubscription && !ref.watch(activeCompaniesProvider).containsKey(true))
                   EqButton(
                     kind: BtnKind.secondary,
-                    label: !data.demo ? 'Ausstellung prüfen' : t('Testausstellung prüfen', 'Preveri testno izdajo'),
+                    label: !data.demo ? Tr.of(context)('Ausstellung prüfen', 'Review before issuing') : t('Testausstellung prüfen', 'Check test invoice'),
                     icon: LucideIcons.fileCheck,
                     onPressed: () => showIssueSheet(context, ref, d, data),
                   ),
@@ -327,7 +327,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                   const SizedBox(height: 10),
                   EqButton(
                     kind: BtnKind.secondary,
-                    label: t('Zahlung erfassen', 'Evidentiraj plačilo'),
+                    label: t('Zahlung erfassen', 'Entering the payment'),
                     icon: LucideIcons.banknote,
                     onPressed: () => showPaymentSheet(context, ref, d),
                   ),
@@ -336,7 +336,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                   const SizedBox(height: 10),
                   EqButton(
                     kind: BtnKind.secondary,
-                    label: t('In Rechnung umwandeln', 'Pretvori v račun'),
+                    label: t('In Rechnung umwandeln', 'Convert to invoice'),
                     trailingIcon: LucideIcons.arrowRight,
                     onPressed: () => _convert(d),
                   ),
@@ -344,7 +344,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                 const SizedBox(height: 10),
                 EqButton(
                   kind: BtnKind.ghost,
-                  label: t('Kopieren', 'Kopiraj'),
+                  label: t('Kopieren', 'Copy'),
                   icon: LucideIcons.copy,
                   onPressed: () => _duplicate(d),
                 ),
@@ -407,7 +407,7 @@ Future<void> showPaymentSheet(BuildContext context, WidgetRef ref, FinDoc d) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              t('Zahlung erfassen', 'Evidentiraj plačilo'),
+              t('Zahlung erfassen', 'Entering the payment'),
               style: TextStyle(
                 fontSize: 21,
                 fontWeight: FontWeight.w700,
@@ -419,13 +419,13 @@ Future<void> showPaymentSheet(BuildContext context, WidgetRef ref, FinDoc d) {
             Text(
               t(
                 'Nur manuell erfasst – es wird keine Bankbuchung ausgelöst.',
-                'Samo ročni vnos – bančna transakcija se ne sproži.',
+                'Manual record only. No bank transfer will be made.',
               ),
               style: TextStyle(color: context.eq.muted),
             ),
             const SizedBox(height: 18),
             EqField(
-              label: t('Betrag', 'Znesek'),
+              label: t('Betrag', 'Amount'),
               controller: amount,
               suffixText: '€',
               keyboardType: const TextInputType.numberWithOptions(
@@ -437,7 +437,7 @@ Future<void> showPaymentSheet(BuildContext context, WidgetRef ref, FinDoc d) {
             ),
             const SizedBox(height: 14),
             Labeled(
-              t('Zahlungsdatum', 'Datum plačila'),
+              t('Zahlungsdatum', 'Payment date'),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
                 onTap: () async {
@@ -465,12 +465,12 @@ Future<void> showPaymentSheet(BuildContext context, WidgetRef ref, FinDoc d) {
             ),
             const SizedBox(height: 14),
             EqField(
-              label: t('Referenz (optional)', 'Referenca (neobvezno)'),
+              label: t('Referenz (optional)', 'Reference (optional)'),
               controller: reference,
             ),
             const SizedBox(height: 20),
             EqButton(
-              label: t('Zahlung speichern', 'Shrani plačilo'),
+              label: t('Zahlung speichern', 'Save payment'),
               icon: LucideIcons.check,
               busy: busy,
               onPressed: () async {
@@ -602,10 +602,10 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
       showSnack(
         context,
         !widget.demo
-            ? 'Dokument ausgestellt: ${res.number}'
+            ? Tr.of(context)('Dokument ausgestellt: ${res.number}', 'Document issued: ${res.number}')
             : t(
                 'Testdokument ausgestellt: ${res.number ?? ''}',
-                'Testni dokument izdan: ${res.number ?? ''}',
+                'Test document issued: ${res.number ?? ''}',
               ),
       );
     }
@@ -628,7 +628,7 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              !widget.demo ? 'Ausstellung prüfen' : t('Testausstellung prüfen', 'Preveri testno izdajo'),
+              !widget.demo ? Tr.of(context)('Ausstellung prüfen', 'Review before issuing') : t('Testausstellung prüfen', 'Check test invoice'),
               style: TextStyle(
                 fontSize: 21,
                 fontWeight: FontWeight.w700,
@@ -639,17 +639,17 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
             const SizedBox(height: 4),
             Text(
               !widget.demo
-                  ? 'Sie stellen ein verbindliches Dokument mit fortlaufender Nummer aus. Der Versand erfolgt separat.'
+                  ? Tr.of(context)('Sie stellen ein verbindliches Dokument mit fortlaufender Nummer aus. Der Versand erfolgt separat.', 'You are issuing a binding document with a sequential number. Send it separately.')
                   : t(
                       'Prüft Pflichtfelder – keine Empfänger- oder Schema-Akzeptanz. Erstellt ein markiertes Testdokument.',
-                      'Preveri obvezna polja – ne sprejema prejemnika ali sheme. Ustvari označen testni dokument.',
+                      'Checks required fields only. Recipient and schema acceptance are not verified. Creates a marked test document.',
                     ),
               style: TextStyle(color: context.eq.muted, height: 1.45),
             ),
             const SizedBox(height: 16),
             if (widget.formats.isNotEmpty) ...[
               Labeled(
-                t('Rechnungsformat', 'Oblika računa'),
+                t('Rechnungsformat', 'Invoice format'),
                 child: Wrap(
                   spacing: 8,
                   children: [
@@ -702,7 +702,7 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
                         child: Text(
                           t(
                             'Alle Pflichtangaben sind vorhanden.',
-                            'Vsi obvezni podatki so prisotni.',
+                            'All required details are present.',
                           ),
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
@@ -712,7 +712,7 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
                 )
               else ...[
                 Text(
-                  t('Das fehlt noch:', 'Še manjka:'),
+                  t('Das fehlt noch:', 'Missing details:'),
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: context.eq.ink2,
@@ -746,7 +746,7 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
                 const SizedBox(height: 6),
                 EqButton(
                   kind: BtnKind.secondary,
-                  label: t('Firma & Design öffnen', 'Odpri podjetje in izgled'),
+                  label: t('Firma & Design öffnen', 'Open company and design'),
                   icon: LucideIcons.settings,
                   onPressed: () {
                     Navigator.pop(context);
@@ -765,7 +765,7 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
                   title: Text(
                     t(
                       'Ich bestätige die Angaben dieses Dokuments.',
-                      'Potrjujem podatke tega dokumenta.',
+                      'I confirm the details in this document.',
                     ),
                     style: const TextStyle(fontSize: 14),
                   ),
@@ -779,7 +779,7 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
                   title: Text(
                     t(
                       'Empfänger, Steuerbehandlung und Angaben in EUR sind geprüft.',
-                      'Gre za domači B2B račun v EUR.',
+                      'I have checked the recipient, tax treatment and amounts in EUR.',
                     ),
                     style: const TextStyle(fontSize: 14),
                   ),
@@ -787,8 +787,8 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
                 const SizedBox(height: 10),
                 EqButton(
                   label: !widget.demo
-                      ? 'Verbindlich ausstellen'
-                      : t('Testdokument ausstellen', 'Izdaj testni dokument'),
+                      ? Tr.of(context)('Verbindlich ausstellen', 'Confirm and issue')
+                      : t('Testdokument ausstellen', 'Issue test document'),
                   icon: LucideIcons.fileCheck,
                   busy: _busy,
                   onPressed: !_busy && _confirm && _scope ? _issue : null,

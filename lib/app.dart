@@ -325,7 +325,7 @@ class _EquitensaAppState extends ConsumerState<EquitensaApp> with WidgetsBinding
       darkTheme: buildTheme(brightness: Brightness.dark),
       themeMode: ref.watch(appearanceProvider),
       locale: Locale(lang),
-      supportedLocales: const [Locale('de'), Locale('sl')],
+      supportedLocales: const [Locale('de'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       // fl_chart still reads the bundled design libraries. Keep their theme in
       // sync until that dependency completes the Flutter 3.50 migration.

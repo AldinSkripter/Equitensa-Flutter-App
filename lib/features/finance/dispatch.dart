@@ -1,3 +1,4 @@
+import '../../core/i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,7 +36,7 @@ class _DispatchState extends ConsumerState<Dispatch> {
                 object(data['history'])['${entry.key}:${d.id}'] == null)
               {'id': entry.key, 'label': entry.value},
         ];
-        final provider = await choose('Buchhaltung', options);
+        final provider = await choose(Tr.of(context)('Buchhaltung', 'Accounting'), options);
         if (provider == null || !mounted) return;
         final path = '/finance/accounting/$provider';
         final body = <String, dynamic>{'document': d.id, 'confirm': true};
@@ -43,7 +44,7 @@ class _DispatchState extends ConsumerState<Dispatch> {
         if (provider == 'sevdesk') {
           final accounts = records((await api.postJson('$path/accounts', {'document': d.id}))['accounts']);
           if (!mounted) return;
-          final id = await choose('Konto wählen', accounts);
+          final id = await choose(Tr.of(context)('Konto wählen', 'Choose account'), accounts);
           if (id == null || !mounted) return;
           body['account'] = id;
           destination += ' · ${accounts.firstWhere((a) => a['id'] == id)['label']}';
@@ -54,10 +55,10 @@ class _DispatchState extends ConsumerState<Dispatch> {
         if (!await confirmAction(
               context,
               action == 'send'
-                  ? 'Original per E-Mail senden?'
+                  ? Tr.of(context)('Original per E-Mail senden?', 'Send original by email?')
                   : enabled
-                  ? 'Automatische Erinnerung aktivieren?'
-                  : 'Erinnerung deaktivieren?',
+                  ? Tr.of(context)('Automatische Erinnerung aktivieren?', 'Enable automatic reminders?')
+                  : Tr.of(context)('Erinnerung deaktivieren?', 'Disable reminders?'),
               '${d.number} · ${d.customer.email}',
             ) ||
             !mounted) {
@@ -70,7 +71,7 @@ class _DispatchState extends ConsumerState<Dispatch> {
           if (action == 'reminder') 'enabled': enabled,
         });
       }
-      if (mounted) showSnack(context, action == 'reminder' ? 'Einstellung gespeichert' : 'Versand bestätigt');
+      if (mounted) showSnack(context, action == 'reminder' ? Tr.of(context)('Einstellung gespeichert', 'Settings saved') : Tr.of(context)('Versand bestätigt', 'Delivery confirmed'));
     });
     if (!mounted) return;
     setState(() => busy = false);
@@ -83,9 +84,9 @@ class _DispatchState extends ConsumerState<Dispatch> {
       title: Text(title),
       children: [
         if (items.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(20),
-            child: Text('Keine verfügbaren Ziele. Verbindungen und bisherige Übertragungen prüfen.'),
+            child: Text(Tr.of(context)('Keine verfügbaren Ziele. Verbindungen und bisherige Übertragungen prüfen.', 'No destinations available. Check connections and previous transfers.')),
           ),
         for (final i in items)
           SimpleDialogOption(onPressed: () => Navigator.pop(ctx, i['id']), child: Text(i['label'].toString())),
@@ -108,7 +109,7 @@ class _DispatchState extends ConsumerState<Dispatch> {
         if (sent != null)
           Text("E-Mail · ${sent['reference']}")
         else if (d.customer.email.isNotEmpty)
-          button('send', 'Original per E-Mail senden'),
+          button('send', Tr.of(context)('Original per E-Mail senden', 'Email original')),
         if (d.isUnpaid &&
             snap.hasFeature('expenses') &&
             d.customer.email.isNotEmpty &&
@@ -116,13 +117,13 @@ class _DispatchState extends ConsumerState<Dispatch> {
           button(
             'reminder',
             object(snap.state.raw['reminders'])[d.id] == null
-                ? 'Zahlungserinnerung aktivieren'
-                : 'Zahlungserinnerung deaktivieren',
+                ? Tr.of(context)('Zahlungserinnerung aktivieren', 'Enable payment reminder')
+                : Tr.of(context)('Zahlungserinnerung deaktivieren', 'Disable payment reminder'),
           ),
         if (d.isInvoice &&
             snap.hasFeature('accounting') &&
             d.originals.any((f) => ['zugferd', 'xrechnung'].contains(f['format'])))
-          button('accounting', 'An Buchhaltung senden'),
+          button('accounting', Tr.of(context)('An Buchhaltung senden', 'Send to accounting')),
       ],
     );
   }

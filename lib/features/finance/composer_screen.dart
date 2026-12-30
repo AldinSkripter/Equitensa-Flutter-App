@@ -260,7 +260,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
         context,
         t(
           'Bitte Kunde, Positionen, Beträge und Datumsangaben prüfen.',
-          'Preverite stranko, postavke, zneske in datume.',
+          'Check the customer, items, amounts and dates.',
         ),
         error: true,
       );
@@ -282,7 +282,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
     if (!mounted) return;
     setState(() => _saving = false);
     if (res != null) {
-      showSnack(context, t('Entwurf gespeichert.', 'Osnutek shranjen.'));
+      showSnack(context, t('Entwurf gespeichert.', 'Draft saved.'));
       context.pushReplacement('/finance/document/${res.id}');
     }
   }
@@ -327,9 +327,9 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
     final fmt = fmtOf(ref);
     final snapAsync = ref.watch(financeProvider);
     return snapAsync.when(
-      loading: () => SubPage(title: t('Dokument', 'Dokument'), child: const LoadingList()),
+      loading: () => SubPage(title: t('Dokument', 'Document'), child: const LoadingList()),
       error: (e, _) => SubPage(
-        title: t('Dokument', 'Dokument'),
+        title: t('Dokument', 'Document'),
         child: ErrorView(
           error: e,
           onRetry: () => ref.read(financeProvider.notifier).reload(),
@@ -347,24 +347,24 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
               context: context,
               builder: (ctx) => AlertDialog(
                 title: Text(
-                  t('Entwurf verwerfen?', 'Zavržem osnutek?'),
+                  t('Entwurf verwerfen?', 'Discard draft?'),
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 content: Text(
                   t(
                     'Ihre nicht gespeicherten Eingaben gehen verloren.',
-                    'Vaši neshranjeni vnosi bodo izgubljeni.',
+                    'Your unsaved changes will be lost.',
                   ),
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: Text(t('Weiter bearbeiten', 'Nadaljuj z urejanjem')),
+                    child: Text(t('Weiter bearbeiten', 'Keep editing')),
                   ),
                   TextButton(
                     onPressed: () => Navigator.pop(ctx, true),
                     child: Text(
-                      t('Verwerfen', 'Zavrzi'),
+                      t('Verwerfen', 'Distinctive'),
                       style: const TextStyle(color: Eq.danger),
                     ),
                   ),
@@ -378,9 +378,9 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
             title: widget.editId != null
                 ? t(
                     'Aus dem Entwurf wird Ihr Dokument.',
-                    'Osnutek postane vaš dokument.',
+                    'Turn your draft into a document.',
                   )
-                : t('Ein neuer Auftrag.', 'Novo naročilo.'),
+                : t('Ein neuer Auftrag.', 'A new order.'),
             bottom: Row(
               children: [
                 if (p != null)
@@ -391,7 +391,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          t('Gesamt', 'Skupaj'),
+                          t('Gesamt', 'Total'),
                           style: TextStyle(
                             fontSize: 11.5,
                             color: context.eq.muted,
@@ -411,7 +411,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
                   ),
                 Expanded(
                   child: EqButton(
-                    label: t('Entwurf speichern', 'Shrani osnutek'),
+                    label: t('Entwurf speichern', 'Save draft'),
                     icon: LucideIcons.save,
                     busy: _saving,
                     onPressed: _save,
@@ -432,10 +432,10 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
                     child: Row(
                       children: [
                         for (final (i, label, icon) in [
-                          (0, t('Daten', 'Podatki'), LucideIcons.fileText),
+                          (0, t('Daten', 'Data'), LucideIcons.fileText),
                           (
                             1,
-                            t('Live-Dokument', 'Dokument v živo'),
+                            t('Live-Dokument', 'Live document'),
                             LucideIcons.eye,
                           ),
                         ])
@@ -499,7 +499,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
           Icon(LucideIcons.eye, size: 14, color: context.eq.muted),
           const SizedBox(width: 6),
           Text(
-            t('Live-Dokument', 'Dokument v živo'),
+            t('Live-Dokument', 'Live document'),
             style: TextStyle(
               color: context.eq.muted,
               fontSize: 12.5,
@@ -508,7 +508,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
           ),
           const Spacer(),
           Text(
-            _checking ? t('Wird berechnet…', 'Izračun…') : t('Serverseitig berechnet', 'Izračunano na strežniku'),
+            _checking ? t('Wird berechnet…', 'Calculating…') : t('Serverseitig berechnet', 'Calculated by the server'),
             style: TextStyle(color: context.eq.muted, fontSize: 12.5),
           ),
         ],
@@ -539,20 +539,20 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
           icon: LucideIcons.fileText,
           title: t(
             'Hier nimmt Ihr Dokument Form an.',
-            'Tukaj nastaja vaš dokument.',
+            'Your document preview will appear here.',
           ),
           body: _previewError != null
               ? errorMessage(t, _previewError!)
               : t(
                   'Kunden wählen und Leistungen eintragen. Die Vorschau zeigt die berechneten Werte, bevor Sie speichern.',
-                  'Izberite stranko in vnesite storitve. Predogled pokaže izračun pred shranjevanjem.',
+                  'Select customers and enter services. The preview shows the calculated values before saving them.',
                 ),
         ),
       const SizedBox(height: 10),
       Text(
         t(
           'Vorschau eines Entwurfs. PDF-Umbrüche können abweichen.',
-          'Predogled osnutka. Prelomi v PDF se lahko razlikujejo.',
+          'Preview a design. PDF changes may differ.',
         ),
         style: TextStyle(color: context.eq.faint, fontSize: 12),
       ),
@@ -565,7 +565,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
       key: const ValueKey('form'),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
-        _StepHeader('01', t('Die Grundlagen', 'Osnovni podatki')),
+        _StepHeader('01', t('Die Grundlagen', 'The basics')),
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
@@ -575,8 +575,8 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
           child: Row(
             children: [
               for (final (k, label) in [
-                ('invoice', t('Rechnung', 'Račun')),
-                ('offer', t('Angebot', 'Ponudba')),
+                ('invoice', t('Rechnung', 'Invoice')),
+                ('offer', t('Angebot', 'Quote')),
               ])
                 Expanded(
                   child: GestureDetector(
@@ -611,11 +611,11 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
         const SizedBox(height: 16),
         EqButton(
           kind: BtnKind.secondary,
-          label: t('Dokumentdesign anpassen', 'Prilagodi izgled dokumenta'),
+          label: t('Dokumentdesign anpassen', 'Customise document design'),
           onPressed: () async {
             final result = await editData(
               context,
-              title: t('Dokumentdesign', 'Izgled dokumenta'),
+              title: t('Dokumentdesign', 'Document design'),
               initial: {...snap.state.profile.raw, ...?_appearance},
               fields: documentStyleFields,
               save: (value) async {
@@ -627,17 +627,17 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
           },
         ),
         Labeled(
-          t('Kunde', 'Stranka'),
+          t('Kunde', 'Customer'),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
             onTap: () => _pickContact(snap),
             child: InputDecorator(
               decoration: InputDecoration(
-                errorText: _submitted && _contact == null ? t('Bitte Kunden wählen', 'Izberite stranko') : null,
+                errorText: _submitted && _contact == null ? t('Bitte Kunden wählen', 'Select a customer') : null,
                 suffixIcon: const Icon(LucideIcons.chevronDown, size: 18),
               ),
               child: Text(
-                _contact?.name ?? t('Kontakt auswählen', 'Izberite stik'),
+                _contact?.name ?? t('Kontakt auswählen', 'Select a contact'),
                 style: TextStyle(
                   fontWeight: FontWeight.w500,
                   fontSize: 15.5,
@@ -652,7 +652,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
           children: [
             Expanded(
               child: _DateField(
-                t('Ausgestellt', 'Izdano'),
+                t('Ausgestellt', 'Issued'),
                 _issue,
                 () => _pickDate(_issue, (v) => _issue = v),
               ),
@@ -660,7 +660,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: _DateField(
-                t('Leistung', 'Dobava'),
+                t('Leistung', 'Service date'),
                 _service,
                 () => _pickDate(_service, (v) => _service = v),
               ),
@@ -669,20 +669,20 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
         ),
         const SizedBox(height: 12),
         _DateField(
-          t('Fälligkeit', 'Zapadlost'),
+          t('Fälligkeit', 'Due date'),
           _due,
           () => _pickDate(_due, (v) => _due = v),
-          error: _due.compareTo(_issue) < 0 ? t('Vor dem Rechnungsdatum', 'Pred datumom računa') : null,
+          error: _due.compareTo(_issue) < 0 ? t('Vor dem Rechnungsdatum', 'Before invoice date') : null,
         ),
         const SizedBox(height: 14),
         EqField(
-          label: t('Referenz (optional)', 'Referenca (neobvezno)'),
+          label: t('Referenz (optional)', 'Reference (optional)'),
           controller: _reference,
           onChanged: (_) => _schedule(),
         ),
         _StepHeader(
           '02',
-          t('Ihre Leistungen', 'Vaše storitve'),
+          t('Ihre Leistungen', 'Your services'),
           trailing: '${_lines.length}/100',
         ),
         for (var i = 0; i < _lines.length; i++) ...[
@@ -691,7 +691,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
         ],
         EqButton(
           kind: BtnKind.secondary,
-          label: t('Position hinzufügen', 'Dodaj postavko'),
+          label: t('Position hinzufügen', 'Add item'),
           icon: LucideIcons.plus,
           onPressed: _lines.length >= 100
               ? null
@@ -709,7 +709,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
         const SizedBox(height: 12),
         EqButton(
           kind: BtnKind.secondary,
-          label: t('Aus Artikelkatalog hinzufügen', 'Dodaj iz kataloga'),
+          label: t('Aus Artikelkatalog hinzufügen', 'Add from catalogue'),
           onPressed: _lines.length >= 100
               ? null
               : () async {
@@ -746,20 +746,20 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
         if (_loadingTax)
           const LinearProgressIndicator()
         else if (_taxError != null)
-          TextButton(onPressed: _loadOptions, child: const Text('Steueroptionen erneut laden'))
+          TextButton(onPressed: _loadOptions, child: Text(Tr.of(context)('Steueroptionen erneut laden', 'Reload tax options')))
         else if (_contact != null && _options.isEmpty)
-          const NoticeBanner('Für diesen Empfänger ist keine Steuerbehandlung verfügbar.')
+          NoticeBanner(Tr.of(context)('Für diesen Empfänger ist keine Steuerbehandlung verfügbar.', 'No tax treatment available for this recipient.'))
         else if (_options.isNotEmpty) ...[
           DropdownButtonFormField<String>(
             key: ValueKey(_contact?.id),
             isExpanded: true,
             initialValue: _taxOption == null ? null : _taxTreatment,
-            decoration: const InputDecoration(labelText: 'Steuerbehandlung'),
+            decoration: InputDecoration(labelText: Tr.of(context)('Steuerbehandlung', 'Tax treatment')),
             items: [
               for (final option in _options)
                 DropdownMenuItem<String>(
                   value: option['id'],
-                  child: Text(taxLabels[option['id']] ?? option['id'], overflow: TextOverflow.ellipsis),
+                  child: Text(Tr.of(context).label(taxLabels[option['id']] ?? option['id']), overflow: TextOverflow.ellipsis),
                 ),
             ],
             onChanged: (v) {
@@ -784,7 +784,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
                   Input(
                     k,
                     taxLabels[k] ?? k,
-                    taxLabels[k] ?? k,
+                    Tr('en').label(taxLabels[k] ?? k),
                     kind: k == 'checkedOn'
                         ? 'date'
                         : k.endsWith('Confirmed') || k == 'vatVerified'
@@ -795,10 +795,10 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
               onChanged: _schedule,
             ),
         ],
-        _StepHeader('03', t('Die persönliche Note', 'Osebna nota')),
+        _StepHeader('03', t('Die persönliche Note', 'The personal note')),
         EqButton(
           kind: BtnKind.secondary,
-          label: t('Gespeichertes Dokumentdesign wählen', 'Izberi shranjeni izgled dokumenta'),
+          label: t('Gespeichertes Dokumentdesign wählen', 'Choose saved design'),
           onPressed: () async {
             final selected = await showModalBottomSheet<Data>(
               context: context,
@@ -821,7 +821,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
         ),
         const SizedBox(height: 16),
         EqField(
-          label: t('Nachricht für dieses Dokument', 'Sporočilo za ta dokument'),
+          label: t('Nachricht für dieses Dokument', 'Message for this document'),
           controller: _note,
           maxLines: 3,
           onChanged: (_) => setState(() {}),
@@ -831,8 +831,8 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
           DataFields(
             value: _einvoice,
             fields: const [
-              Input('contactName', 'Ansprechpartner für E-Rechnung', 'Kontakt za e-račun'),
-              Input('contactPhone', 'Telefon für E-Rechnung', 'Telefon za e-račun'),
+              Input('contactName', 'Ansprechpartner für E-Rechnung', 'E-invoice contact'),
+              Input('contactPhone', 'Telefon für E-Rechnung', 'E-invoice phone number'),
             ],
             onChanged: _schedule,
           ),
@@ -840,7 +840,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
             NoticeBanner(
               t(
                 'Strukturierter Testexport mit Backend-Validierung. Kein automatischer Versand.',
-                'Strukturiran testni izvoz s preverjanjem strežnika. Brez samodejnega pošiljanja.',
+                'Structured test export with server validation. No automatic delivery.',
               ),
             ),
           const SizedBox(height: 12),
@@ -851,7 +851,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: AsyncAction(
-                  label: '${t('Testexport', 'Testni izvoz')} · $format',
+                  label: '${t('Testexport', 'Test export')} · $format',
                   action: () async {
                     if (!_valid) throw StateError('FINANCE_INVALID_INPUT');
                     await downloadFile(
@@ -908,7 +908,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
                 child: Text(
                   t(
                     'Serverseitig berechnet – verbindlich',
-                    'Izračunano na strežniku – zavezujoče',
+                    'Calculated by the server · final',
                   ),
                   style: TextStyle(
                     color: context.eq.muted,
@@ -926,10 +926,10 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          row('Netto', p?.netCents),
-          row(t('USt.', 'DDV'), p?.taxCents),
+          row(Tr.of(context)('Netto', 'Net'), p?.netCents),
+          row(t('USt.', 'VAT'), p?.taxCents),
           const Divider(height: 18),
-          row(t('Gesamt', 'Skupaj'), p?.grossCents, big: true),
+          row(t('Gesamt', 'Total'), p?.grossCents, big: true),
           if (_previewError != null) ...[
             const SizedBox(height: 8),
             NoticeBanner(errorMessage(t, _previewError!), color: Eq.danger),
@@ -952,10 +952,10 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
       bool positive = false,
     }) {
       if (!_submitted) return null;
-      if (c.text.trim().isEmpty) return t('Pflichtfeld', 'Obvezno polje');
+      if (c.text.trim().isEmpty) return t('Pflichtfeld', 'Required');
       if (number) {
         final v = _LineForm.num(c.text);
-        if (v == null || (positive && v <= 0)) return t('Ungültig', 'Neveljavno');
+        if (v == null || (positive && v <= 0)) return t('Ungültig', 'Invalid');
       }
       return null;
     }
@@ -968,7 +968,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
           Row(
             children: [
               Kicker(
-                '${t('Position', 'Postavka')} ${(i + 1).toString().padLeft(2, '0')}',
+                '${t('Position', 'Item')} ${(i + 1).toString().padLeft(2, '0')}',
               ),
               const Spacer(),
               _MiniBtn(
@@ -1024,7 +1024,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
           ),
           const SizedBox(height: 12),
           Labeled(
-            t('Beschreibung', 'Opis'),
+            t('Beschreibung', 'Description'),
             child: TextField(
               controller: l.desc,
               maxLines: 2,
@@ -1034,7 +1034,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
                 counterText: '',
                 hintText: t(
                   'Was haben Sie für Ihren Kunden geleistet?',
-                  'Kaj ste opravili za stranko?',
+                  'What have you done for your customer?',
                 ),
                 errorText: err(l.desc),
               ),
@@ -1047,7 +1047,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
             children: [
               Expanded(
                 child: EqField(
-                  label: t('Menge', 'Količina'),
+                  label: t('Menge', 'Quantity'),
                   controller: l.qty,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -1060,7 +1060,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: EqField(
-                  label: t('Einheit', 'Enota'),
+                  label: t('Einheit', 'Unit'),
                   controller: l.unit,
                   onChanged: (_) => _schedule(),
                 ),
@@ -1074,7 +1074,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
               Expanded(
                 flex: 3,
                 child: Labeled(
-                  t('Preis netto', 'Neto cena'),
+                  t('Preis netto', 'Price net'),
                   child: TextField(
                     controller: l.price,
                     keyboardType: const TextInputType.numberWithOptions(
@@ -1093,7 +1093,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
               Expanded(
                 flex: 2,
                 child: EqField(
-                  label: t('Rabatt %', 'Popust %'),
+                  label: t('Rabatt %', 'Discount %'),
                   controller: l.discount,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -1106,7 +1106,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
           ),
           const SizedBox(height: 14),
           Labeled(
-            t('USt. %', 'DDV %'),
+            t('USt. %', 'VAT. %'),
             child: Wrap(
               spacing: 8,
               runSpacing: 6,
@@ -1287,7 +1287,7 @@ class _ContactPicker extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Text(
-                    t('Kontakt auswählen', 'Izberite stik'),
+                    t('Kontakt auswählen', 'Select a contact'),
                     style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w700,
@@ -1301,7 +1301,7 @@ class _ContactPicker extends ConsumerWidget {
                     context.push('/finance/contact');
                   },
                   icon: const Icon(LucideIcons.plus, size: 16),
-                  label: Text(t('Neu', 'Nov')),
+                  label: Text(t('Neu', 'New')),
                 ),
               ],
             ),
@@ -1310,10 +1310,10 @@ class _ContactPicker extends ConsumerWidget {
             child: contacts.isEmpty
                 ? StateMessage(
                     icon: LucideIcons.users,
-                    title: t('Noch keine Kontakte', 'Še ni stikov'),
+                    title: t('Noch keine Kontakte', 'No contacts yet'),
                     body: t(
                       'Legen Sie Ihren ersten Kunden an.',
-                      'Dodajte prvo stranko.',
+                      'Add your first customer.',
                     ),
                   )
                 : ListView.separated(

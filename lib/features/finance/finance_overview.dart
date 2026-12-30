@@ -68,10 +68,10 @@ class FinanceOverviewScreen extends ConsumerWidget {
           children: [
             PageHeader(
               kicker: 'Equitensa Finance / ${s.country.code}',
-              title: t('Übersicht', 'Pregled'),
+              title: t('Übersicht', 'Overview'),
               subtitle: t(
                 'Ein klarer Platz für Ihre Rechnungen und Belege.',
-                'Jasno mesto za vaše račune in dokumente.',
+                'Manage your invoices and receipts in one place.',
               ),
             ).animate().fadeIn(duration: 400.ms),
             if (snap.demo) ...[
@@ -79,7 +79,7 @@ class FinanceOverviewScreen extends ConsumerWidget {
               NoticeBanner(
                 t(
                   'Testmodus: Dokumente sind Entwürfe oder markierte Testdokumente. Direktversand, Bankanbindung und echte Abrechnung sind noch nicht freigegeben.',
-                  'Testni način: dokumenti so osnutki ali označeni testni dokumenti. Neposredno pošiljanje, bančna povezava in obračun še niso sproščeni.',
+                  'Test mode: drafts and marked test documents only. Direct delivery, bank connections and live billing are unavailable.',
                 ),
               ),
             ],
@@ -104,7 +104,7 @@ class FinanceOverviewScreen extends ConsumerWidget {
                         _Kpi(
                           label: t(
                             'Erfasste Zahlungen',
-                            'Evidentirana plačila',
+                            'Payments received',
                           ),
                           cents: paid,
                           icon: LucideIcons.arrowDownLeft,
@@ -112,22 +112,22 @@ class FinanceOverviewScreen extends ConsumerWidget {
                           fmt: fmt,
                         ),
                         _Kpi(
-                          label: t('Offene Forderungen', 'Odprte terjatve'),
+                          label: t('Offene Forderungen', 'Outstanding receivables'),
                           cents: open,
                           icon: LucideIcons.arrowUpRight,
                           color: Eq.violet,
                           fmt: fmt,
-                          note: overdue > 0 ? '${fmt.money(overdue)} ${t('überfällig', 'zapadlo')}' : null,
+                          note: overdue > 0 ? '${fmt.money(overdue)} ${t('überfällig', 'overdue')}' : null,
                         ),
                         _Kpi(
-                          label: t('Erfasste Ausgaben', 'Evidentirani stroški'),
+                          label: t('Erfasste Ausgaben', 'Recorded expenses'),
                           cents: expenses,
                           icon: LucideIcons.wallet,
                           color: Eq.warning,
                           fmt: fmt,
                         ),
                         _CountKpi(
-                          label: t('Dokumententwürfe', 'Osnutki dokumentov'),
+                          label: t('Dokumententwürfe', 'Document drafts'),
                           count: drafts,
                           icon: LucideIcons.fileText,
                         ),
@@ -144,10 +144,10 @@ class FinanceOverviewScreen extends ConsumerWidget {
                       .toList(),
             ),
             SectionTitle(
-              t('Zuletzt bearbeitet', 'Nazadnje urejeno'),
+              t('Zuletzt bearbeitet', 'Recently edited'),
               trailing: TextButton(
                 onPressed: () => context.go('/finance/sales'),
-                child: Text(t('Alle', 'Vsi')),
+                child: Text(t('Alle', 'All')),
               ),
             ),
             if (recent.isEmpty)
@@ -163,7 +163,7 @@ class FinanceOverviewScreen extends ConsumerWidget {
                     Text(
                       t(
                         'Raum für den nächsten Auftrag.',
-                        'Prostor za naslednje naročilo.',
+                        'Room for the next order.',
                       ),
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
@@ -174,7 +174,7 @@ class FinanceOverviewScreen extends ConsumerWidget {
                     Text(
                       t(
                         'Erstellen Sie Ihren ersten Entwurf – Beträge berechnet der Server.',
-                        'Ustvarite prvi osnutek – zneske izračuna strežnik.',
+                        'Create your first draft. The server calculates the amounts.',
                       ),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: context.eq.muted),
@@ -237,7 +237,7 @@ class _Hero extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Kicker(
-              t('Ihr finanzieller Freiraum', 'Vaš finančni prostor'),
+              t('Ihr finanzieller Freiraum', 'Your finances'),
               color: const Color(0xFFC9B8FF),
             ),
           ],
@@ -251,7 +251,7 @@ class _Hero extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    t('Alles im Fluss.', 'Vse teče.'),
+                    t('Alles im Fluss.', 'Everything in motion.'),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 30,
@@ -261,7 +261,7 @@ class _Hero extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    t('Alles in Ihrer Hand.', 'Vse v vaših rokah.'),
+                    t('Alles in Ihrer Hand.', 'Everything in your hands.'),
                     style: const TextStyle(
                       color: Color(0xFF9B83F2),
                       fontSize: 25,
@@ -277,7 +277,7 @@ class _Hero extends StatelessWidget {
             ProgressRing(
               value: share,
               size: 112,
-              caption: t('bezahlt', 'plačano'),
+              caption: t('bezahlt', 'paid'),
             ),
           ],
         ),
@@ -302,7 +302,7 @@ class _Hero extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    t('bezahlt', 'plačano'),
+                    t('bezahlt', 'paid'),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.6),
                       fontSize: 12.5,
@@ -332,7 +332,7 @@ class _Hero extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    t('noch offen', 'še odprto'),
+                    t('noch offen', 'outstanding'),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.6),
                       fontSize: 12.5,
@@ -507,7 +507,7 @@ class DocTile extends ConsumerWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${doc.number ?? t('Entwurf', 'Osnutek')} · ${doc.issueDate} · ${kindLabel(t, doc.kind)}',
+                  '${doc.number ?? t('Entwurf', 'Draft')} · ${doc.issueDate} · ${kindLabel(t, doc.kind)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: context.eq.muted, fontSize: 12.5),

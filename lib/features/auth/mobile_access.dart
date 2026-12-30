@@ -37,10 +37,10 @@ class _AccessState extends ConsumerState<MobileAccess> {
   Widget build(BuildContext context) {
     final t = trOf(ref);
     final title = switch (widget.page) {
-      'finance' => t('Finance verwalten', 'Upravljanje Finance'),
-      'security' => t('Kontosicherheit', 'Varnost računa'),
-      'retention' => t('Datenschutz', 'Zasebnost'),
-      _ => t('Paket & Abrechnung', 'Paket in obračun'),
+      'finance' => t('Finance verwalten', 'Manage Finance'),
+      'security' => t('Kontosicherheit', 'Account security'),
+      'retention' => t('Datenschutz', 'Privacy policy'),
+      _ => t('Paket & Abrechnung', 'Plan & billing'),
     };
     return Scaffold(
       body: SafeArea(
@@ -62,16 +62,16 @@ class _AccessState extends ConsumerState<MobileAccess> {
                   Text(
                     t(
                       'Öffnen Sie Equitensa im Browser. Kehren Sie anschließend zur App zurück.',
-                      'Odprite Equitensa v brskalniku in se nato vrnite v aplikacijo.',
+                      'Open Equitensa in your browser, then return to the app.',
                     ),
                   ),
                   const SizedBox(height: 24),
                   EqButton(
-                    label: t('Im Browser öffnen', 'Odpri v brskalniku'),
+                    label: t('Im Browser öffnen', 'Open in browser'),
                     busy: busy,
                     onPressed: open,
                   ),
-                  if (failed) Text(t('Bitte erneut versuchen.', 'Poskusite znova.')),
+                  if (failed) Text(t('Bitte erneut versuchen.', 'Please try again.')),
                 ],
               ),
             ),
@@ -102,7 +102,7 @@ class _DeviceConsentState extends ConsumerState<DeviceConsent> {
     } on ApiException catch (e) {
       if (mounted) setState(() => error = errorMessage(trOf(ref), e));
     } catch (_) {
-      if (mounted) setState(() => error = 'Verbindung fehlgeschlagen. Bitte erneut versuchen.');
+      if (mounted) setState(() => error = Tr.of(context)('Verbindung fehlgeschlagen. Bitte erneut versuchen.', 'Connection failed. Please try again.'));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -120,7 +120,7 @@ class _DeviceConsentState extends ConsumerState<DeviceConsent> {
         children: [
           Icon(Icons.phonelink_lock, size: 48, color: Theme.of(context).colorScheme.primary),
           const SizedBox(height: 20),
-          Text(t('Dieses Gerät verbinden?', 'Povežem to napravo?'), style: Theme.of(context).textTheme.headlineSmall),
+          Text(t('Dieses Gerät verbinden?', 'Connect this device?'), style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 18),
           GlassCard(
             child: Column(
@@ -132,7 +132,7 @@ class _DeviceConsentState extends ConsumerState<DeviceConsent> {
                 Text(
                   t(
                     'Die App darf Pay- und Finance-Daten mit Ihren Berechtigungen lesen und ändern.',
-                    'Aplikacija lahko bere in spreminja podatke Pay in Finance v okviru vaših dovoljenj.',
+                    'The app can read and update Pay and Finance data within your permissions.',
                   ),
                 ),
               ],
@@ -140,10 +140,10 @@ class _DeviceConsentState extends ConsumerState<DeviceConsent> {
           ),
           const SizedBox(height: 20),
           if (error != null) Text(error!),
-          EqButton(label: t('Zugriff erlauben', 'Dovoli dostop'), busy: busy, onPressed: connect),
+          EqButton(label: t('Zugriff erlauben', 'Allow access'), busy: busy, onPressed: connect),
           TextButton(
             onPressed: busy ? null : () => ref.read(sessionProvider.notifier).logout(),
-            child: Text(t('Abbrechen', 'Prekliči')),
+            child: Text(t('Abbrechen', 'Cancel')),
           ),
         ],
       ),

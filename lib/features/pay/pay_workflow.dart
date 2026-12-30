@@ -11,14 +11,14 @@ import 'pay_readiness.dart';
 
 const factors = ['skills', 'effort', 'responsibility', 'conditions'];
 const factorNames = ['Fähigkeiten', 'Belastung', 'Verantwortung', 'Arbeitsbedingungen'];
-const factorSl = ['Spretnosti', 'Napor', 'Odgovornost', 'Delovne razmere'];
+const factorEn = ['Skills', 'Effort', 'Responsibility', 'Working conditions'];
 const profileInputs = [
-  Input('legalName', 'Rechtlicher Firmenname', 'Pravni naziv podjetja', required: true),
-  Input('headcount', 'Beschäftigte insgesamt', 'Skupno število zaposlenih', kind: 'number', required: true),
+  Input('legalName', 'Rechtlicher Firmenname', 'Legal company name', required: true),
+  Input('headcount', 'Beschäftigte insgesamt', 'Total employees', kind: 'number', required: true),
   Input(
     'payrollComplete',
     'Alle Entgeltbestandteile und bezahlten Stunden geprüft',
-    'Preverjene vse sestavine plačila in plačane ure',
+    'All pay components and paid hours checked',
     kind: 'bool',
   ),
 ];
@@ -29,7 +29,7 @@ class PayWorkflowScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = trOf(ref);
     return RemotePage(
-      title: t('Bericht vorbereiten', 'Priprava poročila'),
+      title: t('Bericht vorbereiten', 'Prepare report'),
       load: (ref) async {
         final api = ref.read(apiClientProvider), year = ref.read(payYearProvider);
         final responses = await Future.wait([
@@ -129,109 +129,109 @@ class PayWorkflowScreen extends ConsumerWidget {
               'data',
               description: t(
                 'Jahresdaten importieren oder aus monatlichen Abrechnungen abschließen.',
-                'Uvozite letne podatke ali jih zaključite iz mesečnih obračunov.',
+                'Import annual data or finalise monthly payroll.',
               ),
             ),
             entryCard(
               context,
-              t('1 · Daten importieren', '1 · Uvoz podatkov'),
-              t('Jahresdaten oder monatliche Abrechnung', 'Letni podatki ali mesečni obračun'),
+              t('1 · Daten importieren', '1 · Import data'),
+              t('Jahresdaten oder monatliche Abrechnung', 'Annual data or monthly payroll'),
               onTap: () => context.push('/pay/import'),
             ),
             if (employer['snapshotId'] == null)
-              NoticeBanner(t('Zuerst Gehaltsdaten importieren.', 'Najprej uvozite podatke o plačah.'))
+              NoticeBanner(t('Zuerst Gehaltsdaten importieren.', 'Import payroll data first.'))
             else ...[
               if (!current)
                 NoticeBanner(
                   t(
                     'Neuer Datenstand: Angaben und Freigaben erneut prüfen.',
-                    'Nov podatkovni posnetek: ponovno preverite podatke in potrditve.',
+                    'New dataset: review details and approvals again.',
                   ),
                 ),
               section('profile'),
               entryCard(
                 context,
-                t('2 · Unternehmensprofil', '2 · Profil podjetja'),
+                t('2 · Unternehmensprofil', '2 · Company profile'),
                 object(workflow['profile'])['legalName']?.toString() ?? '',
-                onTap: () => editSection('profile', t('Unternehmensprofil', 'Profil podjetja'), profileInputs),
+                onTap: () => editSection('profile', t('Unternehmensprofil', 'Company profile'), profileInputs),
               ),
               section(
                 'categories',
                 description: t(
                   'Kriterien vereinbaren, Tätigkeiten vergleichen und die Bewertung mit Belegen dokumentieren.',
-                  'Dogovorite merila, primerjajte delovna mesta in dokumentirajte vrednotenje z dokazili.',
+                  'Agree criteria, compare jobs and document the evaluation with evidence.',
                 ),
               ),
               entryCard(
                 context,
-                t('3 · Vereinbarung der Kriterien', '3 · Dogovor o merilih'),
+                t('3 · Vereinbarung der Kriterien', '3 · Agree criteria'),
                 switch (object(workflow['criteriaAgreement'])['status']) {
-                  'agreed' => t('Mit Vertretung vereinbart', 'Dogovorjeno s predstavniki'),
+                  'agreed' => t('Mit Vertretung vereinbart', 'Agreed with representatives'),
                   'no_representatives' => t(
                     'Keine Arbeitnehmervertretung dokumentiert',
-                    'Dokumentirana odsotnost predstavnikov',
+                    'No employee representation recorded',
                   ),
-                  _ => t('Vereinbarung noch offen', 'Dogovor je še odprt'),
+                  _ => t('Vereinbarung noch offen', 'Agreement pending'),
                 },
-                onTap: () => editSection('criteriaAgreement', t('Vereinbarung', 'Dogovor'), [
+                onTap: () => editSection('criteriaAgreement', t('Vereinbarung', 'Agreement'), [
                   Input(
                     'status',
                     'Stand',
-                    'Stanje',
+                    'Status',
                     options: {
-                      'pending': t('Offen', 'Odprto'),
-                      'agreed': t('Mit Vertretung vereinbart', 'Dogovorjeno s predstavniki'),
-                      'no_representatives': t('Keine Arbeitnehmervertretung', 'Brez predstavnikov delavcev'),
+                      'pending': t('Offen', 'Open'),
+                      'agreed': t('Mit Vertretung vereinbart', 'Agreed with representatives'),
+                      'no_representatives': t('Keine Arbeitnehmervertretung', 'No employee representation'),
                     },
                   ),
-                  const Input('note', 'Begründung / Referenz', 'Obrazložitev / referenca', kind: 'long'),
+                  const Input('note', 'Begründung / Referenz', 'Reason or reference', kind: 'long'),
                 ]),
               ),
-              SectionTitle(t('Gleiche und gleichwertige Arbeit', 'Enako in enakovredno delo')),
+              SectionTitle(t('Gleiche und gleichwertige Arbeit', 'Equal work and work of equal value')),
               for (final category in categories)
                 entryCard(
                   context,
                   category['category'].toString(),
-                  t('Vier Kriterien dokumentieren', 'Dokumentirajte štiri merila'),
+                  t('Vier Kriterien dokumentieren', 'Document four criteria'),
                   trailing: const Icon(LucideIcons.pencil, size: 17),
                   onTap: () => editCategory('classification', category['category'].toString(), [
                     for (var i = 0; i < 4; i++)
-                      Input(factors[i], factorNames[i], factorSl[i], kind: 'long', required: true),
+                      Input(factors[i], factorNames[i], factorEn[i], kind: 'long', required: true),
                   ]),
                 ),
               entryCard(
                 context,
-                t('Arbeitsbewertung · Methodik', 'Vrednotenje dela · metodologija'),
+                t('Arbeitsbewertung · Methodik', 'Job evaluation · method'),
                 switch (object(workflow['jobEvaluation'])['mode']) {
-                  'documented' => t('Dokumentiertes Verfahren', 'Dokumentirana metoda'),
-                  'scored' => t('Punktebewertung', 'Točkovanje'),
-                  _ => t('Bewertungsmethode festlegen', 'Določite metodo vrednotenja'),
+                  'documented' => t('Dokumentiertes Verfahren', 'Documented procedure'),
+                  'scored' => t('Punktebewertung', 'Point scoring'),
+                  _ => t('Bewertungsmethode festlegen', 'Set evaluation method'),
                 },
-                onTap: () => editSection('jobEvaluation', t('Arbeitsbewertung', 'Vrednotenje dela'), [
+                onTap: () => editSection('jobEvaluation', t('Arbeitsbewertung', 'Job evaluation'), [
                   Input(
                     'mode',
                     'Verfahren',
-                    'Metoda',
+                    'Procedure',
                     options: {
-                      'documented': t('Dokumentiert', 'Dokumentirano'),
-                      'scored': t('Punktebewertung', 'Točkovanje'),
+                      'documented': t('Dokumentiert', 'Documented'),
+                      'scored': t('Punktebewertung', 'Point scoring'),
                     },
                   ),
-                  const Input('methodology', 'Methodik', 'Metodologija', kind: 'long'),
-                  const Input('reference', 'Beleg / Referenz', 'Dokazilo / referenca'),
-                  const Input('assessedBy', 'Bewertet durch', 'Ocenil'),
-                  const Input('assessedOn', 'Bewertet am (YYYY-MM-DD)', 'Datum ocene (YYYY-MM-DD)', kind: 'date'),
+                  const Input('methodology', 'Methodik', 'Methodology', kind: 'long'),
+                  const Input('reference', 'Beleg / Referenz', 'Evidence or reference'),
+                  const Input('assessedBy', 'Bewertet durch', 'Rated by'),
+                  const Input('assessedOn', 'Bewertet am (YYYY-MM-DD)', 'Evaluated on (YYYY-MM-DD)', kind: 'date'),
                   const Input(
                     'genderNeutralConfirmed',
                     'Geschlechtsneutrale Anwendung geprüft',
-                    'Preverjena spolno nevtralna uporaba',
+                    'Gender-neutral application verified',
                     kind: 'bool',
                   ),
                   for (var i = 0; i < 4; i++)
                     Input(
                       'weights.${factors[i]}',
                       '${factorNames[i]} · Gewicht % (zusammen 100)',
-                      '${factorSl[i]} · utež % (skupaj 100)',
+                      '${factorEn[i]} · weight % (total 100)',
                       kind: 'number',
                     ),
                 ]),
@@ -239,7 +239,7 @@ class PayWorkflowScreen extends ConsumerWidget {
               for (final category in categories)
                 entryCard(
                   context,
-                  '${t('Bewertung', 'Vrednotenje')}: ${category['category']}',
+                  '${t('Bewertung', 'Evaluation')}: ${category['category']}',
                   (category['titles'] as List? ?? []).join(' · '),
                   onTap: () async {
                     final evaluation = object(workflow['jobEvaluation']);
@@ -260,23 +260,23 @@ class PayWorkflowScreen extends ConsumerWidget {
                         const Input(
                           'rationale',
                           'Zuordnung und Begründung',
-                          'Razvrstitev in obrazložitev',
+                          'Mapping and justification',
                           kind: 'long',
                         ),
-                        const Input('evidence', 'Belege', 'Dokazila', kind: 'long'),
+                        const Input('evidence', 'Belege', 'Receipts', kind: 'long'),
                         if (evaluation['mode'] == 'scored')
                           for (var j = 0; j < titles.length; j++) ...[
                             for (var i = 0; i < 4; i++)
                               Input(
                                 'roles.$j.scores.${factors[i]}',
                                 '${titles[j]} · ${factorNames[i]} (1–5)',
-                                '${titles[j]} · ${factorSl[i]} (1–5)',
+                                '${titles[j]} · ${factorEn[i]} (1–5)',
                                 kind: 'number',
                               ),
                             Input(
                               'roles.$j.evidence',
                               '${titles[j]} · Belege',
-                              '${titles[j]} · Dokazila',
+                              '${titles[j]} · evidence',
                               kind: 'long',
                             ),
                           ],
@@ -294,15 +294,15 @@ class PayWorkflowScreen extends ConsumerWidget {
                 ),
               entryCard(
                 context,
-                t('4 · Analyse', '4 · Analiza'),
-                t('Kennzahlen und Gruppen vergleichen', 'Primerjajte kazalnike in skupine'),
+                t('4 · Analyse', '4 · Analysis'),
+                t('Kennzahlen und Gruppen vergleichen', 'Compare metrics and groups'),
                 onTap: () => context.push('/pay'),
               ),
               section(
                 'reviews',
                 description: t(
                   'Die erforderlichen Erklärungen und Maßnahmen ergeben sich aus der Serveranalyse.',
-                  'Zahtevana pojasnila in ukrepi izhajajo iz strežniške analize.',
+                  'The server analysis determines which explanations and actions are required.',
                 ),
               ),
               for (final category in categories)
@@ -310,29 +310,29 @@ class PayWorkflowScreen extends ConsumerWidget {
                   context,
                   category['category'].toString(),
                   object(object(workflow['reviews'])[category['category']])['explanation']?.toString() ??
-                      t('Prüfung offen', 'Pregled je odprt'),
+                      t('Prüfung offen', 'Review pending'),
                   onTap: () => editCategory('reviews', category['category'].toString(), const [
-                    Input('explanation', 'Objektive Begründung', 'Objektivna obrazložitev', kind: 'long'),
+                    Input('explanation', 'Objektive Begründung', 'Objective justification', kind: 'long'),
                     Input(
                       'justified',
                       'Unterschied objektiv gerechtfertigt',
-                      'Razlika je objektivno utemeljena',
+                      'Difference objectively justified',
                       kind: 'bool',
                     ),
-                    Input('action', 'Maßnahme', 'Ukrep', kind: 'long'),
-                    Input('owner', 'Verantwortlich', 'Odgovorna oseba'),
-                    Input('due', 'Frist (YYYY-MM-DD)', 'Rok (YYYY-MM-DD)', kind: 'date'),
-                    Input('proof.completedOn', 'Abhilfe abgeschlossen am', 'Odprava zaključena dne', kind: 'date'),
-                    Input('proof.evidence', 'Abhilfe · Beleg', 'Odprava · dokazilo', kind: 'long'),
-                    Input('proof.verifiedBy', 'Geprüft durch', 'Preveril'),
-                    Input('proof.verifiedOn', 'Geprüft am', 'Preverjeno dne', kind: 'date'),
-                    Input('proof.verification', 'Ergebnis der Prüfung', 'Rezultat preverjanja', kind: 'long'),
-                    Input('proof.baselineSnapshotId', 'Vorheriger Datenstand', 'Prejšnji podatkovni posnetek'),
-                    Input('proof.targetSnapshotId', 'Geprüfter Datenstand', 'Preverjeni podatkovni posnetek'),
+                    Input('action', 'Maßnahme', 'Action', kind: 'long'),
+                    Input('owner', 'Verantwortlich', 'Responsible'),
+                    Input('due', 'Frist (YYYY-MM-DD)', 'Deadline (YYYY-MM-DD)', kind: 'date'),
+                    Input('proof.completedOn', 'Abhilfe abgeschlossen am', 'Remedy completed on', kind: 'date'),
+                    Input('proof.evidence', 'Abhilfe · Beleg', 'Evidence of remedy', kind: 'long'),
+                    Input('proof.verifiedBy', 'Geprüft durch', 'Tested by'),
+                    Input('proof.verifiedOn', 'Geprüft am', 'Tested on', kind: 'date'),
+                    Input('proof.verification', 'Ergebnis der Prüfung', 'Review result', kind: 'long'),
+                    Input('proof.baselineSnapshotId', 'Vorheriger Datenstand', 'Previous dataset'),
+                    Input('proof.targetSnapshotId', 'Geprüfter Datenstand', 'Reviewed dataset'),
                     Input(
                       'remedied',
                       'Abhilfe nachweislich abgeschlossen',
-                      'Odprava dokazano zaključena',
+                      'Remedy completion verified',
                       kind: 'bool',
                     ),
                   ]),
@@ -345,23 +345,23 @@ class PayWorkflowScreen extends ConsumerWidget {
                 t: t,
                 description: t(
                   'Separate Vollständigkeitsprüfung für die gemeinsame Bewertung nach Art. 10. Der Berichtsstatus allein bestätigt diese Unterlagen nicht.',
-                  'Ločeno preverjanje popolnosti skupne ocene po členu 10. Stanje poročila samo ne potrjuje teh dokumentov.',
+                  'Separate completeness check for the joint assessment under Article 10. Report status alone does not confirm this documentation.',
                 ),
               ),
               for (final assessment in records(readiness['assessments']))
                 NoticeBanner(
-                  '${assessment['category']} · ${assessment['jointAssessmentRequired'] == true ? t('Gemeinsame Bewertung erforderlich', 'Skupna ocena je obvezna') : t('Prüffrist laut Server', 'Rok za pregled po strežniku')}: ${assessment['deadline'] ?? t('Berichtsdatum ergänzen', 'Dopolnite datum poročanja')}',
+                  '${assessment['category']} · ${assessment['jointAssessmentRequired'] == true ? t('Gemeinsame Bewertung erforderlich', 'Joint assessment required') : t('Prüffrist laut Server', 'Server review deadline')}: ${assessment['deadline'] ?? t('Berichtsdatum ergänzen', 'Add reporting date')}',
                 ),
               entryCard(
                 context,
-                t('Frühere Maßnahmen und gemeinsame Prüfung', 'Prejšnji ukrepi in skupni pregled'),
+                t('Frühere Maßnahmen und gemeinsame Prüfung', 'Previous actions and joint review'),
                 '',
-                onTap: () => editSection('assessment', t('Gemeinsame Bewertung', 'Skupna ocena'), const [
-                  Input('previousMeasures', 'Wirkung früherer Maßnahmen', 'Učinek prejšnjih ukrepov', kind: 'long'),
+                onTap: () => editSection('assessment', t('Gemeinsame Bewertung', 'Joint assessment'), const [
+                  Input('previousMeasures', 'Wirkung früherer Maßnahmen', 'Impact of previous actions', kind: 'long'),
                   Input(
                     'jointReviewConfirmed',
                     'Gemeinsam mit der Vertretung geprüft',
-                    'Skupaj pregledano s predstavniki',
+                    'Reviewed with employee representatives',
                     kind: 'bool',
                   ),
                 ]),
@@ -369,7 +369,7 @@ class PayWorkflowScreen extends ConsumerWidget {
               for (final category in categories)
                 entryCard(
                   context,
-                  '${t('Rückkehr aus Urlaub', 'Vrnitev z dopusta')}: ${category['category']}',
+                  '${t('Rückkehr aus Urlaub', 'Return from leave')}: ${category['category']}',
                   '',
                   onTap: () async {
                     final assessment = object(workflow['assessment']);
@@ -383,14 +383,14 @@ class PayWorkflowScreen extends ConsumerWidget {
                         Input(
                           'applicable',
                           'Rückkehrende mit relevanten Verbesserungen vorhanden',
-                          'Prisotne vrnitve z ustreznimi izboljšavami',
+                          'Employees returning from leave with relevant improvements',
                           kind: 'bool',
                         ),
-                        Input('note', 'Begründung / Hinweis', 'Obrazložitev / opomba', kind: 'long'),
-                        Input('men.eligible', 'Männer · berechtigt', 'Moški · upravičeni', kind: 'number'),
-                        Input('men.benefited', 'Männer · profitiert', 'Moški · prejemniki', kind: 'number'),
-                        Input('women.eligible', 'Frauen · berechtigt', 'Ženske · upravičene', kind: 'number'),
-                        Input('women.benefited', 'Frauen · profitiert', 'Ženske · prejemnice', kind: 'number'),
+                        Input('note', 'Begründung / Hinweis', 'Reason or note', kind: 'long'),
+                        Input('men.eligible', 'Männer · berechtigt', 'Eligible men', kind: 'number'),
+                        Input('men.benefited', 'Männer · profitiert', 'Men who benefited', kind: 'number'),
+                        Input('women.eligible', 'Frauen · berechtigt', 'Eligible women', kind: 'number'),
+                        Input('women.benefited', 'Frauen · profitiert', 'Women who benefited', kind: 'number'),
                       ],
                       save: (value) async {
                         final next = copyData(workflow);
@@ -407,45 +407,45 @@ class PayWorkflowScreen extends ConsumerWidget {
                 'approval',
                 description: t(
                   'Änderungen an den Angaben können eine erneute Freigabe erfordern. Der Server prüft dies nach dem Speichern.',
-                  'Spremembe podatkov lahko zahtevajo ponovno potrditev. Strežnik to preveri po shranjevanju.',
+                  'Changes may require renewed approval. The server checks this after saving.',
                 ),
               ),
               entryCard(
                 context,
-                t('5 · Freigabe', '5 · Potrditev'),
-                t('Verantwortliche und Konsultation bestätigen', 'Potrdite odgovorne osebe in posvetovanje'),
-                onTap: () => editSection('approval', t('Freigabe', 'Potrditev'), const [
-                  Input('manager', 'Geschäftsleitung', 'Vodstvo'),
+                t('5 · Freigabe', '5 · Approval'),
+                t('Verantwortliche und Konsultation bestätigen', 'Confirm responsibility and consultation'),
+                onTap: () => editSection('approval', t('Freigabe', 'Approval'), const [
+                  Input('manager', 'Geschäftsleitung', 'Management'),
                   Input(
                     'representatives',
                     'Arbeitnehmervertretung / Begründung',
-                    'Predstavniki delavcev / obrazložitev',
+                    'Employee representation or justification',
                     kind: 'long',
                   ),
                   Input(
                     'confirmed',
                     'Richtigkeit durch Geschäftsleitung bestätigt',
-                    'Vodstvo je potrdilo pravilnost',
+                    'Accuracy confirmed by management',
                     kind: 'bool',
                   ),
                   Input(
                     'consulted',
                     'Vertretung konsultiert und Zugang zur Methodik gewährt',
-                    'Predstavniki so bili vključeni in imajo dostop do metodologije',
+                    'Representatives consulted and given access to the methodology',
                     kind: 'bool',
                   ),
                 ]),
               ),
               entryCard(
                 context,
-                t('Datum der Berichterstattung', 'Datum poročanja'),
+                t('Datum der Berichterstattung', 'Reporting date'),
                 workflow['reportingDate']?.toString() ?? '',
                 onTap: () async {
                   final result = await editData(
                     context,
-                    title: t('Berichterstattung', 'Poročanje'),
+                    title: t('Berichterstattung', 'Reporting'),
                     initial: {'reportingDate': workflow['reportingDate']},
-                    fields: const [Input('reportingDate', 'Datum (YYYY-MM-DD)', 'Datum (YYYY-MM-DD)', kind: 'date')],
+                    fields: const [Input('reportingDate', 'Datum (YYYY-MM-DD)', 'Date (YYYY-MM-DD)', kind: 'date')],
                     save: (v) async {
                       final next = copyData(workflow);
                       next['reportingDate'] = v['reportingDate'];
@@ -460,17 +460,17 @@ class PayWorkflowScreen extends ConsumerWidget {
                 readiness['ready'] == true
                     ? t(
                         'Die fünf Berichtsprüfungen sind abgeschlossen. Exportberechtigung, Empfänger und gemeinsame Bewertung werden separat geprüft. Ein Download ist keine automatische Einreichung.',
-                        'Pet preverjanj poročila je zaključenih. Pravica do izvoza, prejemnik in skupna ocena se preverjajo ločeno. Prenos ni samodejna oddaja.',
+                        'All five report checks are complete. Export access, recipients and joint assessment are checked separately. Downloading does not submit a report.',
                       )
                     : t(
                         'Noch nicht vollständig: Entwürfe können geprüft werden. Ein vorbereiteter Bericht bleibt an dieselben Freigaben und Paketbedingungen wie im Web gebunden.',
-                        'Še ni popolno: osnutke lahko pregledate. Pripravljeno poročilo zahteva iste potrditve in pogoje paketa kot v spletni aplikaciji.',
+                        'Incomplete: you can review drafts. Prepared reports require the same approvals and plan as on the web.',
                       ),
               ),
               entryCard(
                 context,
-                t('6 · Berichte exportieren', '6 · Izvoz poročil'),
-                t('Empfänger, Format und Freigabestand wählen', 'Izberite prejemnika, obliko in stanje potrditve'),
+                t('6 · Berichte exportieren', '6 · Export reports'),
+                t('Empfänger, Format und Freigabestand wählen', 'Choose recipient, format and approval status'),
                 onTap: () => context.push('/pay/exports'),
               ),
             ],

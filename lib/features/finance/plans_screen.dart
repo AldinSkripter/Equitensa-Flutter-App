@@ -26,7 +26,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
   bool _saving = false;
 
   String _displayName(Tr t, Country country, PlanInfo p) =>
-      p.id == 'finance_start' ? 'Rechnungen' : p.name;
+      p.id == 'finance_start' ? t('Rechnungen', 'Invoices') : p.name;
 
   Future<void> _fetch() async {
     if (_plan == null) return;
@@ -71,7 +71,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
         context,
         t(
           'Demo-Paket gespeichert (kein echter Kauf).',
-          'Demo paket shranjen (ni pravi nakup).',
+          'Demo plan saved. No purchase made.',
         ),
       );
     }
@@ -84,7 +84,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     final country = ref.watch(countryProvider);
     return SubPage(
       kicker: 'Equitensa Finance',
-      title: t('Paket & Team', 'Paket in ekipa'),
+      title: t('Paket & Team', 'Plan & team'),
       child: FinanceView(
         builder: (context, snap) {
           final current = snap.state.planId;
@@ -95,7 +95,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
               NoticeBanner(
                 t(
                   'Preise zur Information. Der Wechsel hier ist eine Demo-Simulation – kein Kauf, keine Zahlung. Ein Tab-Wechsel kauft nie ein Modul.',
-                  'Cene so informativne. Zamenjava tukaj je demo simulacija – ni nakupa ali plačila. Preklop zavihka nikoli ne kupi modula.',
+                  'Indicative prices. Changing plans here simulates a purchase without payment. Switching tabs never purchases a module.',
                 ),
               ),
               const SizedBox(height: 14),
@@ -109,7 +109,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            t('Aktueller Stand', 'Trenutno stanje'),
+                            t('Aktueller Stand', 'Current status'),
                             style: TextStyle(
                               color: context.eq.muted,
                               fontSize: 12.5,
@@ -119,7 +119,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                             current == null
                                 ? t(
                                     'Kein Paket gewählt – volle Erkundung (Demo)',
-                                    'Paket ni izbran – polno raziskovanje (demo)',
+                                    'No plan selected · explore all features in the demo',
                                   )
                                 : _displayName(
                                     t,
@@ -148,56 +148,56 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                     name: _displayName(t, country, p),
                     price: fmt.money(p.monthlyCents),
                     seats:
-                        '${p.includedSeats} ${p.includedSeats == 1 ? t('Platz', 'uporabnik') : t('Plätze', 'uporabniki')}',
+                        '${p.includedSeats} ${p.includedSeats == 1 ? t('Platz', 'seat') : t('Plätze', 'seats')}',
                     active: p.id == current,
                     selected: p.id == _plan,
                     features: [
                       (
                         t(
                           'Kunden, Angebote und Rechnungen',
-                          'Stranke, ponudbe in računi',
+                          'Customers, quotes and invoices',
                         ),
                         true,
                       ),
                       (
                         t(
                           'PDF und E-Rechnung (Testexport)',
-                          'PDF in e-račun (testni izvoz)',
+                          'PDF and e-invoices (test export)',
                         ),
                         true,
                       ),
                       (
                         t(
                           'Ausgaben und Belegupload',
-                          'Stroški in nalaganje računov',
+                          'Expenses and receipt uploads',
                         ),
                         p.level >= 1,
                       ),
                       (
                         t(
                           'Belegerkennung per Kamera',
-                          'Prepoznava računov s kamero',
+                          'Camera receipt recognition',
                         ),
                         p.level >= 1,
                       ),
                       (
                         t(
                           'Bank-CSV und Zuordnung',
-                          'Bančni CSV in usklajevanje',
+                          'Bank CSV and matching',
                         ),
                         p.level >= 1,
                       ),
                       (
-                        t('Wiederkehrende Entwürfe', 'Ponavljajoči osnutki'),
+                        t('Wiederkehrende Entwürfe', 'Recurring drafts'),
                         p.level >= 2,
                       ),
                     ],
-                    perMonth: t('/ Monat netto', '/ mesec neto'),
+                    perMonth: t('/ Monat netto', '/ month net'),
                     term: t(
                       '12 Monate Mindestlaufzeit',
-                      '12 mesecev minimalna doba',
+                      '12-month minimum term',
                     ),
-                    currentLabel: t('Aktuell', 'Trenutno'),
+                    currentLabel: t('Aktuell', 'Current'),
                     onTap: () => _select(p),
                   ),
                 ),
@@ -227,8 +227,8 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                         child: Row(
                           children: [
                             for (final (k, label) in [
-                              ('monthly', t('Monatlich', 'Mesečno')),
-                              ('annual', t('Jährlich', 'Letno')),
+                              ('monthly', t('Monatlich', 'Monthly')),
+                              ('annual', t('Jährlich', 'Annual')),
                             ])
                               Expanded(
                                 child: GestureDetector(
@@ -264,7 +264,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                t('Interne Plätze', 'Interni uporabniki'),
+                                t('Interne Plätze', 'Internal seats'),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -320,29 +320,29 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                         )
                       else if (_quote != null) ...[
                         _qRow(
-                          t('Grundpreis / Monat', 'Osnovna cena / mesec'),
+                          t('Grundpreis / Monat', 'Base price / month'),
                           fmt.money(
                             (_quote!['baseMonthlyCents'] as num).toInt(),
                           ),
                         ),
                         if (((_quote!['extraSeats'] as num?) ?? 0) > 0)
                           _qRow(
-                            '${_quote!['extraSeats']} ${t('zusätzliche Plätze', 'dodatni uporabniki')}',
+                            '${_quote!['extraSeats']} ${t('zusätzliche Plätze', 'additional seats')}',
                             fmt.money(
                               (_quote!['extraMonthlyCents'] as num).toInt(),
                             ),
                           ),
                         _qRow(
-                          t('Monatlich netto', 'Mesečno neto'),
+                          t('Monatlich netto', 'Monthly net'),
                           fmt.money((_quote!['monthlyCents'] as num).toInt()),
                         ),
                         const SizedBox(height: 6),
                         _qRow(
                           _interval == 'annual'
-                              ? t('Jahreszahlung netto', 'Letno plačilo neto')
+                              ? t('Jahreszahlung netto', 'Annual payment net')
                               : t(
                                   'Fällig pro Monat netto',
-                                  'Plačilo na mesec neto',
+                                  'Net due per month',
                                 ),
                           fmt.money((_quote!['chargeCents'] as num).toInt()),
                           big: true,
@@ -351,7 +351,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                         Text(
                           t(
                                 'Mindestlaufzeit 12 Monate · Mindestsumme ',
-                                'Minimalna doba 12 mesecev · Minimalni znesek ',
+                                '12-month minimum term · minimum total ',
                               ) +
                               fmt.money(
                                 (_quote!['minimumTotalCents'] as num).toInt(),
@@ -367,7 +367,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                         EqButton(
                           label: t(
                             'Demo: Paket simulieren',
-                            'Demo: simuliraj paket',
+                            'Demo: simulate plan',
                           ),
                           icon: LucideIcons.flaskConical,
                           busy: _saving,
@@ -377,7 +377,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                         Text(
                           t(
                             'Echte Buchung ist noch nicht freigegeben.',
-                            'Pravo naročanje še ni sproščeno.',
+                            'Live purchases are unavailable.',
                           ),
                           style: TextStyle(color: context.eq.muted),
                         ),

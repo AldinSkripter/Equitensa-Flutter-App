@@ -156,7 +156,7 @@ MockClient backend({Future<http.Response?> Function(http.Request)? intercept}) {
       return json({
         'providers': [],
         'guides': [],
-        'requiredData': {'de': [], 'sl': []},
+        'requiredData': {'de': [], 'en': []},
         'push': {},
       });
     }
@@ -293,8 +293,8 @@ void main() {
     await t.tap(find.text('2 · Unternehmensprofil'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextFormField).first, 'Changed company');
-    await t.ensureVisible(find.text('Speichern / Shrani'));
-    await t.tap(find.text('Speichern / Shrani'));
+    await t.ensureVisible(find.text('Speichern'));
+    await t.tap(find.text('Speichern'));
     await t.pumpAndSettle();
     expect((posted?['workflow'] as Map?)?['snapshotId'], 's1');
     expect(posted?['year'], 2026);

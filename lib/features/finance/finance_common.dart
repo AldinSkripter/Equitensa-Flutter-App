@@ -23,11 +23,11 @@ String accentFor(FinanceState s, FinDoc? d) {
 
 ({String label, Color color}) statusOf(Tr t, FinDoc d) {
   final today = Fmt.today();
-  if (d.isDraft) return (label: t('Entwurf', 'Osnutek'), color: Eq.muted);
-  if (d.isOffer) return (label: t('Angebot', 'Ponudba'), color: Eq.violet);
-  if (d.isOverdue(today)) return (label: t('Überfällig', 'Zapadlo'), color: Eq.danger);
-  if (d.isUnpaid) return (label: t('Offen', 'Odprto'), color: Eq.warning);
-  return (label: t('Bezahlt', 'Plačano'), color: Eq.success);
+  if (d.isDraft) return (label: t('Entwurf', 'Draft'), color: Eq.muted);
+  if (d.isOffer) return (label: t('Angebot', 'Quote'), color: Eq.violet);
+  if (d.isOverdue(today)) return (label: t('Überfällig', 'Overdue'), color: Eq.danger);
+  if (d.isUnpaid) return (label: t('Offen', 'Open'), color: Eq.warning);
+  return (label: t('Bezahlt', 'Paid'), color: Eq.success);
 }
 
 /// Top bar for pushed screens: web look on the light page background.
@@ -137,21 +137,21 @@ Future<void> showConflict(BuildContext context, WidgetRef ref) async {
     builder: (ctx) => AlertDialog(
       icon: const Icon(LucideIcons.refreshCw, color: Eq.warning, size: 30),
       title: Text(
-        t('Daten wurden geändert', 'Podatki so bili spremenjeni'),
+        t('Daten wurden geändert', 'Data has changed'),
         textAlign: TextAlign.center,
         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 19),
       ),
       content: Text(
         t(
           'Jemand hat diese Daten im Web oder in der App geändert. Ihre Eingaben bleiben erhalten; prüfen Sie den aktuellen Stand und speichern Sie erneut.',
-          'Nekdo je te podatke spremenil na spletu ali v aplikaciji. Vaši vnosi ostanejo; preverite trenutno stanje in shranite znova.',
+          'Someone edited this data in the app or on the web. Your changes are still here. Review the latest version and save again.',
         ),
         textAlign: TextAlign.center,
         style: TextStyle(color: context.eq.muted, height: 1.5),
       ),
       actions: [
         EqButton(
-          label: t('Verstanden', 'Razumem'),
+          label: t('Verstanden', 'Got it'),
           onPressed: () => Navigator.pop(ctx),
         ),
       ],
@@ -182,56 +182,56 @@ Future<T?> guarded<T>(
 String issueProblemLabel(Tr t, String code) => switch (code) {
   'country' => t(
     'Land der Firma bestätigen (Firma & Design)',
-    'Potrdite državo podjetja (Podjetje in izgled)',
+    'Confirm company country in Company and design',
   ),
-  'issuer.name' => t('Firmenname fehlt', 'Manjka ime podjetja'),
-  'issuer.address' => t('Firmenadresse fehlt', 'Manjka naslov podjetja'),
+  'issuer.name' => t('Firmenname fehlt', 'Missing company name'),
+  'issuer.address' => t('Firmenadresse fehlt', 'Missing company address'),
   'issuer.postalCode' => t(
     'Firmen-PLZ fehlt',
-    'Manjka poštna številka podjetja',
+    'Missing company postcode',
   ),
-  'issuer.city' => t('Firmenort fehlt', 'Manjka kraj podjetja'),
-  'issuer.iban' => t('IBAN fehlt', 'Manjka IBAN'),
-  'issuer.vatId' => t('USt-IdNr. fehlt', 'Manjka davčna številka za DDV'),
+  'issuer.city' => t('Firmenort fehlt', 'Missing company city'),
+  'issuer.iban' => t('IBAN fehlt', 'Missing IBAN'),
+  'issuer.vatId' => t('USt-IdNr. fehlt', 'Missing VAT ID'),
   'issuer.vatId_format' => t(
     'USt-IdNr. hat ein ungültiges Format',
-    'Davčna številka ima neveljavno obliko',
+    'Invalid VAT ID format',
   ),
-  'customer.name' => t('Kundenname fehlt', 'Manjka ime stranke'),
-  'customer.address' => t('Kundenadresse fehlt', 'Manjka naslov stranke'),
+  'customer.name' => t('Kundenname fehlt', 'Missing customer name'),
+  'customer.address' => t('Kundenadresse fehlt', 'Missing customer address'),
   'customer.postalCode' => t(
     'Kunden-PLZ fehlt',
-    'Manjka poštna številka stranke',
+    'Missing customer postcode',
   ),
-  'customer.city' => t('Kundenort fehlt', 'Manjka kraj stranke'),
+  'customer.city' => t('Kundenort fehlt', 'Missing customer city'),
   'customer.vatId' => t(
     'USt-IdNr. des Kunden fehlt',
-    'Manjka davčna številka stranke',
+    'Missing customer VAT ID',
   ),
   'customer.vatId_format' => t(
     'USt-IdNr. des Kunden ungültig',
-    'Davčna številka stranke je neveljavna',
+    'Invalid customer VAT ID',
   ),
   'cross_border_not_supported' => t(
     'Grenzüberschreitend wird nicht unterstützt',
-    'Čezmejno ni podprto',
+    'Cross-border transactions are unsupported',
   ),
   'private_domestic_b2b_only' => t(
     'Nur inländische B2B-Kunden (privat)',
-    'Samo domače zasebne B2B stranke',
+    'Domestic private-sector B2B customers only',
   ),
   'future_issue_date' => t(
     'Rechnungsdatum liegt in der Zukunft',
-    'Datum računa je v prihodnosti',
+    'Invoice date is in the future',
   ),
-  'already_issued' => t('Bereits ausgestellt', 'Že izdano'),
+  'already_issued' => t('Bereits ausgestellt', 'Already issued'),
   'structured_einvoice_not_yet_validated' => t(
     'Strukturierte E-Rechnung noch nicht validiert',
-    'Strukturirani e-račun še ni validiran',
+    'Structured e-invoice not yet validated',
   ),
   'validator_unavailable' => t(
     'Validator nicht verfügbar',
-    'Validator ni na voljo',
+    'Validator unavailable',
   ),
   _ => code,
 };
@@ -247,8 +247,8 @@ class FinanceView extends ConsumerWidget {
     value: ref.watch(financeProvider),
     onRefresh: () => ref.read(financeProvider.notifier).reload(),
     loading: loading,
-    builder: (context,snap)=>snap.needsSubscription?Center(child:Padding(padding:const EdgeInsets.all(24),child:EqButton(label:trOf(ref)('Finance-Paket auswählen','Izberite paket Finance'),onPressed:()=>context.push('/finance/plans')))):builder(context,snap),
+    builder: (context,snap)=>snap.needsSubscription?Center(child:Padding(padding:const EdgeInsets.all(24),child:EqButton(label:trOf(ref)('Finance-Paket auswählen','Choose a Finance plan'),onPressed:()=>context.push('/finance/plans')))):builder(context,snap),
   );
 }
 
-String kindLabel(Tr t, String kind) => kind == 'offer' ? t('Angebot', 'Ponudba') : t('Rechnung', 'Račun');
+String kindLabel(Tr t, String kind) => kind == 'offer' ? t('Angebot', 'Quote') : t('Rechnung', 'Invoice');
