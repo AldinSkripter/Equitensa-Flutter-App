@@ -306,7 +306,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.email],
                     error: _emailError,
-                    hint: 'name@firma.at',
+                    hint: 'name@firma.de',
                   ),
                   const SizedBox(height: 16),
                   AuthField(
