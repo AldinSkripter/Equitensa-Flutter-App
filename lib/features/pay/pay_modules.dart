@@ -428,7 +428,7 @@ class PayModuleScreen extends ConsumerWidget {
             content = [
               NoticeBanner('${rule['title']}\n${rule['scope']}'),
               const SizedBox(height: 16),
-              if (rule['id'] == null)
+              if (country != 'DE' || rule['id'] == null)
                 NoticeBanner(
                   t(
                     'Nationale Vorlage ist auf dem Backend noch nicht freigegeben.',
@@ -440,8 +440,7 @@ class PayModuleScreen extends ConsumerWidget {
                   t('Nationale Angaben bearbeiten', 'Uredi nacionalne podatke'),
                   () => edit(
                     t('Nationaler Bericht', 'Nacionalno poročilo'),
-                    country == 'DE'
-                        ? [
+                    [
                             const Input(
                               'cycle',
                               'Berichtszyklus',
@@ -483,17 +482,6 @@ class PayModuleScreen extends ConsumerWidget {
                               'Podatki preverjeni in potrjeni',
                               kind: 'bool',
                             ),
-                          ]
-                        : const [
-                            Input(
-                              'csv',
-                              'AT-Zusatzdaten CSV (Semikolon): internal_id;pay_group;group_year;time_dependent_annual;time_independent_annual;fte_fraction;year_fraction',
-                              'Dodatni podatki AT CSV',
-                              kind: 'fileText',
-                              required: true,
-                            ),
-                            Input('anonymityReviewed', 'Anonymität geprüft', 'Preverjena anonimnost', kind: 'bool'),
-                            Input('confirmed', 'Datenumfang bestätigt', 'Potrjen obseg podatkov', kind: 'bool'),
                           ],
                     {'firstReport': false, ...doc},
                     '/national-report',

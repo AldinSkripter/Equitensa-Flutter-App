@@ -38,23 +38,27 @@ void main() {
     final repo = EquitensaRepository(
       ApiClient(baseUrl: 'http://localhost:3000'),
     );
-    await repo.startDemo(Country.at);
+    await repo.startDemo(Country.de);
     final me = await repo.me();
-    expect(me.company.country, Country.at);
+    expect(me.company.country, Country.de);
     expect(me.emailVerified, isTrue);
 
     var snap = await repo.finance();
     final contact = await repo.createContact(snap.state.revision, {
       'name': 'Live Test GmbH',
       'address': 'Testgasse 1',
-      'postalCode': '1010',
-      'city': 'Wien',
-      'country': 'AT',
+      'postalCode': '10115',
+      'city': 'Berlin',
+      'country': 'DE',
       'business': true,
       'publicBody': false,
-      'vatId': 'ATU12345678',
+      'vatId': 'DE123456789',
       'email': 'live@example.com',
     });
+
+    final options = await repo.api.getJson('/finance/tax-options?contactId=${contact.result.id}');
+    expect(options['issuerCountry'], 'DE');
+    expect((options['options'] as List).map((v) => v['id']), ['domestic', 'small_business']);
 
     final draft = {
       'kind': 'invoice',
@@ -69,7 +73,7 @@ void main() {
           'quantity': '1',
           'unit': 'h',
           'unitPrice': '125.00',
-          'rate': '20',
+          'rate': '19',
           'discountPercent': '0',
         },
       ],
@@ -77,7 +81,7 @@ void main() {
     final preview = await repo.preview(draft);
     expect(
       (preview.netCents, preview.taxCents, preview.grossCents),
-      (12500, 2500, 15000),
+      (12500, 2375, 14875),
     );
 
     final saved = await repo.createDocument(contact.state.revision, draft);
@@ -120,7 +124,7 @@ void main() {
     expect(expense.result.amountCents, 2490);
     final profile = await repo.saveProfile(expense.state.revision, {
       ...expense.state.profile.raw,
-      'country': 'AT',
+      'country': 'DE',
       'confirmCountry': true,
       'name': 'Flutter Integration GmbH',
     });
@@ -150,6 +154,7 @@ void main() {
       email: email,
       password: password,
       country: Country.de,
+      acceptance: {'legalVersion':(await registration.api.getJson('/contracts/DE'))['version'], 'signer':'Test Person','street':'Testweg 1','postal':'10115','city':'Berlin'},
     );
     final registered = await registration.me();
     expect(registered.company.id, company.id);

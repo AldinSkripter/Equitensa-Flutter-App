@@ -413,6 +413,15 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  test('Germany is the only issuer market, foreign recipients keep their ISO code', () {
+    expect(Country.values, [Country.de]);
+    for (final code in ['AT', 'SI', 'NL']) {
+      expect(() => Company.fromJson({'country': code}), throwsFormatException);
+      expect(() => FinanceState.fromJson({'country': code}), throwsFormatException);
+      expect(Contact.fromJson({'country': code}).countryCode, code);
+    }
+  });
+
   group('auth', () {
     testWidgets('language menu changes language without changing company country', (t) async {
       await boot(t);
@@ -527,6 +536,9 @@ void main() {
         await t.pump(const Duration(milliseconds: 300));
       }
       final fields = find.byType(TextField);
+      expect(find.text('Deutschland'), findsOneWidget);
+      expect(find.text('Österreich'), findsNothing);
+      expect(find.text('Slovenija'), findsNothing);
       expect(t.widget<TextField>(fields.first).autofillHints, contains(AutofillHints.organizationName));
       await t.enterText(fields.at(0), 'Studio Nord GmbH');
       await t.enterText(fields.at(1), 'chef@firma.de');
@@ -579,6 +591,7 @@ void main() {
         http.Response json(Object value, [int status = 200]) =>
             http.Response(jsonEncode(value), status, headers: {'content-type': 'application/json'});
         if (request.url.path == '/api/health') return json({'mode': 'database'});
+        if (request.url.path == '/api/contracts/DE') return json({'version':'version1','docs':{'/agb':'Test AGB','/datenschutz':'Test Datenschutz','/avv':'Test AVV'}});
         if (request.url.path == '/api/auth/register') {
           submitted = Map<String, dynamic>.from(jsonDecode(request.body) as Map);
           return json({
@@ -608,7 +621,18 @@ void main() {
       for (var i = 0; i < 8; i++) {
         await t.pump(const Duration(milliseconds: 200));
       }
+      expect(submitted,isNull);
+      final form=find.descendant(of:find.byType(AlertDialog),matching:find.byType(TextField));
+      final inputs=['Test Person','Testweg 1','10115','Berlin'];
+      for(var i=0;i<inputs.length;i++){await t.enterText(form.at(i),inputs[i]);}
+      await t.ensureVisible(find.byType(CheckboxListTile));
+      await t.pump(const Duration(milliseconds: 350));
+      await t.tap(find.byType(CheckboxListTile));
+      await t.pump(const Duration(milliseconds: 350));
+      await t.tap(find.text('Verbindlich registrieren'));
+      for(var i=0;i<8;i++){await t.pump(const Duration(milliseconds: 250));}
       expect(submitted, {
+        'legalAccepted':true,'legalVersion':'version1','signer':'Test Person','street':'Testweg 1','postal':'10115','city':'Berlin',
         'companyName': 'Studio Nord GmbH',
         'email': 'chef@firma.de',
         'password': 'Correct-Password-2026!',

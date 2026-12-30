@@ -32,7 +32,22 @@ to validate iOS compilation and device behavior.
 
 ## Mobile authentication and test setup
 
-Use Flutter 3.50.4. Default origin is https://equitensa.de. Set API_BASE to an HTTPS origin without a trailing slash for staging.
+Use Flutter 3.50.4. Native release builds always use https://equitensa.de.
+Set API_BASE to an HTTPS origin without a trailing slash for debug staging only.
+Germany is the only supported company country. Foreign invoice recipients remain valid.
+
+Open the Flutter project root in Android Studio. Use **Equitensa DE** for debugging
+or **Equitensa DE Live** on a physical Android device for a signed release.
+Both configurations target production. Use a dedicated test account.
+Before signing in, check that GET /api/v1/me without credentials returns 401 AUTH_REQUIRED.
+404 MOBILE_DISABLED means the operator must enable the mobile service on the server.
+
+Android release signing reads ~/.android/equitensa/key.properties or the file named
+by EQUITENSA_SIGNING_PROPERTIES. Set storeFile relative to that file, keyAlias,
+storePassword and optionally keyPassword. Back up the entire signing directory
+securely outside Git. For an existing Play listing verify the upload certificate
+against Play Console before uploading. Debug and release signatures differ.
+Build with `flutter build appbundle --release` and `flutter build apk --release`.
 The backend requires migration 017 and EQUITENSA_MOBILE=1. Use synthetic data for testing.
 
 1. In the web checkout run node scripts/mobile-lab.mjs. Use the temporary account printed there.

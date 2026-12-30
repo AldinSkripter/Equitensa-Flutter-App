@@ -26,7 +26,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
   bool _saving = false;
 
   String _displayName(Tr t, Country country, PlanInfo p) =>
-      p.id == 'finance_start' ? (country == Country.si ? 'Računi' : 'Rechnungen') : p.name;
+      p.id == 'finance_start' ? 'Rechnungen' : p.name;
 
   Future<void> _fetch() async {
     if (_plan == null) return;

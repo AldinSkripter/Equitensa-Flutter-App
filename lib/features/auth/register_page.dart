@@ -26,15 +26,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _password = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   final _errors = <String, String>{};
-  late Country _country;
   bool _busy = false;
   String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _country = ref.read(authCountryProvider);
-  }
 
   @override
   void dispose() {
@@ -69,13 +62,28 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _busy = true);
     try {
+      final terms = await ref.read(apiClientProvider).getJson('/contracts/DE');
+      if (!mounted) return;
+      final docs = terms['docs'];
+      if (terms['version'] is! String ||
+          docs is! Map ||
+          ['/agb', '/datenschutz', '/avv'].any((k) => docs[k] is! String || (docs[k] as String).trim().isEmpty)) {
+        setState(() => _error = 'Die Vertragsunterlagen sind derzeit nicht verfügbar.');
+        return;
+      }
+      final acceptance = await showDialog<Map<String, String>>(
+        context: context,
+        builder: (_) => _Contracts(docs: docs, version: terms['version']),
+      );
+      if (!mounted || acceptance == null) return;
       await ref
           .read(sessionProvider.notifier)
           .register(
             companyName: _company.text.trim(),
             email: _email.text.trim(),
             password: _password.text,
-            country: _country,
+            country: Country.de,
+            acceptance: acceptance,
           );
       if (mounted) {
         TextInput.finishAutofillContext();
@@ -172,19 +180,17 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       style: TextStyle(color: context.eq.ink, fontSize: 12, fontWeight: FontWeight.w500),
                     ),
                     const SizedBox(height: 12),
-                    CountryCards(
-                      selected: _country,
-                      onSelect: (c) {
-                        if (_busy) return;
-                        setState(() => _country = c);
-                        ref.read(authCountryProvider.notifier).set(c);
-                      },
+                    const ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(LucideIcons.building2),
+                      title: Text('Deutschland'),
+                      trailing: Text('DE · EUR'),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       t(
-                        'Bestimmt Berichtsregeln und -sprache. Später nicht änderbar; eine Gesellschaft pro Konto.',
-                        'Določa pravila in jezik poročila. Pozneje ni spremenljivo; ena družba na račun.',
+                        'Für Unternehmen mit Sitz in Deutschland.',
+                        'Za podjetja s sedežem v Nemčiji.',
                       ),
                       style: TextStyle(color: context.eq.muted, fontSize: 11, height: 1.6),
                     ),
@@ -225,4 +231,55 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       ),
     );
   }
+}
+
+class _Contracts extends StatefulWidget {
+  const _Contracts({required this.docs, required this.version});
+  final Map docs;
+  final String version;
+  @override
+  State<_Contracts> createState() => _ContractState();
+}
+
+class _ContractState extends State<_Contracts> {
+  final values = <String, String>{};
+  bool accepted = false;
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Vertragsunterlagen · DE'),
+    scrollable: true,
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final field in const {
+          'signer': 'Vor- und Nachname',
+          'street': 'Straße und Hausnummer',
+          'postal': 'PLZ',
+          'city': 'Ort',
+        }.entries)
+          TextField(
+            maxLength: 200,
+            decoration: InputDecoration(labelText: field.value, counterText: ''),
+            onChanged: (v) => setState(() => values[field.key] = v.trim()),
+          ),
+        for (final entry in const {'/agb': 'AGB', '/datenschutz': 'Datenschutz', '/avv': 'AVV'}.entries)
+          ExpansionTile(title: Text(entry.value), children: [SelectableText(widget.docs[entry.key] as String)]),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          value: accepted,
+          onChanged: (v) => setState(() => accepted = v == true),
+          title: const Text('Ich akzeptiere AGB und AVV und habe die Datenschutzhinweise zur Kenntnis genommen.'),
+        ),
+      ],
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
+      FilledButton(
+        onPressed: accepted && values.length == 4 && values.values.every((v) => v.isNotEmpty)
+            ? () => Navigator.pop(context, {...values, 'legalVersion': widget.version})
+            : null,
+        child: const Text('Verbindlich registrieren'),
+      ),
+    ],
+  );
 }

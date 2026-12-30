@@ -8,7 +8,6 @@ import '../../core/appearance.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
-import '../../domain/models.dart';
 
 class GlassCard extends StatelessWidget {
   const GlassCard({super.key, required this.child, this.padding = const EdgeInsets.all(24), this.radius = 24});
@@ -216,61 +215,6 @@ class StrengthMeter extends StatelessWidget {
       ),
     );
   }
-}
-
-class CountryCards extends StatelessWidget {
-  const CountryCards({super.key, required this.selected, required this.onSelect});
-  final Country? selected;
-  final ValueChanged<Country> onSelect;
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      for (final c in Country.values)
-        Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(right: c == Country.values.last ? 0 : 8),
-            child: Semantics(
-              selected: c == selected,
-              child: Material(
-                color: c == selected ? context.eq.violetSoft : context.eq.bg,
-                borderRadius: BorderRadius.circular(14),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    onSelect(c);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 4),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: c == selected ? context.eq.accent : context.eq.line),
-                    ),
-                    child: Column(
-                      children: [
-                        Text(c.flag, style: const TextStyle(fontSize: 24)),
-                        const SizedBox(height: 10),
-                        Text(
-                          c.code,
-                          style: TextStyle(color: context.eq.ink, fontSize: 13, fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          c.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: context.eq.muted, fontSize: 10),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-    ],
-  );
 }
 
 class GlassButton extends StatelessWidget {

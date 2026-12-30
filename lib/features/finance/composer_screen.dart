@@ -81,6 +81,41 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
   Data _einvoice = {};
   String _taxTreatment = 'domestic';
   Data _taxEvidence = {};
+  List<Data> _options = [];
+  int _request = 0;
+  bool _loadingTax = false;
+  Object? _taxError;
+  Data? get _taxOption => _options.where((o) => o['id'] == _taxTreatment).firstOrNull;
+  List<String> get _rates => ((_taxOption?['rates'] as List?) ?? []).map((v) => v.toString()).toList();
+
+  Future<void> _loadOptions() async {
+    final buyer = _contact;
+    if (!mounted || buyer == null) return;
+    final revision = ++_request;
+    setState(() {
+      _options = [];
+      _loadingTax = true;
+      _taxError = null;
+    });
+    try {
+      final result = await ref
+          .read(apiClientProvider)
+          .getJson('/finance/tax-options?contactId=${Uri.encodeQueryComponent(buyer.id)}');
+      if (!mounted || revision != _request) return;
+      if (result['issuerCountry'] != 'DE' || result['customerCountry'] != buyer.countryCode) {
+        throw StateError('FINANCE_VERSION_CONFLICT');
+      }
+      setState(() => _options = records(result['options']));
+    } catch (error) {
+      if (mounted && revision == _request) setState(() => _taxError = error);
+    } finally {
+      if (mounted && revision == _request) {
+        setState(() => _loadingTax = false);
+        _schedule();
+      }
+    }
+  }
+
   int _tab = 0;
   bool _saving = false;
   bool _submitted = false;
@@ -104,8 +139,11 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
   void _hydrate(FinanceSnapshot snap) {
     if (_loaded) return;
     _loaded = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadOptions();
+    });
     final country = snap.state.country;
-    final unit = country == Country.si ? 'kos' : 'Stk.';
+    final unit = 'Stk.';
     _contact = snap.state.contacts.where((c) => c.id == widget.contactId).firstOrNull;
     final id = widget.editId;
     if (id != null) {
@@ -171,7 +209,12 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
   bool get _dirty =>
       _contact != null || _lines.any((l) => l.desc.text.isNotEmpty || l.price.text.isNotEmpty) || _note.text.isNotEmpty;
   bool get _valid =>
-      _contact != null && _lines.isNotEmpty && _lines.every((l) => l.valid) && _due.compareTo(_issue) >= 0;
+      _contact != null &&
+      _taxOption != null &&
+      _lines.every((l) => _rates.contains(l.rate)) &&
+      _lines.isNotEmpty &&
+      _lines.every((l) => l.valid) &&
+      _due.compareTo(_issue) >= 0;
 
   void _schedule({bool immediate = false}) {
     _debounce?.cancel();
@@ -251,7 +294,16 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
       builder: (ctx) => _ContactPicker(contacts: snap.state.contacts, selected: _contact?.id),
     );
     if (picked != null) {
+      if (_contact?.id != picked.id) {
+        _taxEvidence = {};
+        _taxTreatment = picked.countryCode == 'DE' ? 'domestic' : '';
+        for (final line in _lines) {
+          line.rate = Country.de.standardRate;
+        }
+      }
       setState(() => _contact = picked);
+      await _loadOptions();
+      if (!mounted) return;
       _schedule();
     }
   }
@@ -647,8 +699,8 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
                   setState(
                     () => _lines.add(
                       _LineForm(
-                        unit: country == Country.si ? 'kos' : 'Stk.',
-                        rate: _taxTreatment == 'eu_b2b_services' ? '0' : country.standardRate,
+                        unit: 'Stk.',
+                        rate: _rates.contains('0') ? '0' : country.standardRate,
                       ),
                     ),
                   );
@@ -683,7 +735,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
                         description: selected['name'].toString(),
                         unit: selected['unit'].toString(),
                         price: selected['unitPrice'].toString(),
-                        rate: _taxTreatment == 'eu_b2b_services' ? '0' : selected['rate'].toString(),
+                        rate: _rates.contains('0') ? '0' : selected['rate'].toString(),
                       ),
                     ),
                   );
@@ -691,46 +743,57 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
                 },
         ),
         const SizedBox(height: 18),
-        DropdownButtonFormField<String>(
-          initialValue: _taxTreatment,
-          decoration: InputDecoration(labelText: t('Steuerbehandlung', 'Obravnava DDV')),
-          items: const [
-            DropdownMenuItem(value: 'domestic', child: Text('Inland / Domače')),
-            DropdownMenuItem(value: 'eu_b2b_services', child: Text('EU B2B · Reverse Charge')),
-          ],
-          onChanged: (value) {
-            if (value == null) return;
-            setState(() {
-              _taxTreatment = value;
-              for (final line in _lines) {
-                line.rate = value == 'eu_b2b_services' ? '0' : country.standardRate;
-              }
-            });
-            _schedule();
-          },
-        ),
-        if (_taxTreatment == 'eu_b2b_services') ...[
-          const SizedBox(height: 16),
-          DataFields(
-            value: _taxEvidence,
-            fields: const [
-              Input(
-                'generalRuleConfirmed',
-                'EU-B2B-Dienstleistung und Leistungsort geprüft',
-                'Preverjena EU B2B storitev in kraj opravljanja',
-                kind: 'bool',
-              ),
-              Input(
-                'vatVerified',
-                'Umsatzsteuer-ID fachlich geprüft',
-                'Strokovno preverjena identifikacija DDV',
-                kind: 'bool',
-              ),
-              Input('reference', 'Prüfnachweis / Referenz', 'Dokazilo preverjanja / referenca'),
-              Input('checkedOn', 'Geprüft am (YYYY-MM-DD)', 'Preverjeno dne', kind: 'date'),
+        if (_loadingTax)
+          const LinearProgressIndicator()
+        else if (_taxError != null)
+          TextButton(onPressed: _loadOptions, child: const Text('Steueroptionen erneut laden'))
+        else if (_contact != null && _options.isEmpty)
+          const NoticeBanner('Für diesen Empfänger ist keine Steuerbehandlung verfügbar.')
+        else if (_options.isNotEmpty) ...[
+          DropdownButtonFormField<String>(
+            key: ValueKey(_contact?.id),
+            isExpanded: true,
+            initialValue: _taxOption == null ? null : _taxTreatment,
+            decoration: const InputDecoration(labelText: 'Steuerbehandlung'),
+            items: [
+              for (final option in _options)
+                DropdownMenuItem<String>(
+                  value: option['id'],
+                  child: Text(taxLabels[option['id']] ?? option['id'], overflow: TextOverflow.ellipsis),
+                ),
             ],
-            onChanged: _schedule,
+            onChanged: (v) {
+              if (v == null || v == _taxTreatment) return;
+              setState(() {
+                _taxTreatment = v;
+                _taxEvidence = {};
+                for (final line in _lines) {
+                  if (!_rates.contains(line.rate) && _rates.isNotEmpty) line.rate = _rates.first;
+                }
+              });
+              _schedule();
+            },
           ),
+          if (_taxOption?['notice']?.toString().isNotEmpty == true) NoticeBanner(_taxOption!['notice']),
+          if (_taxOption != null)
+            DataFields(
+              key: ValueKey((_contact?.id, _taxTreatment)),
+              value: _taxEvidence,
+              fields: [
+                for (final k in _taxOption!['requiredEvidence'] as List)
+                  Input(
+                    k,
+                    taxLabels[k] ?? k,
+                    taxLabels[k] ?? k,
+                    kind: k == 'checkedOn'
+                        ? 'date'
+                        : k.endsWith('Confirmed') || k == 'vatVerified'
+                        ? 'bool'
+                        : 'text',
+                  ),
+              ],
+              onChanged: _schedule,
+            ),
         ],
         _StepHeader('03', t('Die persönliche Note', 'Osebna nota')),
         EqButton(
@@ -773,37 +836,34 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
             ],
             onChanged: _schedule,
           ),
-          NoticeBanner(
-            t(
-              'Strukturierter Testexport mit Backend-Validierung. Kein automatischer Versand.',
-              'Strukturiran testni izvoz s preverjanjem strežnika. Brez samodejnega pošiljanja.',
+          if (!snap.demo)
+            NoticeBanner(
+              t(
+                'Strukturierter Testexport mit Backend-Validierung. Kein automatischer Versand.',
+                'Strukturiran testni izvoz s preverjanjem strežnika. Brez samodejnega pošiljanja.',
+              ),
             ),
-          ),
           const SizedBox(height: 12),
           PaymentQrAction(draft: _body),
           const SizedBox(height: 12),
-          for (final format
-              in country == Country.de
-                  ? ['xrechnung', 'zugferd']
-                  : country == Country.at
-                  ? ['ebinterface', 'ubl']
-                  : ['eslog', 'ubl'])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: AsyncAction(
-                label: '${t('Testexport', 'Testni izvoz')} · $format',
-                action: () async {
-                  if (!_valid) throw StateError('FINANCE_INVALID_INPUT');
-                  await downloadFile(
-                    context,
-                    ref,
-                    '/finance/einvoice-preview',
-                    'TEST-$format.${format == 'zugferd' ? 'pdf' : 'xml'}',
-                    body: {..._body(), 'format': format},
-                  );
-                },
+          if (!snap.demo)
+            for (final format in const ['xrechnung', 'zugferd'])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: AsyncAction(
+                  label: '${t('Testexport', 'Testni izvoz')} · $format',
+                  action: () async {
+                    if (!_valid) throw StateError('FINANCE_INVALID_INPUT');
+                    await downloadFile(
+                      context,
+                      ref,
+                      '/finance/einvoice-preview',
+                      'TEST-$format.${format == 'zugferd' ? 'pdf' : 'xml'}',
+                      body: {..._body(), 'format': format},
+                    );
+                  },
+                ),
               ),
-            ),
         ],
         _totals(t, fmt),
       ],
@@ -1051,7 +1111,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
               spacing: 8,
               runSpacing: 6,
               children: [
-                for (final r in _taxTreatment == 'eu_b2b_services' ? ['0'] : country.rates)
+                for (final r in _taxOption == null ? country.rates : _rates)
                   ChoiceChip(
                     label: Text('$r %'),
                     selected: l.rate == r,
@@ -1315,3 +1375,24 @@ class _ContactPicker extends ConsumerWidget {
     );
   }
 }
+
+const taxLabels = {
+  'domestic': 'Inland',
+  'small_business': 'Kleinunternehmer',
+  'domestic_vat_foreign': 'Inländische USt. bei Auslandskunden',
+  'eu_b2b_services': 'EU B2B · Reverse Charge',
+  'eu_goods': 'Innergemeinschaftliche Lieferung',
+  'export_goods': 'Ausfuhrlieferung',
+  'non_eu_b2b_services': 'B2B-Dienstleistung im Drittland',
+  'generalRuleConfirmed': 'Leistungsort und B2B-Grundregel geprüft',
+  'vatVerified': 'USt-ID geprüft',
+  'checkedOn': 'Prüfdatum',
+  'reference': 'Nachweis / Referenz',
+  'localVatConfirmed': 'Inländische Besteuerung geprüft',
+  'smallBusinessConfirmed': 'Kleinunternehmerbefreiung bestätigt',
+  'goodsConditionsConfirmed': 'Liefervoraussetzungen geprüft',
+  'destinationCountry': 'Bestimmungsland (ISO-Code)',
+  'transportReference': 'Transportnachweis',
+  'reportingConfirmed': 'Meldepflicht geprüft',
+  'businessEvidence': 'Nachweis der Unternehmereigenschaft',
+};

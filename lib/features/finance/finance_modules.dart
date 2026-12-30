@@ -99,11 +99,7 @@ class FinanceModuleScreen extends ConsumerWidget {
                 t('Artikel hinzufügen', 'Dodaj artikel'),
                 () => edit(t('Neuer Artikel', 'Nov artikel'), productFields, {
                   'unit': 'h',
-                  'rate': ref.read(countryProvider).code == 'DE'
-                      ? '19'
-                      : ref.read(countryProvider).code == 'AT'
-                      ? '20'
-                      : '22',
+                  'rate': ref.read(countryProvider).standardRate,
                 }, 'products'),
               ),
               for (final product in records(state['products']))

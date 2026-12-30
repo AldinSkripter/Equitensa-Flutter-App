@@ -27,8 +27,11 @@ class EquitensaRepository {
     required String email,
     required String password,
     required Country country,
+    required Map<String, String> acceptance,
   }) async {
     final j = await api.postJson('/auth/register', {
+      for(final key in ['signer','street','postal','city','legalVersion']) key: acceptance[key],
+      'legalAccepted': true,
       'companyName': companyName.trim(),
       'email': email.trim(),
       'password': password,

@@ -81,12 +81,14 @@ class SessionNotifier extends AsyncNotifier<Me?> {
     required String email,
     required String password,
     required Country country,
+    required Map<String,String> acceptance,
   }) async {
     await _repo.register(
       companyName: companyName,
       email: email,
       password: password,
       country: country,
+      acceptance: acceptance,
     );
     state = AsyncData(await _repo.me());
     _resetData();
@@ -146,17 +148,7 @@ final languageOverrideProvider = NotifierProvider<LanguageOverrideNotifier, Stri
   LanguageOverrideNotifier.new,
 );
 
-/// Country picked on the auth screens before a company exists (language preview only).
-class AuthCountryNotifier extends Notifier<Country> {
-  @override
-  Country build() => Country.de;
-  void set(Country c) => state = c;
-}
-
-final authCountryProvider = NotifierProvider<AuthCountryNotifier, Country>(
-  AuthCountryNotifier.new,
-);
-
+final authCountryProvider = Provider<Country>((_) => Country.de);
 final countryProvider = Provider<Country>((ref) {
   final me = ref.watch(sessionProvider).value;
   return me?.company.country ?? ref.watch(authCountryProvider);

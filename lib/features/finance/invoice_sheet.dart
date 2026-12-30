@@ -92,8 +92,7 @@ class _Sheet extends StatelessWidget {
   final FinDoc? doc;
   final bool watermark;
 
-  bool get _sl => country == Country.si;
-  String _l(String de, String sl) => _sl ? sl : de;
+  String _l(String de, String sl) => de;
 
   @override
   Widget build(BuildContext context) {

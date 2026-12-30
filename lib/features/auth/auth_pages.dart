@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/i18n.dart';
+import '../../domain/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
@@ -178,8 +179,8 @@ Future<void> _demoSheet(BuildContext context, WidgetRef ref) {
             const SizedBox(height: 6),
             Text(
               t(
-                'Nur für die lokale Entwicklung. Wählen Sie das Land des Demo-Unternehmens.',
-                'Samo za lokalni razvoj. Izberite državo demo podjetja.',
+                'Demo-Unternehmen in Deutschland · EUR',
+                'Demo podjetje v Nemčiji · EUR',
               ),
               style: TextStyle(
                 color: context.eq.ink.withValues(alpha: 0.65),
@@ -187,12 +188,12 @@ Future<void> _demoSheet(BuildContext context, WidgetRef ref) {
               ),
             ),
             const SizedBox(height: 18),
-            CountryCards(
-              selected: null,
-              onSelect: (c) async {
+            EqButton(
+              label: t('Demo starten', 'Začni demo'),
+              onPressed: () async {
                 Navigator.of(ctx).pop();
                 try {
-                  await ref.read(sessionProvider.notifier).startDemo(c);
+                  await ref.read(sessionProvider.notifier).startDemo(Country.de);
                 } catch (e) {
                   if (context.mounted) showApiError(context, e);
                 }

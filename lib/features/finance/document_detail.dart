@@ -508,12 +508,7 @@ Future<void> showPaymentSheet(BuildContext context, WidgetRef ref, FinDoc d) {
 // ------------------------------------------------------------------- issue
 
 Future<void> showIssueSheet(BuildContext context, WidgetRef ref, FinDoc d, FinanceSnapshot data) {
-  final country = data.state.country;
-  final formats = switch (country) {
-    Country.de => ['xrechnung', 'zugferd'],
-    Country.at => ['ebinterface', 'ubl'],
-    Country.si => ['eslog', 'ubl'],
-  };
+  const formats = ['xrechnung', 'zugferd'];
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -578,9 +573,6 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
       const {
         'xrechnung': 'XRechnung',
         'zugferd': 'ZUGFeRD',
-        'ebinterface': 'ebInterface 6.1',
-        'eslog': 'e-SLOG 2.0',
-        'ubl': 'UBL 2.1',
       }[f] ??
       f;
 
@@ -786,7 +778,7 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
                   onChanged: (v) => setState(() => _scope = v ?? false),
                   title: Text(
                     t(
-                      'Es handelt sich um eine inländische B2B-Rechnung in EUR.',
+                      'Empfänger, Steuerbehandlung und Angaben in EUR sind geprüft.',
                       'Gre za domači B2B račun v EUR.',
                     ),
                     style: const TextStyle(fontSize: 14),

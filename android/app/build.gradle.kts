@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val uploadFile = file(System.getenv("EQUITENSA_SIGNING_PROPERTIES")
+    ?: "${System.getProperty("user.home")}/.android/equitensa/key.properties")
+val upload = Properties().apply {
+    if (uploadFile.isFile) uploadFile.inputStream().use { load(it) }
 }
 
 android {
@@ -15,7 +23,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "eu.equitensa.equitensa"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -25,11 +32,18 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("upload") {
+            storeFile = uploadFile.parentFile.resolve(upload.getProperty("storeFile", "upload.p12"))
+            keyAlias = upload.getProperty("keyAlias", "equitensa")
+            storePassword = upload.getProperty("storePassword")
+            keyPassword = upload.getProperty("keyPassword", storePassword)
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("upload")
         }
     }
 }

@@ -31,9 +31,9 @@ class ApiException implements Exception {
 }
 
 String defaultApiBase() {
+  if (!kIsWeb && kReleaseMode) return 'https://equitensa.de';
   const configured = String.fromEnvironment('API_BASE');
   if (configured.isNotEmpty) return configured;
-  // Web builds are served same-origin by a dev proxy; the Android emulator reaches the host via 10.0.2.2.
   if (kIsWeb) return '';
   return 'https://equitensa.de';
 }

@@ -10,14 +10,7 @@ int _i(Object? o, [int d = 0]) => o is num ? o.toInt() : int.tryParse(_s(o)) ?? 
 bool _b(Object? o, [bool d = false]) => o is bool ? o : d;
 
 enum Country {
-  de('DE', 'Deutschland', 'de-DE', 'de', '19', ['19', '7'], '🇩🇪'),
-  at('AT', 'Österreich', 'de-AT', 'de', '20', [
-    '20',
-    '13',
-    '10',
-    '4.9',
-  ], '🇦🇹'),
-  si('SI', 'Slovenija', 'sl-SI', 'sl', '22', ['22', '9.5', '5'], '🇸🇮');
+  de('DE', 'Deutschland', 'de-DE', 'de', '19', ['19', '7'], '🇩🇪');
 
   const Country(
     this.code,
@@ -38,10 +31,12 @@ enum Country {
   final List<String> rates;
   final String flag;
 
-  static Country parse(Object? v) => Country.values.firstWhere(
-    (c) => c.code == _s(v).toUpperCase(),
-    orElse: () => Country.de,
-  );
+  static Country issuer(Object? code) {
+    if (code != null && code != de.code) {
+      throw const FormatException('Equitensa unterstützt nur Unternehmen mit Sitz in Deutschland.');
+    }
+    return de;
+  }
 }
 
 class Company {
@@ -53,7 +48,7 @@ class Company {
   factory Company.fromJson(Json j) => Company(
     id: _s(j['id']),
     name: _s(j['name']),
-    country: Country.parse(j['country']),
+    country: Country.issuer(j['country']),
   );
 }
 
@@ -224,13 +219,13 @@ class Contact {
   final bool business, publicBody;
 
   factory Contact.fromJson(Json j) => Contact(
-    registeredCountryCode: _s(j['country']),
+    registeredCountryCode: _s(j['country'], 'DE'),
     id: _s(j['id']),
     name: _s(j['name']),
     address: _s(j['address']),
     postalCode: _s(j['postalCode']),
     city: _s(j['city']),
-    country: Country.parse(j['country']),
+    country: Country.de,
     vatId: _s(j['vatId']),
     email: _s(j['email']),
     business: _b(j['business'], true),
@@ -411,7 +406,7 @@ class FinanceState {
   factory FinanceState.fromJson(Json j) => FinanceState(
     raw: j,
     revision: _i(j['revision']),
-    country: Country.parse(j['country']),
+    country: Country.issuer(j['country']),
     countryConfirmed: _b(j['countryConfirmed']),
     profile: FinanceProfile.fromJson(_m(j['profile'])),
     contacts: [for (final c in _l(j['contacts'])) Contact.fromJson(c)],
