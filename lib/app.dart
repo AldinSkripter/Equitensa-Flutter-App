@@ -18,6 +18,7 @@ import 'features/account/account_screen.dart';
 import 'features/account/security_screen.dart';
 import 'features/auth/auth_pages.dart';
 import 'features/auth/auth_widgets.dart';
+import 'features/auth/intro_page.dart';
 import 'features/auth/register_page.dart';
 import 'features/auth/splash_page.dart';
 import 'features/finance/company_screen.dart';
@@ -46,10 +47,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(launchReadyProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
-  Page<void> fade(GoRouterState s, Widget child) => CustomTransitionPage<void>(
+  Page<void> fade(GoRouterState s, Widget child, {Duration reverseDuration = const Duration(milliseconds: 300)}) => CustomTransitionPage<void>(
     key: s.pageKey,
     child: child,
     transitionDuration: const Duration(milliseconds: 260),
+    reverseTransitionDuration: reverseDuration,
     transitionsBuilder: (_, anim, _, c) => FadeTransition(opacity: anim, child: c),
   );
 
@@ -71,6 +73,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
         );
+
+  Page<void> authEntry(GoRouterState s, Widget child) => s.extra == IntroPage.authEntry
+      ? NoTransitionPage<void>(key: s.pageKey, child: child)
+      : slide(s, child);
 
   const authPaths = {'/welcome', '/login', '/register', '/forgot', '/reset'};
 
@@ -100,15 +106,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: '/welcome',
-            pageBuilder: (_, s) => fade(s, const WelcomePage()),
+            pageBuilder: (_, s) => fade(s, const WelcomePage(), reverseDuration: Duration.zero),
           ),
           GoRoute(
             path: '/login',
-            pageBuilder: (_, s) => slide(s, native ? const MobileAccess('login') : const LoginPage()),
+            pageBuilder: (_, s) => authEntry(s, native ? const MobileAccess('login') : const LoginPage()),
           ),
           GoRoute(
             path: '/register',
-            pageBuilder: (_, s) => slide(s, native ? const MobileAccess('register') : const RegisterPage()),
+            pageBuilder: (_, s) => authEntry(s, native ? const MobileAccess('register') : const RegisterPage()),
           ),
           GoRoute(
             path: '/forgot',

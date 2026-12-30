@@ -10,6 +10,7 @@ import '../../core/ui.dart';
 
 class IntroPage extends ConsumerStatefulWidget {
   const IntroPage({super.key, this.onDemo});
+  static const authEntry = 'from-intro';
   final VoidCallback? onDemo;
   @override
   ConsumerState<IntroPage> createState() => _IntroPageState();
@@ -32,6 +33,8 @@ class _IntroPageState extends ConsumerState<IntroPage> {
       _pages.animateToPage(page, duration: const Duration(milliseconds: 400), curve: Curves.easeInOutCubic);
     }
   }
+
+  void _openAuth(String path) => context.go(path, extra: IntroPage.authEntry);
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +74,7 @@ class _IntroPageState extends ConsumerState<IntroPage> {
                 const SizedBox(width: 48),
               const Spacer(),
               TextButton(
-                onPressed: () => _index < 2 ? _move(2) : context.go('/register'),
+                onPressed: () => _index < 2 ? _move(2) : _openAuth('/register'),
                 child: Text(t('Überspringen', 'Preskoči'), style: TextStyle(color: context.eq.muted, fontSize: 12)),
               ),
             ],
@@ -181,11 +184,11 @@ class _IntroPageState extends ConsumerState<IntroPage> {
               EqButton(
                 label: _index == 2 ? t('Konto erstellen', 'Ustvari račun') : t('Weiter', 'Naprej'),
                 trailingIcon: LucideIcons.arrowRight,
-                onPressed: () => _index == 2 ? context.go('/register') : _move(_index + 1),
+                onPressed: () => _index == 2 ? _openAuth('/register') : _move(_index + 1),
               ),
               const SizedBox(height: 8),
               TextButton(
-                onPressed: () => context.go('/login'),
+                onPressed: () => _openAuth('/login'),
                 child: Text(
                   t('Anmelden', 'Prijava'),
                   style: TextStyle(color: context.eq.ink, fontWeight: FontWeight.w600),

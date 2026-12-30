@@ -7,6 +7,7 @@ import 'package:equitensa/core/theme.dart';
 import 'package:equitensa/core/ui.dart';
 import 'package:equitensa/data/api_client.dart';
 import 'package:equitensa/domain/models.dart';
+import 'package:equitensa/features/auth/intro_page.dart';
 import 'package:equitensa/features/finance/invoice_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -549,6 +550,28 @@ void main() {
       expect(find.text('Unternehmensname'), findsOneWidget);
       expect(find.byType(TextField), findsNWidgets(3));
     });
+
+    for (final (action, field) in [
+      ('Überspringen', 'Unternehmensname'),
+      ('Konto erstellen', 'Unternehmensname'),
+      ('Anmelden', 'Geschäftliche E-Mail'),
+    ]) {
+      testWidgets('last introduction step switches immediately via $action', (t) async {
+        await boot(t);
+        await t.tap(find.text('Überspringen'));
+        await t.pumpAndSettle();
+        expect(find.textContaining('Alles verbunden.'), findsOneWidget);
+
+        await t.tap(find.text(action));
+        await t.pump();
+
+        final form = find.text(field);
+        expect(form, findsOneWidget);
+        expect(ModalRoute.of(t.element(form))?.animation?.isCompleted, isTrue);
+        expect(find.byType(IntroPage), findsNothing);
+        await t.pumpAndSettle();
+      }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
+    }
 
     testWidgets('registration sends the web payload and opens email verification', (t) async {
       Map<String, dynamic>? submitted;
