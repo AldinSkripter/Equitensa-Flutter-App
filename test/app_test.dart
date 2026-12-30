@@ -213,7 +213,7 @@ http.Client _fakeBackend({bool signedIn = false}) => MockClient((req) async {
   return jsonResponse({'error': 'NOT_FOUND'}, 404);
 });
 
-Future<void> boot(WidgetTester t, {bool signedIn = false, http.Client? client}) async {
+Future<void> boot(WidgetTester t, {bool signedIn = false, bool native=false, http.Client? client}) async {
   t.view.physicalSize = const Size(1080, 2340);
   t.view.devicePixelRatio = 2.75;
   addTearDown(t.view.reset);
@@ -224,7 +224,8 @@ Future<void> boot(WidgetTester t, {bool signedIn = false, http.Client? client}) 
         appearanceStoreProvider.overrideWithValue(MemoryAppearanceStore()),
         apiClientProvider.overrideWithValue(
           ApiClient(
-            baseUrl: 'http://test',
+            native:native,
+            baseUrl: native?'https://equitensa.de':'http://test',
             client: client ?? _fakeBackend(signedIn: signedIn),
             persist: false,
           ),
@@ -411,6 +412,26 @@ void main() {
     expect(enabled, isFalse);
     expect(calls, ['/api/auth/mfa/setup', '/api/auth/mfa/enable', '/api/auth/mfa/disable']);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('native sign in and plan selection stay inside Flutter', (t) async {
+    await boot(t,native:true);
+    final router=ProviderScope.containerOf(t.element(find.byType(EquitensaApp))).read(routerProvider);
+    router.go('/login');
+    await t.pumpAndSettle();
+    expect(find.text('Geschäftliche E-Mail'),findsOneWidget);
+    expect(find.text('Im Browser anmelden'),findsNothing);
+    router.go('/register');
+    await t.pumpAndSettle();
+    expect(find.text('Growth'),findsOneWidget);
+    expect(find.text('Enterprise'),findsOneWidget);
+    await t.tap(find.text('Finance'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Business'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Finance · Business'),findsOneWidget);
+    expect(find.text('Unternehmensname'),findsOneWidget);
+    expect(t.takeException(),isNull);
   });
 
   test('Germany is the only issuer market, foreign recipients keep their ISO code', () {

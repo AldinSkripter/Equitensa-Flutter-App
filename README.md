@@ -53,15 +53,15 @@ The backend requires migration 017 and EQUITENSA_MOBILE=1. Use synthetic data fo
 1. In the web checkout run node scripts/mobile-lab.mjs. Use the temporary account printed there.
 2. On Android connect a debug device via USB and run adb reverse tcp:3107 tcp:3107.
 3. In this checkout run flutter run --dart-define=API_BASE=http://127.0.0.1:3107.
-4. Sign in through the browser. Approve only the requested company, then verify the app opens.
+4. Sign in with the native form. Approve only the requested company, then verify the app opens.
 5. Check background/resume, cold start, logout, failed approval, and isolation between companies.
 6. Stop the lab with Ctrl+C. Its in-memory accounts and test records are temporary.
 
 For the Dart client and local Express integration test run flutter test --dart-define=MOBILE_LAB=../EU-Pay-Transparency-Directive test/mobile_session_test.dart with port 3107 free.
 
-Mobile uses a system browser, authorization code with S256 PKCE, client equitensa-flutter and callback eu.equitensa.equitensa:/oauth2redirect.
+Mobile uses a temporary in-memory session for native email sign-in, email verification and device approval. It exchanges an authorization code with S256 PKCE, client equitensa-flutter and callback eu.equitensa.equitensa:/oauth2redirect.
 Tokens are stored in OS secure storage. Protected calls use /api/v1 and Bearer authentication. Web and legacy fixtures retain their cookie flow.
-Registration, password reset, security settings, retention and subscription management use the web interface. Browser and device sign-out are separate.
+Registration, plan selection and password recovery forms run in Flutter. Subscription purchase, security settings and retention management still use the website. Selection alone does not grant paid access.
 Native Pay uploads stream in chunks up to a total of 1 GiB. Transfers interrupted by app termination must be restarted.
 Before release, verify platform links and signing on real iOS and Android devices. No hosted environment is provisioned by this project.
 

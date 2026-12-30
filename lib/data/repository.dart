@@ -12,10 +12,22 @@ class EquitensaRepository {
   EquitensaRepository(this.api);
   final ApiClient api;
 
-  // Web and development session helpers. Native sign-in uses MobileSession.
+  Future<void> approveDevice(Me identity) async {
+    final session = api.mobile!;
+    final request = await session.begin();
+    final grant = await api.account.postJson('/mobile/authorize', {
+      ...request.queryParameters,
+      'email': identity.email,
+      'company': identity.company.id,
+      'decision': 'allow',
+    });
+    await session.finish(Uri.parse(grant['redirect'] as String));
+    await api.closeAccountSession();
+  }
 
   Future<void> login(String email, String password, {String? code}) async {
-    await api.postJson('/auth/login', {
+    api.selectedPlan = null;
+    await api.account.postJson('/auth/login', {
       'email': email.trim(),
       'password': password,
       'code': ?((code ?? '').isEmpty ? null : code),
@@ -29,9 +41,11 @@ class EquitensaRepository {
     required Country country,
     required Map<String, String> acceptance,
   }) async {
-    final j = await api.postJson('/auth/register', {
+    final j = await api.account.postJson('/auth/register', {
       for(final key in ['signer','street','postal','city','legalVersion']) key: acceptance[key],
       'legalAccepted': true,
+      if (api.selectedPlan?.startsWith('finance_') == true)
+        'finance': {'plan': api.selectedPlan, 'cycle': 'monthly'},
       'companyName': companyName.trim(),
       'email': email.trim(),
       'password': password,
@@ -52,21 +66,27 @@ class EquitensaRepository {
     }
   }
 
-  Future<Me> me() async => Me.fromJson(await api.getJson('/me'));
+  Future<Me> me() async {
+    final client = api.mobile != null && !api.hasSession ? api.account : api;
+    return Me.fromJson(await client.getJson('/me'));
+  }
 
   Future<void> logout() async {
-    if(api.mobile!=null)return api.mobile!.logout();
+    if (api.mobile != null) {
+      await api.closeAccountSession();
+      return api.mobile!.logout();
+    }
     try {
-      await api.postJson('/auth/logout', {});
+      await api.account.postJson('/auth/logout', {});
     } finally {
       api.clearSession();
     }
   }
 
-  Future<void> resendVerification() => api.postJson('/auth/resend-verification', {});
-  Future<void> forgotPassword(String email) => api.postJson('/auth/forgot-password', {'email': email.trim()});
-  Future<void> verifyEmail(String token) => api.postJson('/auth/verify-email', {'token': token.trim()});
-  Future<void> resetPassword(String token, String password) => api.postJson(
+  Future<void> resendVerification() => api.account.postJson('/auth/resend-verification', {});
+  Future<void> forgotPassword(String email) => api.account.postJson('/auth/forgot-password', {'email': email.trim()});
+  Future<void> verifyEmail(String token) => api.account.postJson('/auth/verify-email', {'token': token.trim()});
+  Future<void> resetPassword(String token, String password) => api.account.postJson(
     '/auth/reset-password',
     {'token': token.trim(), 'password': password},
   );

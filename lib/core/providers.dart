@@ -53,6 +53,7 @@ class SessionNotifier extends AsyncNotifier<Me?> {
   Future<Me?> build() async {
     final api = ref.read(apiClientProvider);
     api.onSessionLost = expire;
+    api.account.onSessionLost = expire;
     await api.restore();
     if (api.mobile != null && !api.hasSession) return null;
     try {
@@ -63,6 +64,13 @@ class SessionNotifier extends AsyncNotifier<Me?> {
   }
 
   EquitensaRepository get _repo => ref.read(repositoryProvider);
+
+  Future<void> approveDevice() async {
+    final identity = state.value!;
+    if (!_repo.api.hasSession) await _repo.approveDevice(identity);
+    state = AsyncData(await _repo.me());
+    _resetData();
+  }
 
   Future<void> completeMobileLogin(Uri uri) async {
     await ref.read(apiClientProvider).mobile!.finish(uri);

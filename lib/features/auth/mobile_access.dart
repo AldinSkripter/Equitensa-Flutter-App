@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
+
+import '../../data/api_client.dart';
+import 'auth_widgets.dart';
 
 import '../../core/providers.dart';
 import '../../core/ui.dart';
@@ -23,17 +25,7 @@ class _AccessState extends ConsumerState<MobileAccess> {
     });
     try {
       final api = ref.read(apiClientProvider);
-      if (widget.page == 'login') {
-        final url = await api.mobile!.begin();
-        if (!await launchUrl(url, mode: LaunchMode.externalApplication)) throw StateError('Browser');
-      } else {
-        await api.web(switch (widget.page) {
-          'register' => '/?home=1#pricing',
-          'finance' => '/finance?page=subscription',
-          'forgot' => '/?login=1',
-          _ => '/',
-        });
-      }
+      await api.web(widget.page == 'finance' ? '/finance?page=subscription' : '/');
     } catch (_) {
       failed = true;
     } finally {
@@ -44,15 +36,10 @@ class _AccessState extends ConsumerState<MobileAccess> {
   @override
   Widget build(BuildContext context) {
     final t = trOf(ref);
-    final login = widget.page == 'login';
-    final register = widget.page == 'register';
     final title = switch (widget.page) {
-      'login' => t('Sicher anmelden', 'Varna prijava'),
-      'register' => t('Paket auswählen', 'Izberite paket'),
       'finance' => t('Finance verwalten', 'Upravljanje Finance'),
       'security' => t('Kontosicherheit', 'Varnost računa'),
       'retention' => t('Datenschutz', 'Zasebnost'),
-      'forgot' => t('Passwort vergessen?', 'Pozabljeno geslo?'),
       _ => t('Paket & Abrechnung', 'Paket in obračun'),
     };
     return Scaffold(
@@ -73,37 +60,92 @@ class _AccessState extends ConsumerState<MobileAccess> {
                   Text(title, style: Theme.of(context).textTheme.headlineMedium),
                   const SizedBox(height: 16),
                   Text(
-                    login
-                        ? t(
-                            'Melden Sie sich im Browser bei Equitensa an. Bestätigen Sie den Zugriff, um zur App zurückzukehren.',
-                            'V brskalniku se prijavite v Equitensa in potrdite dostop za vrnitev v aplikacijo.',
-                          )
-                        : t(
-                            'Öffnen Sie Equitensa im Browser. Kehren Sie anschließend zur App zurück.',
-                            'Odprite Equitensa v brskalniku in se nato vrnite v aplikacijo.',
-                          ),
+                    t(
+                      'Öffnen Sie Equitensa im Browser. Kehren Sie anschließend zur App zurück.',
+                      'Odprite Equitensa v brskalniku in se nato vrnite v aplikacijo.',
+                    ),
                   ),
                   const SizedBox(height: 24),
                   EqButton(
-                    label: login
-                        ? t('Im Browser anmelden', 'Prijava v brskalniku')
-                        : t('Im Browser öffnen', 'Odpri v brskalniku'),
+                    label: t('Im Browser öffnen', 'Odpri v brskalniku'),
                     busy: busy,
                     onPressed: open,
                   ),
                   if (failed) Text(t('Bitte erneut versuchen.', 'Poskusite znova.')),
-                  if (login)
-                    TextButton(
-                      onPressed: () => context.go('/forgot'),
-                      child: Text(t('Passwort vergessen?', 'Pozabljeno geslo?')),
-                    ),
-                  if (register)
-                    TextButton(onPressed: () => context.go('/login'), child: Text(t('Zum Login', 'Prijava'))),
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class DeviceConsent extends ConsumerStatefulWidget {
+  const DeviceConsent({super.key});
+  @override
+  ConsumerState<DeviceConsent> createState() => _DeviceConsentState();
+}
+
+class _DeviceConsentState extends ConsumerState<DeviceConsent> {
+  bool busy = false;
+  String? error;
+  Future<void> connect() async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await ref.read(sessionProvider.notifier).approveDevice();
+    } on ApiException catch (e) {
+      if (mounted) setState(() => error = errorMessage(trOf(ref), e));
+    } catch (_) {
+      if (mounted) setState(() => error = 'Verbindung fehlgeschlagen. Bitte erneut versuchen.');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = trOf(ref);
+    final me = ref.watch(sessionProvider).value;
+    if (me == null) return const SizedBox.shrink();
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Icon(Icons.phonelink_lock, size: 48, color: Theme.of(context).colorScheme.primary),
+          const SizedBox(height: 20),
+          Text(t('Dieses Gerät verbinden?', 'Povežem to napravo?'), style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 18),
+          GlassCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(me.company.name, style: Theme.of(context).textTheme.titleLarge),
+                Text(me.email),
+                const SizedBox(height: 16),
+                Text(
+                  t(
+                    'Die App darf Pay- und Finance-Daten mit Ihren Berechtigungen lesen und ändern.',
+                    'Aplikacija lahko bere in spreminja podatke Pay in Finance v okviru vaših dovoljenj.',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          if (error != null) Text(error!),
+          EqButton(label: t('Zugriff erlauben', 'Dovoli dostop'), busy: busy, onPressed: connect),
+          TextButton(
+            onPressed: busy ? null : () => ref.read(sessionProvider.notifier).logout(),
+            child: Text(t('Abbrechen', 'Prekliči')),
+          ),
+        ],
       ),
     );
   }

@@ -91,7 +91,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       final me = session.value;
       if (me == null) return authPaths.contains(loc) ? null : '/welcome';
       if (!me.emailVerified) return loc == '/verify' ? null : '/verify';
-      if (loc == '/splash' || loc == '/verify' || authPaths.contains(loc)) return '/finance';
+      if (native && !ref.read(apiClientProvider).hasSession) return loc == '/connect' ? null : '/connect';
+      if (loc == '/splash' || loc == '/verify' || loc == '/connect' || authPaths.contains(loc)) {
+        final plan = ref.read(apiClientProvider).selectedPlan;
+        if (plan != null) return plan.startsWith('finance_') ? '/finance/plans' : '/pay/billing';
+        return '/finance';
+      }
       return null;
     },
     routes: [
@@ -110,19 +115,23 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/login',
-            pageBuilder: (_, s) => authEntry(s, native ? const MobileAccess('login') : const LoginPage()),
+            pageBuilder: (_, s) => authEntry(s, const LoginPage()),
           ),
           GoRoute(
             path: '/register',
-            pageBuilder: (_, s) => authEntry(s, native ? const MobileAccess('register') : const RegisterPage()),
+            pageBuilder: (_, s) => authEntry(s, const RegisterPage()),
           ),
           GoRoute(
             path: '/forgot',
-            pageBuilder: (_, s) => slide(s, native ? const MobileAccess('forgot') : const ForgotPage()),
+            pageBuilder: (_, s) => slide(s, const ForgotPage()),
           ),
           GoRoute(
             path: '/reset',
             pageBuilder: (_, s) => slide(s, const ResetPage()),
+          ),
+          GoRoute(
+            path: '/connect',
+            pageBuilder: (_, s) => fade(s, const DeviceConsent()),
           ),
           GoRoute(
             path: '/verify',

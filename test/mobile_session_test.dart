@@ -7,6 +7,8 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:equitensa/data/api_client.dart';
+import 'package:equitensa/data/repository.dart';
+import 'package:equitensa/domain/models.dart' show Country;
 import 'package:equitensa/data/mobile_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -127,5 +129,29 @@ void main() {
       await upload.discard();
     }
     await session.logout();
+
+    final repo = EquitensaRepository(api);
+    await repo.login('flutter@example.invalid', line.split(' ').last);
+    expect(api.hasSession, isFalse);
+    final identity = await repo.me();
+    expect(identity.emailVerified, isTrue);
+    await repo.approveDevice(identity);
+    expect(api.hasSession, isTrue);
+    expect(api.account.hasSession, isFalse);
+    expect((await repo.me()).company.id, identity.company.id);
+    await repo.logout();
+    expect(api.hasSession, isFalse);
+
+    api.selectedPlan='finance_business';
+    final terms = await api.account.getJson('/contracts/DE');
+    await repo.register(companyName:'Flutter Test', email:'new@example.invalid',
+      password:line.split(' ').last, country:Country.de, acceptance:{
+      'legalVersion':terms['version'], 'signer':'QA Test','street':'Testweg 1','postal':'10115','city':'Berlin',
+    });
+    final unverified=await repo.me();
+    expect(unverified.emailVerified,isFalse);
+    await expectLater(repo.approveDevice(unverified),throwsA(isA<ApiException>().having((e)=>e.code,'code','EMAIL_NOT_VERIFIED')));
+    expect(api.hasSession,isFalse);
+    await repo.logout();
   }, skip: lab.isEmpty);
 }

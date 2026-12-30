@@ -47,6 +47,24 @@ class ApiClient {
     }
   }
   MobileSession? mobile;
+
+  // A short-lived, memory-only cookie covers the account form and verification.
+  // Business requests always use the device's bearer session.
+  late final ApiClient account = mobile == null
+      ? this
+      : ApiClient(baseUrl: baseUrl, client: _client, persist: false);
+  String? selectedPlan;
+
+  Future<void> closeAccountSession() async {
+    if (mobile == null || !account.hasSession) return;
+    try {
+      await account.postJson('/auth/logout', {});
+    } on ApiException {
+      // Always discard the temporary cookie, even if the server is unreachable.
+    } finally {
+      account.clearSession();
+    }
+  }
   Future<void> web([String path = '/']) async {
     if (!await launchUrl(Uri.parse(baseUrl + path), mode: LaunchMode.externalApplication)) {
       throw const ApiException(0, 'BROWSER_FAILED');
@@ -87,6 +105,8 @@ class ApiClient {
 
   bool get hasSession => mobile?.connected ?? (_cookie != null);
   void clearSession() {
+    selectedPlan = null;
+    if (mobile != null) account.clearSession();
     if (mobile != null) {
       unawaited(mobile!.clear());
       return;

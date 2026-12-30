@@ -27,6 +27,20 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _errors = <String, String>{};
   bool _busy = false;
+  bool _finance = false;
+  String? _plan;
+  static const _pay = [
+    ('starter', 'Starter', 'Bis 99 Mitarbeitende', '790 €'),
+    ('prepare', 'Prepare', '100–149 Mitarbeitende', '3.490 €'),
+    ('growth', 'Growth', '150–249 Mitarbeitende', '6.490 €'),
+    ('scale', 'Scale', '250–999 Mitarbeitende', '9.890 €'),
+    ('enterprise', 'Enterprise', 'Ab 1.000 Mitarbeitende', '15.890 €'),
+  ];
+  static const _billing = [
+    ('finance_start', 'Rechnungen', '1 Nutzer · Angebote & Rechnungen', '7,99 €'),
+    ('finance_business', 'Business', '2 Nutzer · Bank & Ausgaben', '19,99 €'),
+    ('finance_pro', 'Pro', '3 Nutzer · Wiederkehrende Entwürfe', '29,99 €'),
+  ];
   String? _error;
 
   @override
@@ -62,7 +76,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _busy = true);
     try {
-      final terms = await ref.read(apiClientProvider).getJson('/contracts/DE');
+      final terms = await ref.read(apiClientProvider).account.getJson('/contracts/DE');
       if (!mounted) return;
       final docs = terms['docs'];
       if (terms['version'] is! String ||
@@ -76,6 +90,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         builder: (_) => _Contracts(docs: docs, version: terms['version']),
       );
       if (!mounted || acceptance == null) return;
+      ref.read(apiClientProvider).selectedPlan = _plan;
       await ref
           .read(sessionProvider.notifier)
           .register(
@@ -99,18 +114,113 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     final t = trOf(ref);
+    final native = ref.read(apiClientProvider).mobile != null;
+    final plans = _finance ? _billing : _pay;
+    if (native && _plan == null) {
+      return SingleChildScrollView(
+        key: const ValueKey('plans'),
+        padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: BackButton(onPressed: () => context.go('/welcome')),
+            ),
+            Kicker('EQUITENSA  /  DE', color: context.eq.accent),
+            const SizedBox(height: 10),
+            Text(
+              t('Paket wählen', 'Izberite paket'),
+              style: TextStyle(color: context.eq.ink, fontSize: 32, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 16),
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: false, label: Text('Pay')),
+                ButtonSegment(value: true, label: Text('Finance')),
+              ],
+              selected: {_finance},
+              onSelectionChanged: (v) => setState(() => _finance = v.first),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              _finance
+                  ? t('Pro Monat · 12 Monate Mindestlaufzeit', 'Na mesec · najmanj 12 mesecev')
+                  : t('Jährliche Zahlung im Voraus', 'Letno plačilo vnaprej'),
+            ),
+            const SizedBox(height: 10),
+            for (final p in plans)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Material(
+                  color: context.eq.accent.withValues(alpha: .06),
+                  borderRadius: BorderRadius.circular(18),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: () => setState(() => _plan = p.$1),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(p.$2, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+                              ),
+                              Text(
+                                p.$4,
+                                style: TextStyle(color: context.eq.accent, fontWeight: FontWeight.w700, fontSize: 17),
+                              ),
+                              const Icon(Icons.chevron_right),
+                            ],
+                          ),
+                          const SizedBox(height: 5),
+                          Text(p.$3, style: TextStyle(color: context.eq.muted)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            Text(
+              t(
+                'Die Auswahl ist unverbindlich. Mit der Registrierung entsteht noch kein kostenpflichtiges Abo.',
+                'Izbira je informativna. Z registracijo še ne sklenete plačljive naročnine.',
+              ),
+            ),
+            TextButton(
+              onPressed: () => context.go('/login'),
+              child: Text(t('Bereits registriert? Anmelden', 'Že imate račun? Prijava')),
+            ),
+          ],
+        ),
+      );
+    }
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextButton.icon(
-            onPressed: () => context.go('/welcome'),
+            onPressed: _busy ? null : () => native ? setState(() => _plan = null) : context.go('/welcome'),
             style: TextButton.styleFrom(foregroundColor: context.eq.muted, padding: EdgeInsets.zero),
             icon: const Icon(LucideIcons.arrowLeft, size: 16),
             label: Text(t('Zurück', 'Nazaj')),
           ),
           const SizedBox(height: 18),
+          if (_plan != null)
+            TextButton.icon(
+              onPressed: _busy ? null : () => setState(() => _plan = null),
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(
+                [
+                  _finance ? 'Finance' : 'Pay',
+                  plans.firstWhere((p) => p.$1 == _plan).$2,
+                  plans.firstWhere((p) => p.$1 == _plan).$4,
+                ].join(' · '),
+              ),
+            ),
           Kicker(t('IHR EQUITENSA-KONTO', 'VAŠ RAČUN EQUITENSA'), color: context.eq.accent),
           const SizedBox(height: 12),
           Text(

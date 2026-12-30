@@ -477,7 +477,9 @@ class MobileSubscription extends ConsumerWidget {
                 finance
                     ? '${money(p['monthlyCents'])} / Monat · ${p['includedSeats']} inkl.'
                     : "${_money.format(p['annual'])} / Jahr",
-                trailing: p['id'] == order['plan'] ? const Icon(Icons.check_circle) : null,
+                trailing: p['id'] == order['plan'] ? const Icon(Icons.check_circle)
+                    : order.isEmpty && p['id']==ref.read(apiClientProvider).selectedPlan
+                    ? const Text('Vorauswahl') : null,
               ),
             if (active == null) ...[
               const SizedBox(height: 16),
