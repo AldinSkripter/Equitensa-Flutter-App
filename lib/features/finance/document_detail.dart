@@ -14,6 +14,7 @@ import '../../core/ui.dart';
 import '../../data/api_client.dart';
 import '../../domain/models.dart';
 import 'finance_common.dart';
+import 'dispatch.dart';
 import 'invoice_sheet.dart';
 
 String _newRequestKey() {
@@ -313,12 +314,14 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                   onPressed: () => _sharePdf(d),
                 ),
                 const SizedBox(height: 10),
-                if (d.isDraft && data.demo)
+                if (!data.demo && d.status == 'issued' && !ref.watch(activeCompaniesProvider).containsKey(true))
+                  Dispatch(doc: d, snapshot: data),
+                if (d.isDraft && !data.needsSubscription && !ref.watch(activeCompaniesProvider).containsKey(true))
                   EqButton(
                     kind: BtnKind.secondary,
-                    label: t('Testausstellung prüfen', 'Preveri testno izdajo'),
+                    label: !data.demo ? 'Ausstellung prüfen' : t('Testausstellung prüfen', 'Preveri testno izdajo'),
                     icon: LucideIcons.fileCheck,
-                    onPressed: () => showIssueSheet(context, ref, d),
+                    onPressed: () => showIssueSheet(context, ref, d, data),
                   ),
                 if (d.isUnpaid) ...[
                   const SizedBox(height: 10),
@@ -504,8 +507,8 @@ Future<void> showPaymentSheet(BuildContext context, WidgetRef ref, FinDoc d) {
 
 // ------------------------------------------------------------------- issue
 
-Future<void> showIssueSheet(BuildContext context, WidgetRef ref, FinDoc d) {
-  final country = ref.read(countryProvider);
+Future<void> showIssueSheet(BuildContext context, WidgetRef ref, FinDoc d, FinanceSnapshot data) {
+  final country = data.state.country;
   final formats = switch (country) {
     Country.de => ['xrechnung', 'zugferd'],
     Country.at => ['ebinterface', 'ubl'],
@@ -514,12 +517,19 @@ Future<void> showIssueSheet(BuildContext context, WidgetRef ref, FinDoc d) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    builder: (ctx) => _IssueSheet(doc: d, formats: d.isInvoice ? formats : const []),
+    builder: (ctx) => _IssueSheet(
+      doc: d,
+      demo: data.demo,
+      revision: data.state.revision,
+      formats: d.isInvoice && !data.demo ? formats : const [],
+    ),
   );
 }
 
 class _IssueSheet extends ConsumerStatefulWidget {
-  const _IssueSheet({required this.doc, required this.formats});
+  final bool demo;
+  final int revision;
+  const _IssueSheet({required this.demo, required this.revision, required this.doc, required this.formats});
   final FinDoc doc;
   final List<String> formats;
 
@@ -546,11 +556,16 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
 
   Future<void> _load() async {
     setState(() {
+      _confirm = _scope = false;
+      _check = null;
       _loading = true;
       _error = null;
     });
     try {
       final c = await ref.read(repositoryProvider).issueCheck(widget.doc.id, format: _format);
+      if (c.revision != widget.revision || c.demo != widget.demo) {
+        throw const ApiException(409, 'FINANCE_VERSION_CONFLICT');
+      }
       if (mounted) setState(() => _check = c);
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -582,7 +597,7 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
                 .read(repositoryProvider)
                 .issue(
                   widget.doc.id,
-                  revision: rev,
+                  revision: widget.revision,
                   requestKey: _requestKey,
                   format: _format,
                 ),
@@ -594,10 +609,12 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
       Navigator.pop(context);
       showSnack(
         context,
-        t(
-          'Testdokument ausgestellt: ${res.number ?? ''}',
-          'Testni dokument izdan: ${res.number ?? ''}',
-        ),
+        !widget.demo
+            ? 'Dokument ausgestellt: ${res.number}'
+            : t(
+                'Testdokument ausgestellt: ${res.number ?? ''}',
+                'Testni dokument izdan: ${res.number ?? ''}',
+              ),
       );
     }
   }
@@ -619,7 +636,7 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              t('Testausstellung prüfen', 'Preveri testno izdajo'),
+              !widget.demo ? 'Ausstellung prüfen' : t('Testausstellung prüfen', 'Preveri testno izdajo'),
               style: TextStyle(
                 fontSize: 21,
                 fontWeight: FontWeight.w700,
@@ -629,10 +646,12 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              t(
-                'Prüft Pflichtfelder – keine Empfänger- oder Schema-Akzeptanz. Erstellt ein markiertes Testdokument.',
-                'Preveri obvezna polja – ne sprejema prejemnika ali sheme. Ustvari označen testni dokument.',
-              ),
+              !widget.demo
+                  ? 'Sie stellen ein verbindliches Dokument mit fortlaufender Nummer aus. Der Versand erfolgt separat.'
+                  : t(
+                      'Prüft Pflichtfelder – keine Empfänger- oder Schema-Akzeptanz. Erstellt ein markiertes Testdokument.',
+                      'Preveri obvezna polja – ne sprejema prejemnika ali sheme. Ustvari označen testni dokument.',
+                    ),
               style: TextStyle(color: context.eq.muted, height: 1.45),
             ),
             const SizedBox(height: 16),
@@ -652,10 +671,12 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
                           color: _format == f ? Colors.white : context.eq.ink2,
                           fontWeight: FontWeight.w600,
                         ),
-                        onSelected: (_) {
-                          setState(() => _format = f);
-                          _load();
-                        },
+                        onSelected: _loading || _busy
+                            ? null
+                            : (_) {
+                                setState(() => _format = f);
+                                _load();
+                              },
                       ),
                   ],
                 ),
@@ -773,10 +794,12 @@ class _IssueSheetState extends ConsumerState<_IssueSheet> {
                 ),
                 const SizedBox(height: 10),
                 EqButton(
-                  label: t('Testdokument ausstellen', 'Izdaj testni dokument'),
+                  label: !widget.demo
+                      ? 'Verbindlich ausstellen'
+                      : t('Testdokument ausstellen', 'Izdaj testni dokument'),
                   icon: LucideIcons.fileCheck,
                   busy: _busy,
-                  onPressed: _confirm && _scope ? _issue : null,
+                  onPressed: !_busy && _confirm && _scope ? _issue : null,
                 ),
               ],
             ],

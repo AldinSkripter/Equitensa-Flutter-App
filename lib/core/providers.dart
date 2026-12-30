@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/api_client.dart';
 import '../data/repository.dart';
 import '../domain/models.dart';
+
+typedef CompanyChoice = ({String id, String name, String role});
+
+class ActiveCompanies extends Notifier<Map<bool, CompanyChoice>> {
+  @override
+  Map<bool, CompanyChoice> build() => {};
+  void select(bool finance, CompanyChoice? choice) {
+    ref.read(apiClientProvider).mobile!.selectCompany(finance: finance, id: choice?.id);
+    state = {...state}..remove(finance);
+    if (choice != null) state = {...state, finance: choice};
+    ref.invalidate(financeProvider);
+    ref.invalidate(payAnalysisProvider);
+    ref.invalidate(payReadinessProvider);
+    ref.invalidate(workspaceBrandProvider);
+  }
+}
+
+final activeCompaniesProvider = NotifierProvider<ActiveCompanies, Map<bool, CompanyChoice>>(ActiveCompanies.new);
 
 final apiClientProvider = Provider<ApiClient>((ref) => ApiClient(native: !kIsWeb));
 
@@ -35,7 +54,7 @@ class SessionNotifier extends AsyncNotifier<Me?> {
     final api = ref.read(apiClientProvider);
     api.onSessionLost = expire;
     await api.restore();
-    if(api.mobile!=null&&!api.hasSession)return null;
+    if (api.mobile != null && !api.hasSession) return null;
     try {
       return await ref.read(repositoryProvider).me();
     } on ApiException {
@@ -98,6 +117,7 @@ class SessionNotifier extends AsyncNotifier<Me?> {
 
   void expire() {
     ref.read(apiClientProvider).clearSession();
+    ref.invalidate(activeCompaniesProvider);
     state = const AsyncData(null);
     _resetData();
     ref.read(languageOverrideProvider.notifier).set(null);

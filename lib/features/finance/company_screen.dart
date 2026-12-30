@@ -369,7 +369,7 @@ class _CompanyScreenState extends ConsumerState<CompanyScreen> {
         const SizedBox(height: 6),
         Text(
           t(
-            'Das Design gilt für neue Dokumente und Entwürfe. Bereits ausgestellte Testdokumente behalten ihren gespeicherten Stand.',
+            'Das Design gilt für neue Dokumente und Entwürfe. Bereits ausgestellte Dokumente behalten ihren gespeicherten Stand.',
             'Izgled velja za nove dokumente in osnutke. Že izdani testni dokumenti obdržijo shranjeno stanje.',
           ),
           style: TextStyle(color: context.eq.faint, fontSize: 12, height: 1.4),

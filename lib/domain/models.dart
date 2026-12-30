@@ -469,10 +469,10 @@ class FinanceSnapshot {
   bool hasFeature(String feature) {
     if(needsSubscription)return false;
     final id = state.planId;
-    if (id == null) return true;
+    if (id == null) return feature != 'accounting';
     final level = plans.indexWhere((p) => p.id == id);
     if (level < 0) return false;
-    return level >= (const {'bank': 1, 'expenses': 1, 'recurring': 2}[feature] ?? 0);
+    return level >= (const {'bank': 1, 'accounting': 1, 'expenses': 1, 'recurring': 2}[feature] ?? 0);
   }
 
   factory FinanceSnapshot.fromJson(Json j) => FinanceSnapshot(
@@ -510,13 +510,14 @@ class Receipt {
 }
 
 class IssueCheck {
-  const IssueCheck(this.ready, this.fields, this.revision);
+  const IssueCheck(this.ready, this.fields, this.revision, [this.demo]);
+  final bool? demo;
   final bool ready;
   final List<String> fields;
   final int revision;
   factory IssueCheck.fromJson(Json j) => IssueCheck(_b(j['ready']), [
     for (final f in (j['fields'] as List? ?? const [])) _s(f),
-  ], _i(j['revision']));
+  ], _i(j['revision']), j['demo'] as bool?);
 }
 
 class PayGroup {

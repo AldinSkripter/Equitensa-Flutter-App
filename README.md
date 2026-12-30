@@ -5,7 +5,7 @@ Uses the same accounts, companies and API as the Equitensa web application.
 
 ## Toolchain
 
-Flutter **3.50.0**, Dart **3.14**, Material UI **1.11.0** and Cupertino UI **1.1.6**.
+Flutter **3.50.4**, Dart **3.14**, Material UI **1.11.0** and Cupertino UI **1.1.6**.
 The Flutter version is pinned in [.fvmrc](./.fvmrc). Use FVM or a matching SDK
 when running the commands below. Android uses Gradle 9.5 and AGP 9.3.1.
 The temporary design compatibility bridge keeps the legacy chart dependency themed.
@@ -32,7 +32,7 @@ to validate iOS compilation and device behavior.
 
 ## Mobile authentication and test setup
 
-Use Flutter 3.50.0. Default origin is https://equitensa.de. Set API_BASE to an HTTPS origin without a trailing slash for staging.
+Use Flutter 3.50.4. Default origin is https://equitensa.de. Set API_BASE to an HTTPS origin without a trailing slash for staging.
 The backend requires migration 017 and EQUITENSA_MOBILE=1. Use synthetic data for testing.
 
 1. In the web checkout run node scripts/mobile-lab.mjs. Use the temporary account printed there.
@@ -54,9 +54,9 @@ Before release, verify platform links and signing on real iOS and Android device
 
 Native Pay now includes the import and report workflow, job evaluation, reviews, approvals,
 monthly payroll, information rights, pay criteria, national reports, employer evidence,
-integrations, retention and billing. Native Finance includes the product catalogue, bank CSV
+HR connector review, salary simulations, AVV history and subscription summaries. Native Finance includes the product catalogue, bank CSV
 reconciliation, recurring drafts, receivables, document delivery records, original files,
-advanced designs and exports. Contacts use all 249 ISO recipient countries independently
+advanced designs, confirmed issuance, email delivery, reminders and accounting transfers. Contacts use all 249 ISO recipient countries independently
 of the German issuer market.
 
 See [web feature inventory and backend limitations](./docs/web-parity.md).
@@ -77,6 +77,19 @@ Switch it from the auth header, workspace header or Account settings. Documents
 retain their paper colors in both modes. Returning to the app and pull-to-refresh
 re-read shared backend data without replaying mutations.
 Invoice rendering retains the web document templates and server totals.
+
+## Mobile integration checks
+
+Use Firmen & Tools in each workspace to switch company or manage team access.
+Pay and Finance have independent selections. Switching company invalidates pending responses.
+Review connector data and match the annual file by personnel number before starting the standard Pay import.
+The simulation is local and discarded on refresh. Billing changes continue in the browser.
+
+For the loopback integration suite, run the following in PowerShell with the web repository installed alongside this app.
+
+    flutter test --no-pub --dart-define=MOBILE_LAB="$env:USERPROFILE\EU-Pay-Transparency-Directive" test/mobile_session_test.dart test/workspace_parity_test.dart test/app_test.dart test/appearance_test.dart test/pay_readiness_test.dart test/parity_ui_test.dart
+
+Before enabling live use, test with a dedicated tenant and test mailboxes. Verify company switching, account permissions, invoice validation, SMTP delivery, reminders, provider transfers and duplicate prevention. Verify login callback and revocation on both platforms.
 
 ## Validation
 

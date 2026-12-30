@@ -108,6 +108,8 @@ void main() {
     expect((await api.getJson('/me'))['company'], web['company']);
     expect((await api.getJson('/finance'))['state'], isA<Map>());
     await api.getJson('/billing');
+    await api.getJson('/pay-office/spaces');
+    await api.getJson('/finance-spaces');
     final upload = PayUpload(api);
     try {
       final bytes = Uint8List(4194304 + 113);

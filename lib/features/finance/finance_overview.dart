@@ -74,7 +74,7 @@ class FinanceOverviewScreen extends ConsumerWidget {
                 'Jasno mesto za vaše račune in dokumente.',
               ),
             ).animate().fadeIn(duration: 400.ms),
-            if (snap.stage == 'development') ...[
+            if (snap.demo) ...[
               const SizedBox(height: 16),
               NoticeBanner(
                 t(

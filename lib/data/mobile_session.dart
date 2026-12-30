@@ -27,6 +27,18 @@ class MobileSession {
   String get _pendingKey => '$_key-pending';
   String? _pending, _access, _refresh;
   int _revision = 0;
+  int _scopeRevision = 0;
+  String? _payCompany, _financeCompany;
+  void selectCompany({required bool finance, String? id}) {
+    if (id != null && !RegExp(r'^[a-f0-9-]{36}$').hasMatch(id)) throw const ApiException(400, 'INVALID_COMPANY');
+    _scopeRevision++;
+    if (finance) {
+      _financeCompany = id;
+    } else {
+      _payCompany = id;
+    }
+  }
+
   bool get connected => _refresh != null;
   void Function()? onLost;
   Future<void>? _renewing;
@@ -64,6 +76,7 @@ class MobileSession {
 
   Future<void> clear() async {
     _revision++;
+    _payCompany = _financeCompany = null;
     _access = _refresh = _pending = null;
     _renewing = null;
     await Future.wait([_save(_key, null), _save(_pendingKey, null)]);
@@ -106,7 +119,8 @@ class MobileSession {
       throw const ApiException(400, 'INVALID_CALLBACK');
     }
     final request = jsonDecode(_pending!);
-    if (request['state'] != url.queryParameters['state'] || request['expires'] < DateTime.now().millisecondsSinceEpoch) {
+    if (request['state'] != url.queryParameters['state'] ||
+        request['expires'] < DateTime.now().millisecondsSinceEpoch) {
       throw const ApiException(400, 'INVALID_CALLBACK');
     }
     _pending = null;
@@ -158,19 +172,50 @@ class MobileSession {
     }
   }
 
+  Future<Uint8List> workerReport(String company, int year) async {
+    final response = await _request('GET', '/reports/pdf?audience=workers&prepared=true&year=$year', reader: company);
+    if (response.statusCode != 200) throw ApiException(response.statusCode, 'REPORT_UNAVAILABLE');
+    return response.bodyBytes;
+  }
+
   Future<http.Response> request(
     String method,
     String path, {
     String? json,
     List<int>? bytes,
     Map<String, String> headers = const {},
+  }) => _request(method, path, json: json, bytes: bytes, headers: headers);
+  Future<http.Response> _request(
+    String method,
+    String path, {
+    String? reader,
+    String? json,
+    List<int>? bytes,
+    Map<String, String> headers = const {},
   }) async {
     final rev = _revision;
     if (_access == null) throw const ApiException(401, 'AUTH_REQUIRED');
-    final uri = Uri.parse('$base/api/v1$path');
+    final scope = _scopeRevision;
+    var uri = Uri.parse('$base/api/v1$path');
+    if (!uri.path.startsWith('/api/v1/')) throw const ApiException(400, 'INVALID_PATH');
+    final route = uri.path.substring('/api/v1'.length);
+    if (uri.queryParameters.containsKey('workspace') || headers.keys.any((h) => h.toLowerCase() == 'x-pay-company')) {
+      throw const ApiException(400, 'INVALID_SCOPE');
+    }
+    final finance = route == '/finance' || route.startsWith('/finance/');
+    if (finance && _financeCompany != null) {
+      uri = uri.replace(queryParameters: {...uri.queryParametersAll, 'workspace': _financeCompany!});
+    }
+    if (reader != null) {
+      headers = {'X-Pay-Company': reader};
+    } else if (!finance &&
+        _payCompany != null &&
+        !const ['/me', '/finance-spaces', '/pay-office/spaces'].contains(route)) {
+      headers = {...headers, 'X-Pay-Company': _payCompany!};
+    }
     if (uri.origin != base || !uri.path.startsWith('/api/v1/')) throw const ApiException(400, 'INVALID_PATH');
     Future<http.Response> send() async {
-      if (rev != _revision) throw const ApiException(401, 'SESSION_CHANGED');
+      if (rev != _revision || scope != _scopeRevision) throw const ApiException(409, 'WORKSPACE_CHANGED');
       final req = http.Request(method, uri);
       req.headers.addAll({...headers, 'Authorization': 'Bearer $_access', 'Accept': 'application/json'});
       if (json != null) {
@@ -180,7 +225,7 @@ class MobileSession {
         req.bodyBytes = bytes;
       }
       final result = await _send(req);
-      if (rev != _revision) throw const ApiException(401, 'SESSION_CHANGED');
+      if (rev != _revision || scope != _scopeRevision) throw const ApiException(409, 'WORKSPACE_CHANGED');
       return result;
     }
 

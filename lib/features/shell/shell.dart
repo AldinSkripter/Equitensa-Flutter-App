@@ -113,7 +113,10 @@ class _Stage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = me.company;
-    final brand = ref.watch(workspaceBrandProvider).value;
+    final selected = ref.watch(activeCompaniesProvider)[workspace == Workspace.finance];
+    final brand = selected == null && ref.watch(activeCompaniesProvider)[false] == null
+        ? ref.watch(workspaceBrandProvider).value
+        : null;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 450),
       curve: Curves.easeOutCubic,
@@ -144,7 +147,7 @@ class _Stage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          brand?['displayName']?.toString() ?? c.name,
+                          selected?.name ?? brand?['displayName']?.toString() ?? c.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -643,7 +646,7 @@ class EqDrawer extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            me.company.name,
+                            ref.watch(activeCompaniesProvider)[!pay]?.name ?? me.company.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -707,6 +710,14 @@ class EqDrawer extends ConsumerWidget {
                 padding: EdgeInsets.only(left: 6, bottom: 8),
                 child: Kicker('Workspace', color: Eq.onPlumMuted),
               ),
+              if (ref.watch(apiClientProvider).mobile != null)
+                _nav(
+                  context,
+                  LucideIcons.building2,
+                  pay ? 'Pay · Firmen & Tools' : 'Finance · Firmen & Tools',
+                  pay ? '/tools/pay' : '/tools/finance',
+                  false,
+                ),
               for (final it in items) _nav(context, it.$1, it.$2, it.$3, location == it.$3),
               const SizedBox(height: 18),
               const Divider(color: Eq.plumLine),
@@ -833,7 +844,10 @@ class EqDrawer extends ConsumerWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: () {
           Navigator.of(context).pop();
-          if (path == '/account' || path == '/finance/plans' || path == '/finance/company') {
+          if (path.startsWith('/tools/') ||
+              path == '/account' ||
+              path == '/finance/plans' ||
+              path == '/finance/company') {
             context.push(path);
           } else {
             context.go(path);
