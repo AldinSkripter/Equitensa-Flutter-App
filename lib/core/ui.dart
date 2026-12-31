@@ -557,6 +557,14 @@ String errorMessage(Tr t, Object e) {
     'BILLING_NOT_CONFIGURED' || 'FINANCE_CHECKOUT_UNAVAILABLE' || 'INVOICING_UNAVAILABLE' || 'INVOICE_DISABLED' => t('Diese Zahlungsart ist derzeit nicht verfügbar.', 'This payment method is currently unavailable.'),
     'GOOGLE_LINK_PASSWORD_REQUIRED' => t('Passwort nicht bestätigt. Google wurde nicht verknüpft.', 'Password verification failed. Google was not linked.'),
     'GOOGLE_INVALID_IDENTITY' => t('Google-Konto konnte nicht bestätigt werden.', 'Could not verify Google account.'),
+    'PAYROLL_TRANSACTION_IMPORT_REQUIRED' => t(
+      'Diese Datei enthält Buchungen. Wählen Sie „Monatlich · Buchungen“.',
+      'This file contains payroll transactions. Choose “Monthly · transactions”.',
+    ),
+    'PLAN_EMPLOYEE_LIMIT' => t(
+      'Die Beschäftigtenzahl überschreitet das Limit Ihres Tarifs.',
+      'The employee count exceeds your plan limit.',
+    ),
     'INVALID_COMPANY_DETAILS' => t('Bitte Firmenanschrift und fünfstellige PLZ prüfen.', 'Check the company address and five-digit postcode.'),
     'FINANCE_REVIEW_REQUIRED' || 'FINANCE_SUBSCRIPTION_EXISTS' || 'SUBSCRIPTION_ALREADY_EXISTS' => t('Bitte den aktuellen Vertrag prüfen.', 'Please review your current contract.'),
     'INVALID_LOGIN' => t(

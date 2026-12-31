@@ -247,6 +247,13 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                             _invalidate();
                           }),
                   ),
+                  if (_kind == 'annual') ...[
+                    const SizedBox(height: 12),
+                    NoticeBanner(t(
+                      'Mehrere Buchungen pro Person? Wählen Sie „Monatlich · Buchungen“. Ihr Tarif begrenzt die Beschäftigtenzahl.',
+                      'Several transactions per employee? Choose “Monthly · transactions”. Your plan limit applies to the employee count.',
+                    )),
+                  ],
                   const SizedBox(height: 18),
                   TextButton(
                     onPressed: () =>
