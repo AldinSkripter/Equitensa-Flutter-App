@@ -38,13 +38,11 @@ import 'features/pay/pay_modules.dart';
 import 'features/finance/finance_modules.dart';
 import 'features/shell/shell.dart';
 
-final launchReadyProvider = FutureProvider<void>((ref) => Future<void>.delayed(const Duration(milliseconds: 950)));
 
 final routerProvider = Provider<GoRouter>((ref) {
   final native = ref.read(apiClientProvider).mobile != null;
   final refresh = ValueNotifier<int>(0);
   ref.listen(sessionProvider, (_, _) => refresh.value++);
-  ref.listen(launchReadyProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   Page<void> fade(GoRouterState s, Widget child, {Duration reverseDuration = const Duration(milliseconds: 300)}) => CustomTransitionPage<void>(
@@ -86,7 +84,6 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final session = ref.read(sessionProvider);
       final loc = state.matchedLocation;
-      if (ref.read(launchReadyProvider).isLoading) return loc == '/splash' ? null : '/splash';
       if (session.isLoading && !session.hasValue) return loc == '/splash' ? null : '/splash';
       final me = session.value;
       if (me == null) return authPaths.contains(loc) ? null : '/welcome';
