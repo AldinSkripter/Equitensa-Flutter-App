@@ -208,7 +208,7 @@ class MobileSession {
     }
     if (reader != null) {
       headers = {'X-Pay-Company': reader};
-    } else if (!finance &&
+    } else if (!finance && !route.startsWith('/auth/') &&
         _payCompany != null &&
         !const ['/me', '/finance-spaces', '/pay-office/spaces'].contains(route)) {
       headers = {...headers, 'X-Pay-Company': _payCompany!};

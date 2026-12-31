@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'mobile_session.dart';
 
-import 'package:url_launcher/url_launcher.dart';
+
 
 import 'dart:convert';
 import 'dart:io' show SocketException;
@@ -65,12 +65,6 @@ class ApiClient {
       account.clearSession();
     }
   }
-  Future<void> web([String path = '/']) async {
-    if (!await launchUrl(Uri.parse(baseUrl + path), mode: LaunchMode.externalApplication)) {
-      throw const ApiException(0, 'BROWSER_FAILED');
-    }
-  }
-
   final String baseUrl;
   final bool persist;
   final http.Client _client;

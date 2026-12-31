@@ -162,7 +162,7 @@ class AccountScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           EqCard(
-            onTap: () => api.mobile!=null?context.push('/account/security'):_passwordSheet(context, ref),
+            onTap: () => _passwordSheet(context, ref),
             child: Row(
               children: [
                 const Icon(LucideIcons.keyRound, color: Eq.violet, size: 20),
@@ -225,12 +225,7 @@ class AccountScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 10),
-          NoticeBanner(
-            t(
-              'Entwicklungs-Anmeldung per Web-Sitzung. Die native Anmeldung (OAuth/PKCE) folgt, sobald das Backend sie bereitstellt.',
-              'Development sign-in via a web session. Native sign-in requires OAuth/PKCE support on the server.',
-            ),
-          ),
+          if(api.mobile!=null) NoticeBanner(t('Dieses Gerät ist mit Ihrem Unternehmenskonto verbunden.', 'This device is linked to your company account.')),
           const SizedBox(height: 22),
           EqButton(
             kind: BtnKind.danger,

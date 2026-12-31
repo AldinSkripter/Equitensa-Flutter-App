@@ -1,3 +1,4 @@
+import 'google_button.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -367,6 +368,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     busy: _busy,
                     onPressed: _submit,
                   ),
+                  if(ref.read(apiClientProvider).mobile!=null) GoogleButton(disabled:_busy),
                 ],
               ),
             ),

@@ -1,3 +1,4 @@
+import 'subscription.dart';
 import '../../core/i18n.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -509,7 +510,7 @@ class MobileSubscription extends ConsumerWidget {
       load: (ref) => ref.read(apiClientProvider).getJson(finance ? '/finance' : '/billing'),
       builder: (context, ref, d, reload) {
         final order = finance ? object(object(d['state'])['subscription']) : object(d['order']);
-        final plans = records(d['plans']);
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -529,38 +530,9 @@ class MobileSubscription extends ConsumerWidget {
                     Tr.of(context)('${order['paidSeats']} Plätze', '${order['paidSeats']} seats'),
                 ].whereType<String>().join(' · '),
               ),
-            if (plans.isNotEmpty)
-              SectionTitle(
-                finance
-                    ? Tr.of(context)('Monatliche Grundpreise', 'Monthly base prices')
-                    : Tr.of(context)('Jährliche Abrechnung', 'Annual billing'),
-              ),
-            for (final p in plans)
-              entryCard(
-                context,
-                Tr.of(context).label(p['name'].toString()),
-                finance
-                    ? Tr.of(context)(
-                        '${money(p['monthlyCents'])} / Monat · ${p['includedSeats']} inkl.',
-                        '${money(p['monthlyCents'])} / month · ${p['includedSeats']} included',
-                      )
-                    : Tr.of(context)("${_money.format(p['annual'])} / Jahr", '${_money.format(p['annual'])} / year'),
-                trailing: p['id'] == order['plan']
-                    ? const Icon(Icons.check_circle)
-                    : order.isEmpty && p['id'] == ref.read(apiClientProvider).selectedPlan
-                    ? Text(Tr.of(context)('Vorauswahl', 'Preselected'))
-                    : null,
-              ),
-            if (active == null) ...[
-              const SizedBox(height: 16),
-              EqButton(
-                label: Tr.of(context)('Im Browser verwalten', 'Manage in browser'),
-                onPressed: () => payAction(
-                  context,
-                  () => ref.read(apiClientProvider).web(finance ? '/finance?page=subscription' : '/'),
-                ),
-              ),
-            ] else
+            if(active==null && d['member']==null && d['mode']!='delegated')
+              SubscriptionActions(finance:finance,data:d,order:order,reload:reload)
+            else
               NoticeBanner(
                 Tr.of(context)('Die Abrechnung verwaltet das Unternehmen.', 'Billing is managed by your company.'),
               ),

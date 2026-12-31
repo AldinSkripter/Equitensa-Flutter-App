@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+
 
 import '../../data/api_client.dart';
 import 'auth_widgets.dart';
@@ -8,79 +8,6 @@ import 'auth_widgets.dart';
 import '../../core/providers.dart';
 import '../../core/ui.dart';
 import '../../core/i18n.dart';
-
-class MobileAccess extends ConsumerStatefulWidget {
-  const MobileAccess(this.page, {super.key});
-  final String page;
-  @override
-  ConsumerState<MobileAccess> createState() => _AccessState();
-}
-
-class _AccessState extends ConsumerState<MobileAccess> {
-  bool busy = false, failed = false;
-  Future<void> open() async {
-    setState(() {
-      busy = true;
-      failed = false;
-    });
-    try {
-      final api = ref.read(apiClientProvider);
-      await api.web(widget.page == 'finance' ? '/finance?page=subscription' : '/');
-    } catch (_) {
-      failed = true;
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = trOf(ref);
-    final title = switch (widget.page) {
-      'finance' => t('Finance verwalten', 'Manage Finance'),
-      'security' => t('Kontosicherheit', 'Account security'),
-      'retention' => t('Datenschutz', 'Privacy policy'),
-      _ => t('Paket & Abrechnung', 'Plan & billing'),
-    };
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: BackButton(onPressed: () => context.canPop() ? context.pop() : context.go('/welcome')),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(title, style: Theme.of(context).textTheme.headlineMedium),
-                  const SizedBox(height: 16),
-                  Text(
-                    t(
-                      'Öffnen Sie Equitensa im Browser. Kehren Sie anschließend zur App zurück.',
-                      'Open Equitensa in your browser, then return to the app.',
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  EqButton(
-                    label: t('Im Browser öffnen', 'Open in browser'),
-                    busy: busy,
-                    onPressed: open,
-                  ),
-                  if (failed) Text(t('Bitte erneut versuchen.', 'Please try again.')),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class DeviceConsent extends ConsumerStatefulWidget {
   const DeviceConsent({super.key});

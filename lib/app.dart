@@ -234,8 +234,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             s,
             native && module == 'billing'
                 ? const MobileSubscription(finance: false)
-                : native && module == 'retention'
-                ? MobileAccess(module)
                 : PayModuleScreen(module: module),
           ),
         ),
@@ -254,7 +252,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/account/security',
-        pageBuilder: (_, s) => slide(s, native ? const MobileAccess('security') : const SecurityScreen()),
+        pageBuilder: (_, s) => slide(s, const SecurityScreen()),
       ),
     ],
   );

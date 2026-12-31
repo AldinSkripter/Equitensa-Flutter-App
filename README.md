@@ -61,7 +61,7 @@ For the Dart client and local Express integration test run flutter test --dart-d
 
 Mobile uses a temporary in-memory session for native email sign-in, email verification and device approval. It exchanges an authorization code with S256 PKCE, client equitensa-flutter and callback eu.equitensa.equitensa:/oauth2redirect.
 Tokens are stored in OS secure storage. Protected calls use /api/v1 and Bearer authentication. Web and legacy fixtures retain their cookie flow.
-Registration, plan selection and password recovery forms run in Flutter. Subscription purchase, security settings and retention management still use the website. Selection alone does not grant paid access.
+Registration, plan selection and password recovery forms run in Flutter. The native subscription screen collects contract details, displays the final price and requests explicit order confirmation. Invoice orders stay in Flutter. Stripe Checkout and payment method updates use a secure in-app browser, then reload the server status on resume. Account security and retention management use authenticated device routes. Selection alone does not grant paid access.
 Native Pay uploads stream in chunks up to a total of 1 GiB. Transfers interrupted by app termination must be restarted.
 Before release, verify platform links and signing on real iOS and Android devices. No hosted environment is provisioned by this project.
 
@@ -98,7 +98,7 @@ Invoice rendering retains the web document templates and server totals.
 Use Firmen & Tools in each workspace to switch company or manage team access.
 Pay and Finance have independent selections. Switching company invalidates pending responses.
 Review connector data and match the annual file by personnel number before starting the standard Pay import.
-The simulation is local and discarded on refresh. Billing changes continue in the browser.
+The simulation is local and discarded on refresh. Subscription actions use the same contract and plan checks as web checkout.
 
 For the loopback integration suite, run the following in PowerShell with the web repository installed alongside this app.
 
@@ -118,3 +118,12 @@ debug manifest allows the local HTTP backend; release configuration requires HTT
 
 Live tests use localhost:3000 and skip if unavailable. The registration check only
 creates a synthetic account when /api/health reports demo mode.
+
+
+### Mobile release 0.1.4
+
+Deploy the matching server revision with mobile enabled before installing the updated app. The new device endpoints use the existing billing, contract, retention and account services. The Android package is `eu.equitensa.equitensa`. Register the Android OAuth client with the SHA-1 fingerprints for each distribution certificate in the same Google project as the web client configured in Admin. Google sign-in appears when the server returns the public client ID at `/api/auth/google/device`. Client secrets stay on the server.
+
+For iOS, register an iOS OAuth client for the Runner bundle identifier. Add its reversed client ID as an additional CFBundleURLSchemes entry in ios/Runner/Info.plist and build with `--dart-define=GOOGLE_IOS_CLIENT_ID=...`. Without that configuration Google sign-in stays hidden on iOS.
+
+Check login and registration using both a linked and an unlinked Google account. Test second-factor verification and revocation on a second device. Verify Stripe checkout, cancellation, invoice delivery and subscription status with a configured staging environment before distribution. The app trusts the server order status, never the Stripe return URL.

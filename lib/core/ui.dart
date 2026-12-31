@@ -553,6 +553,12 @@ String errorMessage(Tr t, Object e) {
   if (e is! ApiException) return t('Etwas ist schiefgelaufen.', 'Something went wrong.');
   if (e.isOffline) return t('Keine Verbindung zum Server.', 'Unable to connect to the server.');
   return switch (e.code) {
+    'LEGAL_ACCEPTANCE_REQUIRED' || 'CONTRACT_ACCEPTANCE_REQUIRED' => t('Vertragsunterlagen nicht verfügbar oder geändert. Bitte erneut prüfen.', 'Contract documents changed or are unavailable. Please review them again.'),
+    'BILLING_NOT_CONFIGURED' || 'FINANCE_CHECKOUT_UNAVAILABLE' || 'INVOICING_UNAVAILABLE' || 'INVOICE_DISABLED' => t('Diese Zahlungsart ist derzeit nicht verfügbar.', 'This payment method is currently unavailable.'),
+    'GOOGLE_LINK_PASSWORD_REQUIRED' => t('Passwort nicht bestätigt. Google wurde nicht verknüpft.', 'Password verification failed. Google was not linked.'),
+    'GOOGLE_INVALID_IDENTITY' => t('Google-Konto konnte nicht bestätigt werden.', 'Could not verify Google account.'),
+    'INVALID_COMPANY_DETAILS' => t('Bitte Firmenanschrift und fünfstellige PLZ prüfen.', 'Check the company address and five-digit postcode.'),
+    'FINANCE_REVIEW_REQUIRED' || 'FINANCE_SUBSCRIPTION_EXISTS' || 'SUBSCRIPTION_ALREADY_EXISTS' => t('Bitte den aktuellen Vertrag prüfen.', 'Please review your current contract.'),
     'INVALID_LOGIN' => t(
       'E-Mail oder Passwort stimmt nicht.',
       'Incorrect email or password.',
