@@ -1,87 +1,103 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/i18n.dart';
 
-class SplashPage extends StatefulWidget {
+class SplashPage extends StatelessWidget {
   const SplashPage({super.key});
 
   @override
-  State<SplashPage> createState() => _SplashPageState();
-}
-
-class _SplashPageState extends State<SplashPage> {
-  late final Timer _indicatorDelay;
-  bool _showIndicator = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _indicatorDelay = Timer(const Duration(milliseconds: 350), () {
-      setState(() => _showIndicator = true);
-    });
-  }
-
-  @override
-  void dispose() {
-    _indicatorDelay.cancel();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final t = Tr.of(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final loading = Tr.of(context)('Equitensa wird geladen', 'Loading Equitensa');
+    const mark = CustomPaint(size: Size.square(72), painter: _LaunchMark());
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: const Color(0xFF111218),
-        body: Semantics(
-          label: loading,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              const Center(
-                child: CustomPaint(
-                  size: Size.square(72),
-                  painter: _LaunchMark(),
-                ),
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final compact = constraints.maxHeight < 360;
+            final details = Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Equitensa',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -1,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: 144,
+                    height: 3,
+                    child: reduceMotion
+                        ? const DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Color(0xFF655592),
+                              borderRadius: BorderRadius.all(Radius.circular(3)),
+                            ),
+                          )
+                        : const LinearProgressIndicator(
+                            color: Color(0xFFAE9BFF),
+                            backgroundColor: Color(0xFF352D48),
+                            borderRadius: BorderRadius.all(Radius.circular(3)),
+                          ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    t('Arbeitsbereich wird geladen', 'Loading your workspace'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Color(0xFFCBC2DF), fontSize: 13),
+                  ),
+                ],
               ),
-              if (_showIndicator)
-                Align(
-                  alignment: Alignment.center,
-                  child: Transform.translate(
-                    offset: const Offset(0, 60),
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0, end: 1),
-                      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
-                      builder: (_, opacity, child) => Opacity(opacity: opacity, child: child),
-                      child: ExcludeSemantics(
-                        child: SizedBox(
-                          width: 88,
-                          height: 3,
-                          child: reduceMotion
-                              ? const DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFF51446B),
-                                    borderRadius: BorderRadius.all(Radius.circular(3)),
-                                  ),
-                                )
-                              : const LinearProgressIndicator(
-                                  color: Color(0xFFAA98FC),
-                                  backgroundColor: Color(0xFF2C273A),
-                                  borderRadius: BorderRadius.all(Radius.circular(3)),
-                                ),
-                        ),
-                      ),
+            );
+
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment(0, -.06),
+                      radius: .72,
+                      colors: [Color(0xFF30234F), Color(0xFF191626), Color(0xFF111218)],
+                      stops: [0, .56, 1],
                     ),
                   ),
                 ),
-            ],
-          ),
+                if (compact)
+                  SafeArea(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [mark, const SizedBox(height: 18), details],
+                        ),
+                      ),
+                    ),
+                  )
+                else ...[
+                  const Center(child: mark),
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: Padding(
+                      padding: EdgeInsets.only(top: constraints.maxHeight / 2 + 58),
+                      child: details,
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
         ),
       ),
     );

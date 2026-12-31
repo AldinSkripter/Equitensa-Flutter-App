@@ -263,6 +263,9 @@ class EquitensaApp extends ConsumerStatefulWidget {
 
 class _EquitensaAppState extends ConsumerState<EquitensaApp> with WidgetsBindingObserver {
   final _messenger = GlobalKey<ScaffoldMessengerState>();
+  bool _splashMinimumElapsed = false;
+  bool _startupFinished = false;
+  Timer? _splashTimer;
   StreamSubscription<Uri>? _links;
   Future<void> _callback(Uri uri) async {
     if (uri.scheme != 'eu.equitensa.equitensa') return;
@@ -283,11 +286,15 @@ class _EquitensaAppState extends ConsumerState<EquitensaApp> with WidgetsBinding
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _splashTimer = Timer(const Duration(milliseconds: 850), () {
+      setState(() => _splashMinimumElapsed = true);
+    });
     if (ref.read(apiClientProvider).mobile != null) _links = AppLinks().uriLinkStream.listen(_callback);
   }
 
   @override
   void dispose() {
+    _splashTimer?.cancel();
     _links?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -313,9 +320,14 @@ class _EquitensaAppState extends ConsumerState<EquitensaApp> with WidgetsBinding
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
     final router = ref.watch(routerProvider);
-    if (ref.watch(appearanceReadyProvider).isLoading) {
+    if (!_startupFinished) {
+      final appearanceLoading = ref.watch(appearanceReadyProvider).isLoading;
+      final sessionLoading = ref.watch(sessionProvider).isLoading;
+      _startupFinished = _splashMinimumElapsed && !appearanceLoading && !sessionLoading;
+    }
+    if (!_startupFinished) {
       return MaterialApp(
-        key: const ValueKey('appearance-loading'),
+        key: const ValueKey('startup'),
         debugShowCheckedModeBanner: false,
         theme: buildTheme(brightness: Brightness.dark),
         locale: Locale(lang),
