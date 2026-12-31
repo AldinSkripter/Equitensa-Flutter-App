@@ -350,7 +350,7 @@ void main() {
     container.read(routerProvider).go('/pay/import');
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField).first, 'internal_id;gender\nP1;M');
-    await t.scrollUntilVisible(find.text('Vorschau und Zuordnung'), 250, scrollable: find.byType(Scrollable).last);
+    await t.scrollUntilVisible(find.text('Vorschau und Zuordnung'), 250, scrollable: find.byType(Scrollable).first);
     await t.tap(find.text('Vorschau und Zuordnung'));
     await t.pumpAndSettle();
     await t.scrollUntilVisible(

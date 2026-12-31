@@ -27,6 +27,11 @@ String reportRequirement(Data item, Tr t) {
       'Beschäftigtenzahl prüfen: mindestens so viele wie im Datenbestand',
       'Headcount must cover everyone in the dataset',
     ),
+    'payrollReference': t('Referenz der Lohnabrechnung', 'Payroll summary reference'),
+    'payrollEmployees': t('Personenzahl laut Abrechnung', 'People covered'),
+    'payrollBase': t('Grundvergütung laut Abrechnung', 'Base pay'),
+    'payrollVariable': t('Zusätzliche Vergütung laut Abrechnung', 'Additional pay'),
+    'payrollHours': t('Bezahlte Stunden laut Abrechnung', 'Paid hours'),
     'payrollComplete': t(
       'Alle Entgeltbestandteile und bezahlten Stunden bestätigen',
       'Confirm all pay components and paid hours',
@@ -57,7 +62,10 @@ String reportRequirement(Data item, Tr t) {
       'Confirm consultation and access to methodology',
     ),
     'previousMeasures': t('Wirkung früherer Maßnahmen dokumentieren', 'Document the impact of previous actions'),
-    'jointReview': t('Gemeinsame Prüfung mit der Vertretung bestätigen', 'Confirm joint review with employee representatives'),
+    'jointReview': t(
+      'Gemeinsame Prüfung mit der Vertretung bestätigen',
+      'Confirm joint review with employee representatives',
+    ),
     'leaveOutcomes': t(
       'Rückkehr aus Urlaub prüfen und Ergebnisse erfassen',
       'Review returns from leave and record findings',
@@ -72,7 +80,11 @@ String reportRequirement(Data item, Tr t) {
     'weights': t('Gewichte: zusammen 100 %', 'Weights must total 100%'),
   };
   final field = item['field']?.toString() ?? '';
-  final detail = item['category']?.toString();
+  final detail = switch (item['detail']) {
+    'sourceTotalRequired' => t('Gültige Angabe fehlt', 'A valid value is required'),
+    'sourceTotalMismatch' => t('Weicht vom Import ab', 'Differs from imported data'),
+    _ => item['category']?.toString(),
+  };
   return '${labels[field] ?? t('Angabe prüfen', 'Check details')}${detail == null ? '' : ' · ${field == 'evaluation' ? details[detail] ?? detail : detail}'}';
 }
 

@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -20,6 +20,13 @@ const profileInputs = [
     'All pay components and paid hours checked',
     kind: 'bool',
   ),
+];
+const payrollSourceInputs = [
+  Input('payrollReference', 'Referenz der Lohnabrechnung', 'Payroll summary reference'),
+  Input('payrollEmployees', 'Personenzahl laut Abrechnung', 'People covered by payroll'),
+  Input('payrollBase', 'Grundvergütung laut Abrechnung (EUR)', 'Base pay per payroll summary (EUR)'),
+  Input('payrollVariable', 'Zusätzliche Vergütung laut Abrechnung (EUR)', 'Additional pay per payroll summary (EUR)'),
+  Input('payrollHours', 'Bezahlte Stunden laut Abrechnung', 'Paid hours per payroll summary'),
 ];
 
 class PayWorkflowScreen extends ConsumerWidget {
@@ -153,6 +160,16 @@ class PayWorkflowScreen extends ConsumerWidget {
                 t('2 · Unternehmensprofil', '2 · Company profile'),
                 object(workflow['profile'])['legalName']?.toString() ?? '',
                 onTap: () => editSection('profile', t('Unternehmensprofil', 'Company profile'), profileInputs),
+              ),
+              entryCard(
+                context,
+                t('Lohnabrechnung abgleichen', 'Reconcile payroll'),
+                t(
+                  'Summen aus der Lohnabrechnung für denselben Personenkreis eingeben. Keine Tausendertrennzeichen.',
+                  'Enter payroll summary totals for the same people. Omit thousands separators.',
+                ),
+                onTap: () =>
+                    editSection('profile', t('Lohnabrechnung abgleichen', 'Reconcile payroll'), payrollSourceInputs),
               ),
               section(
                 'categories',
