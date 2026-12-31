@@ -557,6 +557,10 @@ String errorMessage(Tr t, Object e) {
     'BILLING_NOT_CONFIGURED' || 'FINANCE_CHECKOUT_UNAVAILABLE' || 'INVOICING_UNAVAILABLE' || 'INVOICE_DISABLED' => t('Diese Zahlungsart ist derzeit nicht verfügbar.', 'This payment method is currently unavailable.'),
     'GOOGLE_LINK_PASSWORD_REQUIRED' => t('Passwort nicht bestätigt. Google wurde nicht verknüpft.', 'Password verification failed. Google was not linked.'),
     'GOOGLE_INVALID_IDENTITY' => t('Google-Konto konnte nicht bestätigt werden.', 'Could not verify Google account.'),
+    'IMPORT_UNMAPPED_PAYROLL_CONFIRMATION_REQUIRED' => t(
+      'Prüfen Sie die nicht zugeordneten Entgelt- oder Stundenspalten und bestätigen Sie den Ausschluss.',
+      'Review the unmapped pay or hours columns and confirm their exclusion.',
+    ),
     'PAYROLL_TRANSACTION_IMPORT_REQUIRED' => t(
       'Diese Datei enthält Buchungen. Wählen Sie „Monatlich · Buchungen“.',
       'This file contains payroll transactions. Choose “Monthly · transactions”.',

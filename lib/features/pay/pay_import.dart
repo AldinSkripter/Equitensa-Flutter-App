@@ -16,6 +16,7 @@ import '../../core/files.dart';
 import '../../data/api_client.dart';
 import '../finance/finance_common.dart';
 import '../workspace/workspace_widgets.dart';
+import 'import_reconciliation.dart';
 
 const annualFields = [
   'internal_id',
@@ -207,6 +208,11 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
         : transactionFields;
     final headers = (_preview?['headers'] as List? ?? []).map((h) => h.toString()).toSet();
     final mobile = ref.watch(apiClientProvider).mobile != null;
+    final totals = object(_quality?['reconciliation']);
+    final warnings = records(_quality?['findings']);
+    final unusedMonthly = (_preview?['payrollColumns'] as List? ?? const [])
+        .where((column) => !_mapping.containsValue(column))
+        .toList();
     return SubPage(
       title: t('Daten importieren', 'Import data'),
       kicker: 'PAY · $year',
@@ -431,6 +437,12 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                       ),
                       for (final issue in records(_preview!['contextErrors']))
                         NoticeBanner('${issue['row'] ?? ''} · ${issue['column'] ?? ''}: ${issue['error']}'),
+                      if (_kind != 'annual' && unusedMonthly.isNotEmpty)
+                        NoticeBanner(
+                          '${t('Nicht zugeordnete Entgelt- oder Stundenspalten', 'Unmapped pay or hours columns')}: '
+                          '${unusedMonthly.join(', ')}. '
+                          '${t('Ordnen Sie die Daten zu oder bestätigen Sie den Ausschluss.', 'Map these columns or confirm their exclusion.')}',
+                        ),
                       if (_kind == 'annual') ...[
                         DataFields(
                           value: _fixes,
@@ -459,7 +471,22 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                           busy: _busy,
                           onPressed: () => _run(_check),
                         ),
-                        for (final finding in records(_quality?['findings']))
+                        if (totals.isNotEmpty) ImportReconciliation(totals: totals),
+                        for (final finding in warnings.where((item) => item['code'] == 'UNMAPPED_PAYROLL_COLUMNS'))
+                          NoticeBanner(
+                            '${t('Nicht zugeordnete Entgelt- oder Stundenspalten', 'Unmapped pay or hours columns')}: '
+                            '${(finding['columns'] as List).join(', ')}. '
+                            '${t('Ordnen Sie die Daten zu oder bestätigen Sie den Ausschluss.', 'Map these columns or confirm their exclusion.')}',
+                          ),
+                        for (final finding in warnings.where((item) => item['code'] == 'UNMAPPED_COLUMNS'))
+                          NoticeBanner(
+                            '${t('Weitere nicht verwendete Spalten', 'Other unused columns')}: ${(finding['columns'] as List).join(', ')}',
+                          ),
+                        if (warnings.any((item) => item['code'] == 'INVALID_MAPPING'))
+                          NoticeBanner(t('Ordnen Sie jede Spalte höchstens einem Feld zu.', 'Assign each column to at most one field.')),
+                        for (final finding in warnings.where(
+                          (item) => !{'UNMAPPED_COLUMNS', 'UNMAPPED_PAYROLL_COLUMNS', 'INVALID_MAPPING'}.contains(item['code']),
+                        ))
                           entryCard(
                             context,
                             '${finding['code']}',
@@ -602,10 +629,15 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                       CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          t(
-                            'Ich bestätige den ausgewählten Arbeitgeber, die Zuordnung, EUR, den Zeitraum und die bezahlten Stunden.',
-                            'I confirm the data belongs to the selected employer and the mapping, EUR, period and paid hours are correct.',
-                          ),
+                          _kind != 'annual' && unusedMonthly.isNotEmpty
+                              ? t(
+                                  'Ich habe Arbeitgeber und Zuordnung geprüft und bestätige den Ausschluss der oben genannten Spalten.',
+                                  'I checked the employer and column mapping and confirm the exclusion of the columns listed above.',
+                                )
+                              : t(
+                                  'Ich bestätige den ausgewählten Arbeitgeber, die Zuordnung, EUR, den Zeitraum und die bezahlten Stunden.',
+                                  'I confirm the data belongs to the selected employer and the mapping, EUR, period and paid hours are correct.',
+                                ),
                         ),
                         value: _confirmed,
                         onChanged: _busy
@@ -634,6 +666,7 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                                   'mapping': _mapping,
                                   'fixes': _fixes,
                                   'contextConfirmed': true,
+                                  'unmappedPayrollConfirmed': _kind == 'annual' ? _warnings : _confirmed && unusedMonthly.isNotEmpty,
                                   if (_kind != 'annual') 'version': _ledgerVersion,
                                 });
                                 ref.invalidate(payAnalysisProvider);

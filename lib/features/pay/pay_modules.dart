@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
 import '../workspace/workspace_widgets.dart';
+import 'import_reconciliation.dart';
 
 Future<void> payAction(BuildContext context, Future<void> Function() work) async {
   try {
@@ -496,6 +497,7 @@ class PayModuleScreen extends ConsumerWidget {
             ];
           case 'payroll':
             final codes = records(d['codes']);
+            final totals = object(d['reconciliation']);
             content = [
               entryCard(
                 context,
@@ -550,6 +552,7 @@ class PayModuleScreen extends ConsumerWidget {
                 ),
               for (final error in records(d['errors']))
                 NoticeBanner('${error['error']} · ${error['period'] ?? ''} · ${error['pay_code'] ?? ''}'),
+              if (totals.isNotEmpty) ImportReconciliation(totals: totals),
               button(t('Jahresdaten berechnen', 'Calculate annual data'), () async {
                 if (!await confirmAction(
                   context,
