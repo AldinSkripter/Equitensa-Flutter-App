@@ -596,8 +596,8 @@ class _PayImportState extends ConsumerState<PayImportScreen> {
                         contentPadding: EdgeInsets.zero,
                         title: Text(
                           t(
-                            'Hinweise geprüft; Zuordnung, EUR, Zeitraum und bezahlte Stunden bestätigen.',
-                            'I reviewed the notices and confirm the mapping, EUR, period and paid hours.',
+                            'Ich bestätige den ausgewählten Arbeitgeber, die Zuordnung, EUR, den Zeitraum und die bezahlten Stunden.',
+                            'I confirm the data belongs to the selected employer and the mapping, EUR, period and paid hours are correct.',
                           ),
                         ),
                         value: _confirmed,

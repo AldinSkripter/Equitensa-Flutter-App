@@ -13,7 +13,6 @@ const factors = ['skills', 'effort', 'responsibility', 'conditions'];
 const factorNames = ['Fähigkeiten', 'Belastung', 'Verantwortung', 'Arbeitsbedingungen'];
 const factorEn = ['Skills', 'Effort', 'Responsibility', 'Working conditions'];
 const profileInputs = [
-  Input('legalName', 'Rechtlicher Firmenname', 'Legal company name', required: true),
   Input('headcount', 'Beschäftigte insgesamt', 'Total employees', kind: 'number', required: true),
   Input(
     'payrollComplete',
