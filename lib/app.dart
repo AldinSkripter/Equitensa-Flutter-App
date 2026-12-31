@@ -312,6 +312,18 @@ class _EquitensaAppState extends ConsumerState<EquitensaApp> with WidgetsBinding
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
+    final router = ref.watch(routerProvider);
+    if (ref.watch(appearanceReadyProvider).isLoading) {
+      return MaterialApp(
+        key: const ValueKey('appearance-loading'),
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(brightness: Brightness.dark),
+        locale: Locale(lang),
+        supportedLocales: const [Locale('de'), Locale('en')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: const SplashPage(),
+      );
+    }
     return MaterialApp.router(
       scaffoldMessengerKey: _messenger,
       title: 'Equitensa',
@@ -326,7 +338,7 @@ class _EquitensaAppState extends ConsumerState<EquitensaApp> with WidgetsBinding
       // sync until that dependency completes the Flutter 3.50 migration.
       // ignore: deprecated_member_use
       builder: (context, child) => MaterialUiCompatibilityBridge(child: child!),
-      routerConfig: ref.watch(routerProvider),
+      routerConfig: router,
     );
   }
 }

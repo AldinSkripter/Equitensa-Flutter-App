@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:equitensa/app.dart';
+import 'package:equitensa/features/auth/splash_page.dart';
 import 'package:equitensa/core/providers.dart';
 import 'package:equitensa/core/appearance.dart';
 import 'package:equitensa/core/theme.dart';
@@ -19,8 +21,9 @@ import 'package:http/testing.dart';
 class MemoryAppearanceStore implements AppearanceStore {
   MemoryAppearanceStore([this.value = 'light']);
   String? value;
+  Completer<String?>? pending;
   @override
-  Future<String?> read() async => value;
+  Future<String?> read() => pending?.future ?? Future.value(value);
   @override
   Future<void> write(String mode) async {
     value = mode;
@@ -241,6 +244,32 @@ Future<void> boot(WidgetTester t, {bool signedIn = false, bool native=false, htt
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('a saved dark theme is applied before the first app screen', (tester) async {
+    final preference = Completer<String?>();
+    final store = MemoryAppearanceStore()..pending = preference;
+    await tester.pumpWidget(ProviderScope(
+      retry: (_, _) => null,
+      overrides: [
+        appearanceStoreProvider.overrideWithValue(store),
+        apiClientProvider.overrideWithValue(
+          ApiClient(baseUrl: 'http://test', client: _fakeBackend(), persist: false),
+        ),
+      ],
+      child: const EquitensaApp(),
+    ));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(SplashPage), findsOneWidget);
+    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!.brightness, Brightness.dark);
+
+    preference.complete('dark');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode, ThemeMode.dark);
+    expect(find.byType(SplashPage), findsNothing);
+    final scaffold = tester.element(find.byType(Scaffold).first);
+    expect(Theme.of(scaffold).brightness, Brightness.dark);
+  });
 
   // The real brand font, so layout tests measure text like the device does (not the Ahem test font).
   setUpAll(() async {

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,17 +22,18 @@ class SecureAppearanceStore implements AppearanceStore {
 final appearanceStoreProvider = Provider<AppearanceStore>((ref) => SecureAppearanceStore());
 
 class AppearanceController extends Notifier<ThemeMode> {
+  late Future<void> restored;
   int _revision = 0;
   Future<void> _pendingWrite = Future.value();
   @override
   ThemeMode build() {
-    unawaited(_restore(ref.read(appearanceStoreProvider), _revision));
+    restored = _restore(ref.read(appearanceStoreProvider), _revision);
     return ThemeMode.light;
   }
 
   Future<void> _restore(AppearanceStore store, int revision) async {
     try {
-      final value = await store.read();
+      final value = await store.read().timeout(const Duration(seconds: 2));
       if (!ref.mounted || revision != _revision) return;
       state = value == 'dark' ? ThemeMode.dark : ThemeMode.light;
     } catch (_) {
@@ -59,6 +58,10 @@ class AppearanceController extends Notifier<ThemeMode> {
 }
 
 final appearanceProvider = NotifierProvider<AppearanceController, ThemeMode>(AppearanceController.new);
+
+final appearanceReadyProvider = FutureProvider<void>(
+  (ref) => ref.watch(appearanceProvider.notifier).restored,
+);
 
 class AppearanceButton extends ConsumerWidget {
   const AppearanceButton({super.key});
