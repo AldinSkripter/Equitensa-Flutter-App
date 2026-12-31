@@ -266,7 +266,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(SplashPage), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 750));
     expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode, ThemeMode.dark);
     expect(find.byType(SplashPage), findsNothing);
     final scaffold = tester.element(find.byType(Scaffold).first);

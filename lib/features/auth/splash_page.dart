@@ -18,7 +18,20 @@ class SplashPage extends StatelessWidget {
         backgroundColor: const Color(0xFF111218),
         body: LayoutBuilder(
           builder: (context, constraints) {
-            final compact = constraints.maxHeight < 360;
+            final compact = constraints.maxHeight < 440 || MediaQuery.textScalerOf(context).scale(13) > 20;
+            final attribution = Text.rich(
+              TextSpan(
+                text: t('Ein Produkt von ', 'A product by '),
+                children: const [
+                  TextSpan(
+                    text: 'JDAxis',
+                    style: TextStyle(color: Color(0xFFF1EAFB), fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xFFABA0C1), fontSize: 12),
+            );
             final details = Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
@@ -68,7 +81,7 @@ class SplashPage extends StatelessWidget {
                     gradient: RadialGradient(
                       center: Alignment(0, -.06),
                       radius: .72,
-                      colors: [Color(0xFF30234F), Color(0xFF191626), Color(0xFF111218)],
+                      colors: [Color(0xFF392760), Color(0xFF1E1830), Color(0xFF111218)],
                       stops: [0, .56, 1],
                     ),
                   ),
@@ -80,17 +93,42 @@ class SplashPage extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
-                          children: [mark, const SizedBox(height: 18), details],
+                          children: [
+                            mark,
+                            const SizedBox(height: 18),
+                            details,
+                            const SizedBox(height: 24),
+                            attribution,
+                          ],
                         ),
                       ),
                     ),
                   )
                 else ...[
+                  for (final diameter in [112.0, 156.0, 202.0])
+                    Center(
+                      child: Container(
+                        width: diameter,
+                        height: diameter,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: const Color(0xFFAA93FF).withValues(alpha: .10)),
+                        ),
+                      ),
+                    ),
                   const Center(child: mark),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: SafeArea(
+                      top: false,
+                      minimum: const EdgeInsets.only(bottom: 26),
+                      child: attribution,
+                    ),
+                  ),
                   Align(
                     alignment: Alignment.topCenter,
                     child: Padding(
-                      padding: EdgeInsets.only(top: constraints.maxHeight / 2 + 58),
+                      padding: EdgeInsets.only(top: constraints.maxHeight / 2 + 70),
                       child: details,
                     ),
                   ),

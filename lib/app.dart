@@ -286,7 +286,7 @@ class _EquitensaAppState extends ConsumerState<EquitensaApp> with WidgetsBinding
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _splashTimer = Timer(const Duration(milliseconds: 850), () {
+    _splashTimer = Timer(const Duration(milliseconds: 1400), () {
       setState(() => _splashMinimumElapsed = true);
     });
     if (ref.read(apiClientProvider).mobile != null) _links = AppLinks().uriLinkStream.listen(_callback);

@@ -78,7 +78,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _busy = true);
     try {
-      final acceptance = await reviewContracts(context,ref.read(apiClientProvider));
+      final acceptance = await reviewContracts(context, ref.read(apiClientProvider));
       if (!mounted || acceptance == null) return;
       ref.read(apiClientProvider).selectedPlan = _plan;
       await ref
@@ -117,70 +117,61 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               alignment: Alignment.centerLeft,
               child: BackButton(onPressed: () => context.go('/welcome')),
             ),
-            Kicker('EQUITENSA  /  DE', color: context.eq.accent),
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             Text(
               t('Paket wählen', 'Choose a plan'),
-              style: TextStyle(color: context.eq.ink, fontSize: 32, fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                color: context.eq.ink,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -.9,
+              ),
             ),
             const SizedBox(height: 16),
             SegmentedButton<bool>(
+              showSelectedIcon: false,
               segments: const [
-                ButtonSegment(value: false, label: Text('Pay')),
-                ButtonSegment(value: true, label: Text('Finance')),
+                ButtonSegment(value: false, icon: Icon(LucideIcons.chartNoAxesColumn, size: 17), label: Text('Pay')),
+                ButtonSegment(value: true, icon: Icon(LucideIcons.wallet, size: 17), label: Text('Finance')),
               ],
+              style: SegmentedButton.styleFrom(
+                backgroundColor: context.eq.surface,
+                selectedBackgroundColor: context.eq.violetSoft,
+                selectedForegroundColor: context.eq.accent,
+                foregroundColor: context.eq.muted,
+                side: BorderSide(color: context.eq.line),
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
               selected: {_finance},
-              onSelectionChanged: (v) => setState(() => _finance = v.first),
+              onSelectionChanged: (v) => setState(() => _finance = v.single),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Text(
               _finance
-                  ? t('Pro Monat · 12 Monate Mindestlaufzeit', 'Per month · 12-month minimum term')
+                  ? t('12 Monate Mindestlaufzeit', '12-month minimum term')
                   : t('Jährliche Zahlung im Voraus', 'Billed annually in advance'),
+              style: TextStyle(color: context.eq.muted, fontSize: 13),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             for (final p in plans)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Material(
-                  color: context.eq.accent.withValues(alpha: .06),
-                  borderRadius: BorderRadius.circular(18),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(18),
-                    onTap: () => setState(() => _plan = p.$1),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  t.label(p.$2),
-                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
-                                ),
-                              ),
-                              Text(
-                                p.$4,
-                                style: TextStyle(color: context.eq.accent, fontWeight: FontWeight.w700, fontSize: 17),
-                              ),
-                              const Icon(Icons.chevron_right),
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          Text(t.label(p.$3), style: TextStyle(color: context.eq.muted)),
-                        ],
-                      ),
-                    ),
-                  ),
+                child: _RegistrationPlanCard(
+                  name: t.label(p.$2),
+                  detail: t.label(p.$3),
+                  amount: p.$4,
+                  interval: _finance ? t('pro Monat', 'per month') : t('pro Jahr', 'per year'),
+                  badge: p.$1 == 'growth' ? t('Am beliebtesten', 'Most popular') : null,
+                  onSelected: () => setState(() => _plan = p.$1),
                 ),
               ),
+            const SizedBox(height: 6),
             Text(
               t(
-                'Die Auswahl ist unverbindlich. Mit der Registrierung entsteht noch kein kostenpflichtiges Abo.',
-                'Your selection is non-binding. Registration does not start a paid subscription.',
+                'Die Registrierung ist kostenlos. Sie bestätigen den Kauf separat.',
+                'Registration is free. You confirm your purchase separately.',
               ),
+              style: TextStyle(color: context.eq.muted, fontSize: 13, height: 1.45),
             ),
             TextButton(
               onPressed: () => context.go('/login'),
@@ -253,7 +244,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       error: _errors['company'],
                     ),
                     const SizedBox(height: 18),
-                    if(native) GoogleButton(plan:_plan,company:_company,disabled:_busy),
+                    if (native) GoogleButton(plan: _plan, company: _company, disabled: _busy),
                     AuthField(
                       label: t('Geschäftliche E-Mail', 'Work email'),
                       controller: _email,
@@ -332,6 +323,114 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _RegistrationPlanCard extends StatelessWidget {
+  const _RegistrationPlanCard({
+    required this.name,
+    required this.detail,
+    required this.amount,
+    required this.interval,
+    required this.badge,
+    required this.onSelected,
+  });
+
+  final String name;
+  final String detail;
+  final String amount;
+  final String interval;
+  final String? badge;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.eq;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: BorderSide(color: badge == null ? colors.line : colors.accent.withValues(alpha: .50)),
+    );
+
+    return Material(
+      color: badge == null ? colors.surface : Color.alphaBlend(colors.accent.withValues(alpha: .07), colors.surface),
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onSelected,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final identity = Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (badge case final label?)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Text(
+                        label,
+                        style: TextStyle(color: colors.accent, fontSize: 11, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  Text(
+                    name,
+                    style: TextStyle(color: colors.ink, fontSize: 17, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(detail, style: TextStyle(color: colors.muted, fontSize: 12, height: 1.35)),
+                ],
+              );
+              final price = Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          amount,
+                          textAlign: TextAlign.end,
+                          style: TextStyle(color: colors.ink, fontSize: 18, fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          interval,
+                          textAlign: TextAlign.end,
+                          style: TextStyle(color: colors.muted, fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(LucideIcons.chevronRight, color: colors.accent, size: 16),
+                ],
+              );
+              if (constraints.maxWidth < 220 || MediaQuery.textScalerOf(context).scale(18) > 25) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    identity,
+                    const SizedBox(height: 10),
+                    Align(alignment: Alignment.centerRight, child: price),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(flex: 3, child: identity),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    flex: 2,
+                    child: Align(alignment: Alignment.centerRight, child: price),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }
